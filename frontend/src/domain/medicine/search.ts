@@ -1,0 +1,204 @@
+import type { DemoState, Fulfilment, Id, MedicineVariant, Pharmacy } from "../types";
+import { stockLevel } from "./stock";
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9ঀ-৿ ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** Classic Levenshtein distance (small strings only). */
+export function editDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const tmp = dp[j];
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return dp[n];
+}
+
+export interface MedicineMatch {
+  variant: MedicineVariant;
+  /** "exact" = typed text found in name/generic/alias; "spelling" = fuzzy suggestion only. */
+  kind: "exact" | "spelling";
+  /** The generic term the query was corrected to, when kind === "spelling". */
+  correctedTo?: string;
+}
+
+export interface MedicineSearchResult {
+  query: string;
+  matches: MedicineMatch[];
+  /** Set when the query looks misspelled: "Showing results for “paracetamol”". */
+  correctedTo?: string;
+  /** Did-you-mean term when there are no matches at all. */
+  didYouMean?: string;
+}
+
+/**
+ * Deterministic brand/generic search with typo tolerance (demo stand-in for the
+ * planned AI-assisted matching). It only ever suggests the *same* medicine;
+ * it never proposes a substitute or a dosage.
+ */
+export function searchMedicines(variants: MedicineVariant[], raw: string): MedicineSearchResult {
+  const query = norm(raw);
+  if (!query) return { query: raw, matches: [] };
+  const words = query.split(" ");
+  const nameWord = words.find((w) => /[a-zঀ-৿]/.test(w)) ?? words[0];
+  const numbers = words.filter((w) => /^\d/.test(w));
+
+  const haystack = (v: MedicineVariant) => norm([v.name, v.generic, v.form, ...v.aliases].join(" "));
+  const strengthOk = (v: MedicineVariant) =>
+    numbers.every((n) => norm(v.strength).includes(n) || norm(v.name).includes(n));
+
+  // Strength numbers rank matches first; they never hide other strengths/forms of the same medicine.
+  const byStrength = (a: MedicineVariant, b: MedicineVariant) =>
+    Number(strengthOk(b)) - Number(strengthOk(a));
+
+  const exact = variants.filter((v) => haystack(v).includes(nameWord)).sort(byStrength);
+  if (exact.length) return { query: raw, matches: exact.map((variant) => ({ variant, kind: "exact" })) };
+
+  // Fuzzy: compare the first word to generic names and aliases.
+  const terms = new Map<string, string>(); // term -> generic
+  for (const v of variants) {
+    terms.set(norm(v.generic), v.generic);
+    for (const a of v.aliases) terms.set(norm(a), v.generic);
+  }
+  let best: { generic: string; d: number } | null = null;
+  for (const [term, generic] of terms) {
+    if (!/^[a-z]/.test(term)) continue;
+    const d = editDistance(nameWord, term.slice(0, Math.max(nameWord.length, term.length)));
+    const limit = Math.max(1, Math.floor(term.length / 4));
+    if (d <= limit && (!best || d < best.d)) best = { generic, d };
+  }
+  if (best) {
+    const g = norm(best.generic);
+    const list = variants.filter((v) => norm(v.generic) === g).sort(byStrength);
+    return {
+      query: raw,
+      correctedTo: best.generic.toLowerCase(),
+      matches: list.map((variant) => ({ variant, kind: "spelling", correctedTo: best!.generic })),
+    };
+  }
+
+  // No match: offer the closest generic by prefix as "did you mean" (spelling only).
+  let near: { generic: string; d: number } | null = null;
+  for (const [term, generic] of terms) {
+    const prefix = term.slice(0, 4);
+    const d = editDistance(nameWord.slice(0, 4), prefix);
+    if (d <= 1 && (!near || d < near.d)) near = { generic, d };
+  }
+  return { query: raw, matches: [], didYouMean: near?.generic };
+}
+
+// ---------------------------------------------------------------- pharmacy results
+
+export interface StockQuery {
+  variantId: Id;
+  qty: number;
+  radiusKm: number;
+  filters?: { fullOnly?: boolean; pickup?: boolean; delivery?: boolean; openNow?: boolean };
+  sort?: "availability" | "distance" | "price";
+}
+
+export type MatchLevel = "full" | "partial" | "none" | "stale";
+
+export interface PharmacyResult {
+  pharmacy: Pharmacy;
+  available: number;
+  price: number | null;
+  level: MatchLevel;
+  stale: boolean;
+  fulfilment: Fulfilment[];
+  courierEligible: boolean;
+  updatedMinutesAgo: number;
+}
+
+export const STALE_MINUTES = 24 * 60;
+
+/**
+ * Pharmacies that list the variant within the radius, with availability derived
+ * from the shared stock (the same numbers POS and inventory use).
+ */
+export function findStock(state: DemoState, q: StockQuery, now: number): PharmacyResult[] {
+  const variant = state.variants.find((v) => v.id === q.variantId);
+  if (!variant) return [];
+  const out: PharmacyResult[] = [];
+  for (const p of state.pharmacies) {
+    if (p.distanceKm > q.radiusKm) continue;
+    const hasListing = state.batches.some((b) => b.pharmacyId === p.id && b.variantId === q.variantId);
+    if (!hasListing) continue;
+    const level = stockLevel(state, p.id, q.variantId, now);
+    const minutes = minutesSinceSync(state, p, level.updatedAt, now);
+    const stale = minutes > STALE_MINUTES;
+    const courierEligible = !!p.courier?.available && !variant.coldChain;
+    const fulfilment: Fulfilment[] = courierEligible ? ["pickup", "courier"] : ["pickup"];
+    const lvl: MatchLevel =
+      stale && level.available === 0
+        ? "stale"
+        : level.available >= q.qty
+          ? "full"
+          : level.available > 0
+            ? "partial"
+            : "none";
+    out.push({
+      pharmacy: p,
+      available: level.available,
+      price: level.price,
+      level: lvl,
+      stale,
+      fulfilment,
+      courierEligible,
+      updatedMinutesAgo: minutes,
+    });
+  }
+  const f = q.filters ?? {};
+  const filtered = out.filter(
+    (r) =>
+      (!f.fullOnly || r.level === "full") &&
+      (!f.pickup || r.fulfilment.includes("pickup")) &&
+      (!f.delivery || r.courierEligible) &&
+      (!f.openNow || r.pharmacy.openNow),
+  );
+  const rank: Record<MatchLevel, number> = { full: 0, partial: 1, none: 2, stale: 3 };
+  const sort = q.sort ?? "availability";
+  return filtered.sort((a, b) => {
+    if (sort === "distance") return a.pharmacy.distanceKm - b.pharmacy.distanceKm;
+    if (sort === "price")
+      return (a.price ?? Infinity) - (b.price ?? Infinity) || a.pharmacy.distanceKm - b.pharmacy.distanceKm;
+    return rank[a.level] - rank[b.level] || a.pharmacy.distanceKm - b.pharmacy.distanceKm;
+  });
+}
+
+/** Stock sync age: seeded age for untouched pharmacies, real age once stock changes in the demo. */
+export function minutesSinceSync(state: DemoState, p: Pharmacy, lastUpdate: number, now: number): number {
+  const seededSync = state.seededAt - p.syncAgeMinutes * 60_000;
+  return Math.max(0, Math.round((now - Math.max(seededSync, lastUpdate)) / 60_000));
+}
+
+/** Smallest radius option (km) that contains at least one full match, for "Search 20 km" suggestions. */
+export function suggestRadius(
+  state: DemoState,
+  q: StockQuery,
+  now: number,
+  options = [2, 5, 10, 20],
+): number | null {
+  for (const r of options) {
+    if (r <= q.radiusKm) continue;
+    if (findStock(state, { ...q, radiusKm: r, filters: {} }, now).some((x) => x.level === "full")) return r;
+  }
+  return null;
+}
+
+/** Number of pharmacies with any available stock of a variant (home shortcuts). */
+export function pharmaciesWithStock(state: DemoState, variantId: Id, now: number): number {
+  return state.pharmacies.filter((p) => stockLevel(state, p.id, variantId, now).available > 0).length;
+}
