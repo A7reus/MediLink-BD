@@ -146,7 +146,7 @@ test.describe("I03 request management", () => {
     await page.goto("/institution/requests/");
     const screen = page.getByTestId("screen-institution-requests");
     const nav = page.getByRole("complementary", { name: "Institution navigation" });
-    await expect(nav.getByRole("link", { name: "Requests (4)" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Requests (5)" })).toBeVisible();
     await expect(screen.getByRole("tab", { name: /Needs verification/ })).toContainText("1");
 
     // 27:2 pending verification (selected by default)
@@ -215,7 +215,7 @@ test.describe("I03 request management", () => {
     await expect(detail.getByText("Fulfilled", { exact: true })).toBeVisible();
     await expect(detail).toContainText("Request fulfilled · broadcast stopped");
     await expect(detail.getByRole("button", { name: "Closed" })).toBeDisabled();
-    await expect(nav.getByRole("link", { name: "Requests (3)" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Requests (4)" })).toBeVisible();
     s = await store(page);
     const r = s.requests.find((x) => x.id === "REQ-2412")!;
     expect(r.status).toBe("fulfilled");
