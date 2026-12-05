@@ -253,10 +253,13 @@ export function StaffNavigation({
   onDrawerClose,
   onSiteClick,
   drawerExtra,
+  railOnly = false,
 }: {
   data: StaffSidebarData;
   active: string;
   drawerOpen: boolean;
+  /** Keep the icon rail at every desktop width (P02 POS 24:83 uses the rail at 1440). */
+  railOnly?: boolean;
   onDrawerClose: () => void;
   onSiteClick?: () => void;
   drawerExtra?: ReactNode;
@@ -264,10 +267,10 @@ export function StaffNavigation({
   return (
     <>
       {/* Wrappers own visibility + stickiness so they don't fight the sidebar's own classes. */}
-      <div className="sticky top-0 hidden h-dvh shrink-0 lg:block xl:hidden">
+      <div className={cx("sticky top-0 hidden h-dvh shrink-0 lg:block", !railOnly && "xl:hidden")}>
         <StaffSidebar data={data} active={active} collapsed />
       </div>
-      <div className="sticky top-0 hidden h-dvh shrink-0 xl:block">
+      <div className={cx("sticky top-0 hidden h-dvh shrink-0", !railOnly && "xl:block")}>
         <StaffSidebar data={data} active={active} onSiteClick={onSiteClick} />
       </div>
       <Sheet

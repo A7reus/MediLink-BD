@@ -98,7 +98,8 @@ test.describe("direct load of every route", () => {
         await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
       } else {
         await expect(sidebar).toBeVisible();
-        expect((await sidebar.boundingBox())?.width).toBe(232);
+        // P02 POS (24:83) keeps the 64px icon rail at every desktop width.
+        expect((await sidebar.boundingBox())?.width).toBe(path === "/pharmacy/pos/" ? 64 : 232);
         await expect(sidebar.getByRole("link", { name: new RegExp(`^${h1}`) })).toHaveAttribute(
           "aria-current",
           "page",
@@ -119,7 +120,9 @@ test.describe("navigation", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Orders");
     await expect(nav.getByRole("link", { name: "Orders" })).toHaveAttribute("aria-current", "page");
     await expect(page.locator("#main")).toBeFocused({ timeout: 15_000 });
-    await expect(page.getByTestId("route-announcer")).toHaveText("Orders", { timeout: 15_000 });
+    await expect(page.getByTestId("route-announcer")).toHaveText(/^Orders( · MediLink BD)?$/, {
+      timeout: 15_000,
+    });
     await nav.getByRole("link", { name: "Blood" }).click();
     await expect(page).toHaveURL(/\/patient\/blood\/request\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Request blood");

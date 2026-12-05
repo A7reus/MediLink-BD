@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { StaffPlaceholder } from "@/components/shell/Page";
+import { PosScreen } from "@/features/pharmacy/ops/PosScreen";
 
 export const metadata: Metadata = { title: "POS terminal" };
 
 export default function Page() {
-  return <StaffPlaceholder testId="screen-pharmacy-pos" />;
+  return <PosScreen />;
 }

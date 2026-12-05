@@ -1,3 +1,4 @@
+import { pharmacyOpsEn } from "./messages/pharmacyOps";
 import { pharmacyInvEn } from "./messages/pharmacyInv";
 /**
  * English UI strings — the source of truth for message keys.
@@ -721,6 +722,7 @@ export const en = {
   "screen.inProgressTitle": "Screen in progress",
   "screen.inProgressBody":
     "This screen is being prepared. Use the navigation to explore the rest of the demo.",
+  ...pharmacyOpsEn,
   ...donorEn,
   ...bloodEn,
   ...pharmacyInvEn,
