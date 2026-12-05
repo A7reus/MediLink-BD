@@ -88,7 +88,7 @@ describe("U04 pharmacy listings", () => {
       ["paracetamol-500", 40],
       ["ors-sachet", 120],
       ["cetirizine-10", 60],
-      ["omeprazole-20", 45],
+      ["omeprazole-20", 31], // ML-ORD-1041 holds 14
       ["amlodipine-5", 60],
       ["metformin-500", 6],
       ["insulin-glargine", 4],
