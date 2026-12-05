@@ -41,6 +41,7 @@ export function MapSnippet({
       setSize((s) => (s && s.w === r.width && s.h === r.height ? s : { w: r.width, h: r.height }));
     };
     measure();
+    if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
