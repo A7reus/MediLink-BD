@@ -13,32 +13,46 @@ const must = (r: Result): DemoState => {
 };
 
 describe("U03 results overview", () => {
-  it("20 km: radius expanded from 5 km because only Riverside has all 20 (20:436)", () => {
+  it("20 km: radius expanded from 5 km; Riverside is the nearest full match (20:436)", () => {
     const o = resultsOverview(createSeed(NOW), { variantId: PARA, qty: 20, radiusKm: 20 }, NOW);
     expect(o.results.map((r) => [r.pharmacy.name, r.level, r.available])).toEqual([
       ["Riverside Pharmacy", "full", 40],
+      ["Kalampur Highway Pharmacy", "full", 60],
       ["Greenfield Pharmacy", "partial", 8],
+      ["Campus Corner Medicine", "partial", 5],
+      ["Smriti Soudho Pharmacy", "partial", 6],
+      ["Zirabo Care Pharmacy", "partial", 15],
+      ["Hemayetpur Square Pharmacy", "partial", 12],
+      ["Aminbazar Medicine Point", "partial", 10],
+      ["Genda Family Pharmacy", "none", 0],
       ["Central Care Pharmacy", "stale", 0],
     ]);
-    expect(o.fullCount).toBe(1);
+    expect(o.fullCount).toBe(2);
     expect(o.expandedFrom).toBe(5);
     expect(o.suggestedRadius).toBeNull();
-    expect(o.bestPartial?.pharmacy.name).toBe("Greenfield Pharmacy");
+    expect(o.bestPartial?.pharmacy.name).toBe("Zirabo Care Pharmacy");
   });
 
   it("5 km: no full match, Greenfield has 8, 20 km suggested (20:607)", () => {
     const o = resultsOverview(createSeed(NOW), { variantId: PARA, qty: 20, radiusKm: 5 }, NOW);
-    expect(o.results.map((r) => r.pharmacy.name)).toEqual(["Greenfield Pharmacy", "Central Care Pharmacy"]);
+    expect(o.results.map((r) => r.pharmacy.name)).toEqual([
+      "Greenfield Pharmacy",
+      "Campus Corner Medicine",
+      "Smriti Soudho Pharmacy",
+      "Genda Family Pharmacy",
+      "Central Care Pharmacy",
+    ]);
     expect(o.fullCount).toBe(0);
     expect(o.expandedFrom).toBeNull();
     expect(o.suggestedRadius).toBe(20);
+    expect(o.bestPartial?.pharmacy.name).toBe("Greenfield Pharmacy");
     expect(o.bestPartial?.available).toBe(8);
   });
 
   it("is not 'expanded' when the base radius already had a full match", () => {
     const o = resultsOverview(createSeed(NOW), { variantId: PARA, qty: 5, radiusKm: 20 }, NOW);
     expect(o.expandedFrom).toBeNull();
-    expect(o.fullCount).toBe(2);
+    expect(o.fullCount).toBe(8);
   });
 
   it("filters and sorts without changing the explanation", () => {
@@ -47,8 +61,16 @@ describe("U03 results overview", () => {
       { variantId: PARA, qty: 20, radiusKm: 20, filters: { delivery: true }, sort: "distance" },
       NOW,
     );
-    expect(o.results.map((r) => r.pharmacy.name)).toEqual(["Riverside Pharmacy"]);
-    expect(o.all).toHaveLength(3);
+    // Courier-eligible listings only, nearest first (approx. aerial distance).
+    expect(o.results.map((r) => r.pharmacy.name)).toEqual([
+      "Smriti Soudho Pharmacy",
+      "Zirabo Care Pharmacy",
+      "Hemayetpur Square Pharmacy",
+      "Aminbazar Medicine Point",
+      "Riverside Pharmacy",
+      "Kalampur Highway Pharmacy",
+    ]);
+    expect(o.all).toHaveLength(10);
     expect(o.expandedFrom).toBe(5);
   });
 
@@ -76,7 +98,9 @@ describe("U03 results overview", () => {
     expect(rs.available).toBe(15);
     expect(rs.level).toBe("partial");
     expect(rs.updatedMinutesAgo).toBe(1);
-    expect(o.fullCount).toBe(0);
+    // Only the distant Kalampur courier option still has all 20.
+    expect(o.results.filter((r) => r.level === "full").map((r) => r.pharmacy.id)).toEqual(["ph-kalampur"]);
+    expect(o.fullCount).toBe(1);
     expect(o.suggestedRadius).toBeNull();
   });
 });

@@ -21,10 +21,28 @@ const BN_GENERIC: Record<string, string> = {
   "Insulin glargine": "ইনসুলিন গ্লারজিন",
   Losartan: "লোসারটান",
   Montelukast: "মন্টেলুকাস্ট",
+  Ibuprofen: "আইবুপ্রোফেন",
+  Pantoprazole: "প্যান্টোপ্রাজল",
+  Domperidone: "ডমপেরিডন",
+  "Aluminium hydroxide + magnesium hydroxide": "অ্যালুমিনিয়াম হাইড্রক্সাইড + ম্যাগনেসিয়াম হাইড্রক্সাইড",
+  Fexofenadine: "ফেক্সোফেনাডিন",
+  Azithromycin: "অ্যাজিথ্রোমাইসিন",
+  Amoxicillin: "অ্যামোক্সিসিলিন",
+  Ciprofloxacin: "সিপ্রোফ্লক্সাসিন",
+  Metronidazole: "মেট্রোনিডাজল",
+  Atorvastatin: "অ্যাটরভাস্ট্যাটিন",
+  Bisoprolol: "বিসোপ্রোলল",
+  Gliclazide: "গ্লিক্লাজাইড",
+  "Calcium carbonate + vitamin D3": "ক্যালসিয়াম কার্বোনেট + ভিটামিন ডি৩",
+  Zinc: "জিংক",
 };
 
 /** Names that are not "<generic> <strength>". */
-const BN_NAME: Record<string, string> = { "ORS sachet": "ওআরএস স্যাশে" };
+const BN_NAME: Record<string, string> = {
+  "ORS sachet": "ওআরএস স্যাশে",
+  "Antacid suspension 200 ml": "অ্যান্টাসিড সাসপেনশন ২০০ মি.লি.",
+  "Calcium + vitamin D3 500 mg": "ক্যালসিয়াম + ভিটামিন ডি৩ ৫০০ মি.গ্রা.",
+};
 
 const BN_FORM: Record<string, string> = {
   Tablet: "ট্যাবলেট",
@@ -34,6 +52,7 @@ const BN_FORM: Record<string, string> = {
   Capsule: "ক্যাপসুল",
   Inhaler: "ইনহেলার",
   Pen: "পেন",
+  Suspension: "সাসপেনশন",
 };
 
 const BN_DESCRIPTOR: Record<string, string> = {
@@ -42,6 +61,8 @@ const BN_DESCRIPTOR: Record<string, string> = {
   "Tablet · antihistamine": "ট্যাবলেট · অ্যান্টিহিস্টামিন",
   "Inhaler · 200 doses": "ইনহেলার · ২০০ ডোজ",
   "Pen · cold-chain": "পেন · ঠান্ডায় সংরক্ষণ",
+  "Suspension · 200 ml bottle": "সাসপেনশন · ২০০ মি.লি. বোতল",
+  "100 ml bottle": "১০০ মি.লি. বোতল",
 };
 
 const BN_AREA: Record<string, string> = {
@@ -49,6 +70,10 @@ const BN_AREA: Record<string, string> = {
   Dhamrai: "ধামরাই",
   Ashulia: "আশুলিয়া",
   Hemayetpur: "হেমায়েতপুর",
+  Nabinagar: "নবীনগর",
+  Aminbazar: "আমিনবাজার",
+  Baipail: "বাইপাইল",
+  Zirabo: "জিরাবো",
   Dhaka: "ঢাকা",
 };
 
@@ -104,6 +129,15 @@ export function quantityLabel(n: number, unit: UnitName, locale: Locale): string
 export function distanceLabel(km: number, locale: Locale): string {
   const n = km < 10 ? km.toFixed(1) : String(Math.round(km));
   return translate(locale, "fmt.km", { n: localizeDigits(n, locale) });
+}
+
+/**
+ * Approximate straight-line distance, labelled as such: "≈ 3.2 km aerial" / "≈ ৩.২ কিমি (সরলরেখায়)".
+ * Never a road distance or travel time.
+ */
+export function aerialDistanceLabel(km: number, locale: Locale): string {
+  const n = km < 10 ? km.toFixed(1) : String(Math.round(km));
+  return translate(locale, "fmt.kmAerial", { n: localizeDigits(n, locale) });
 }
 
 export function kmLabel(km: number, locale: Locale): string {

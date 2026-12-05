@@ -12,7 +12,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { SkeletonCard } from "@/components/ui/Skeleton";
 import { TabPanel, Tabs } from "@/components/ui/Tabs";
 import { Toggle } from "@/components/ui/Toggle";
-import { donorDashboard, progress } from "@/domain/blood/blood";
+import { donorDashboard, donorDistanceKm, progress } from "@/domain/blood/blood";
 import type { BloodRequest, Donor, DonorResponse, Institution } from "@/domain/types";
 import { useLocale, useT, type MessageKey } from "@/i18n";
 import { areaShortLabel } from "@/i18n/medicine";
@@ -113,7 +113,7 @@ export function DonorScreen() {
         })}
         facility={t("donor.facilityDistance", {
           facility: inst?.name ?? "",
-          km: Math.round(me?.distanceKm ?? 0),
+          km: Math.round(me ? donorDistanceKm(state, me, r.institutionId) : 0),
         })}
         deadline={neededByLabel(r.neededBy, now, locale)}
         verifiedLabel={t("donor.verified")}

@@ -93,6 +93,7 @@ export const en = {
 
   // ---------------------------------------------------------------- shared formatting
   "fmt.km": "{n} km",
+  "fmt.kmAerial": "≈ {n} km aerial",
   "fmt.minAgo": "{n} min ago",
   "fmt.hAgo": "{n} h ago",
   "fmt.justNow": "just now",
