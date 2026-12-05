@@ -325,7 +325,9 @@ export function PosScreen() {
                 className="t-s-table min-w-0 flex-1 bg-transparent text-(--ml-text-primary) outline-none placeholder:text-(--ml-text-secondary) focus-visible:shadow-none!"
                 data-testid="pos-search"
               />
-              <Kbd>/</Kbd>
+              <span className="contents max-sm:hidden">
+                <Kbd>/</Kbd>
+              </span>
               <Kbd>F2</Kbd>
             </form>
             <Button
@@ -361,7 +363,7 @@ export function PosScreen() {
             </p>
           ) : (
             picks.length > 0 && (
-              <p id="pos-picks-hint" className="t-s-caption m-0 text-(--ml-text-secondary)">
+              <p id="pos-picks-hint" className="t-s-caption m-0 text-(--ml-text-secondary) max-sm:sr-only">
                 {t("ph.pos.resultsHint", { count: picks.length })}
               </p>
             )
@@ -820,10 +822,10 @@ export function PosScreen() {
           <Kbd>/</Kbd>
           <Kbd>F2</Kbd> {t("ph.pos.kSearch")}
         </span>
-        <span className="flex items-center gap-[6px]">
+        <span className="flex items-center gap-[6px] max-xl:hidden">
           <Kbd>↑ / ↓</Kbd> {t("ph.pos.kPick")}
         </span>
-        <span className="flex items-center gap-[6px]">
+        <span className="flex items-center gap-[6px] max-xl:hidden">
           <Kbd>Enter</Kbd> {t("ph.pos.kAdd")}
         </span>
         <span className="flex items-center gap-[6px]">
