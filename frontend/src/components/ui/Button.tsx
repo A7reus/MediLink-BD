@@ -75,11 +75,11 @@ export function buttonClasses({
   className,
 }: StyleOptions = {}) {
   return cx(
-    "inline-flex shrink-0 cursor-pointer items-center justify-center gap-(--ml-space-8) whitespace-nowrap no-underline select-none",
+    "ml-press inline-flex shrink-0 cursor-pointer items-center justify-center gap-(--ml-space-8) whitespace-nowrap no-underline select-none",
     // Figma Focus: 2px border/focus stroke inside the edge + global focus ring.
     "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ml-border-focus)",
     SIZE[size],
-    fullWidth && "w-full",
+    fullWidth && "w-full [--ml-press-scale:0.985]",
     disabled
       ? cx("cursor-not-allowed text-(--ml-text-disabled)", variant !== "quiet" && "bg-(--ml-bg-muted)")
       : cx(

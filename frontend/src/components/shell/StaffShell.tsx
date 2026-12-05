@@ -11,10 +11,12 @@ import { isOpen } from "@/domain/blood/blood";
 import { isActive } from "@/domain/medicine/orders";
 import type { DemoState } from "@/domain/types";
 import { useT, type TFunction } from "@/i18n";
+import { DURATION, usePresence } from "@/lib/motion";
 import { MY_INSTITUTION_ID, MY_PHARMACY_ID } from "@/mock/seed";
 import { useDemoState, useHydrated } from "@/store/demo-store";
 import { useRoleMemory } from "./role-memory";
 import { RouteAnnouncer } from "./RouteAnnouncer";
+import { RouteTransition } from "./RouteTransition";
 import { activeStaffNav, STAFF_NAV, staffTitleKey, type StaffPortal } from "./staff-nav";
 
 type InfoPanel = "help" | "settings" | null;
@@ -100,6 +102,8 @@ export function StaffShell({ portal, children }: { portal: StaffPortal; children
   const hydrated = useHydrated();
   const [drawer, setDrawer] = useState(false);
   const [panel, setPanel] = useState<InfoPanel>(null);
+  // Keep the closing panel's copy while the dialog plays its exit.
+  const shownPanel = usePresence(panel, DURATION.dialogExit).value;
   const roleHrefs = useRoleMemory(portal, pathname);
   const active = activeStaffNav(portal, pathname);
   // Counts depend on persisted state: render none until hydrated so SSR and first paint match.
@@ -155,21 +159,21 @@ export function StaffShell({ portal, children }: { portal: StaffPortal; children
           data-testid={`portal-${portal}`}
           className="flex w-full flex-1 flex-col outline-none"
         >
-          {children}
+          <RouteTransition variant="staff">{children}</RouteTransition>
         </main>
       </div>
       <Dialog
         open={panel !== null}
         onClose={() => setPanel(null)}
         tone="info"
-        title={t(panel === "settings" ? "staff.settingsTitle" : "staff.helpTitle")}
+        title={t(shownPanel === "settings" ? "staff.settingsTitle" : "staff.helpTitle")}
         actions={
           <Button variant="primary" size="compact" onClick={() => setPanel(null)}>
             {t("shell.ok")}
           </Button>
         }
       >
-        {t(panel === "settings" ? "staff.settingsBody" : "staff.helpBody")}
+        {t(shownPanel === "settings" ? "staff.settingsBody" : "staff.helpBody")}
       </Dialog>
       <RouteAnnouncer />
     </div>

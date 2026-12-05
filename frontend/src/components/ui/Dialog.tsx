@@ -4,6 +4,7 @@ import { useId, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { cx } from "@/lib/cx";
+import { DURATION, usePresence } from "@/lib/motion";
 import { Button, type ButtonVariant } from "./Button";
 import { useModal } from "./useModal";
 
@@ -97,10 +98,27 @@ export function Dialog({
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   useModal(open, onClose, ref, initialFocusRef);
-  if (!open || typeof document === "undefined") return null;
+  // Exit animation: kept mounted but inert; focus is already back on the opener.
+  const presence = usePresence(open, DURATION.dialogExit);
+  if (!presence.present || typeof document === "undefined") return null;
+  const closing = presence.state === "closed";
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-(--ml-space-16)">
-      <div className="absolute inset-0 bg-(--ml-bg-inverse)/40" aria-hidden onClick={onClose} />
+    <div
+      className={cx(
+        "fixed inset-0 z-50 flex items-center justify-center p-(--ml-space-16)",
+        closing && "pointer-events-none",
+      )}
+      data-state={presence.state}
+      inert={closing}
+      aria-hidden={closing || undefined}
+    >
+      <div
+        className="absolute inset-0 bg-(--ml-bg-inverse)/40"
+        aria-hidden
+        data-motion="scrim"
+        data-state={presence.state}
+        onClick={closing ? undefined : onClose}
+      />
       <div
         ref={ref}
         role={role}
@@ -108,6 +126,8 @@ export function Dialog({
         aria-labelledby={`${id}-title`}
         aria-describedby={children ? `${id}-body` : undefined}
         tabIndex={-1}
+        data-motion="dialog"
+        data-state={presence.state}
         className="relative outline-none"
       >
         <DialogPanel

@@ -41,7 +41,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cx(
-        "inline-flex shrink-0 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:text-(--ml-icon-disabled)",
+        "ml-press inline-flex shrink-0 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:text-(--ml-icon-disabled)",
         SIZE[size],
         VARIANT[variant],
         className,

@@ -19,7 +19,7 @@ export function OptionCard({ title, description, meta, icon, className, ...input
   return (
     <label
       className={cx(
-        "flex w-full cursor-pointer items-start gap-(--ml-space-12) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-16)",
+        "ml-press flex w-full cursor-pointer items-start gap-(--ml-space-12) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-16) [--ml-press-scale:0.99]",
         "has-checked:border-2 has-checked:border-(--ml-border-brand) has-checked:bg-(--ml-bg-brand-faint) has-checked:p-[15px]",
         "has-focus-visible:shadow-ml-focus has-disabled:cursor-not-allowed has-disabled:opacity-60",
         className,
@@ -33,7 +33,12 @@ export function OptionCard({ title, description, meta, icon, className, ...input
         />
         <span
           aria-hidden
-          className="pointer-events-none size-full rounded-(--ml-radius-full) border-[1.5px] border-(--ml-border-strong) bg-(--ml-bg-base) peer-checked:border-6 peer-checked:border-(--ml-border-brand)"
+          className="pointer-events-none size-full rounded-(--ml-radius-full) border-[1.5px] border-(--ml-border-strong) bg-(--ml-bg-base)"
+        />
+        {/* Checked ring: scales + fades in over the idle ring (transform / opacity only). */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 scale-50 rounded-(--ml-radius-full) border-6 border-(--ml-border-brand) opacity-0 transition-[opacity,scale] duration-(--ml-dur-select) ease-(--ml-ease-out) peer-checked:scale-100 peer-checked:opacity-100"
         />
       </span>
       {icon && <Icon name={icon} size={24} className="text-(--ml-icon-primary)" />}

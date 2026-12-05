@@ -151,6 +151,45 @@
   --ml-font-sans: "Inter", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
   --ml-font-bangla: "Noto Sans Bengali", "Inter", ui-sans-serif, system-ui, sans-serif;
   --ml-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  /* Motion (UX upgrade U1). Mirrored in `src/lib/motion.ts`; keep both in sync.
+     Entrances ease out, exits ease in (and run ~25% shorter), layout changes ease in-out,
+     sheets / direct manipulation use the restrained spring (no overshoot). */
+  --ml-dur-press: 120ms;
+  --ml-dur-select: 180ms;
+  --ml-dur-card: 220ms;
+  --ml-dur-toast: 220ms;
+  --ml-dur-toast-exit: 160ms;
+  --ml-dur-route: 240ms;
+  --ml-dur-sheet: 300ms;
+  --ml-dur-sheet-exit: 220ms;
+  --ml-dur-dialog: 240ms;
+  --ml-dur-dialog-exit: 160ms;
+  --ml-dur-camera: 500ms;
+  --ml-dur-data: 300ms;
+  --ml-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ml-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ml-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ml-ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Reduced motion: every duration token collapses to 0 so token-driven transitions are instant
+   (the global override at the end of this file still catches hand-written ones). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ml-dur-press: 0ms;
+    --ml-dur-select: 0ms;
+    --ml-dur-card: 0ms;
+    --ml-dur-toast: 0ms;
+    --ml-dur-toast-exit: 0ms;
+    --ml-dur-route: 0ms;
+    --ml-dur-sheet: 0ms;
+    --ml-dur-sheet-exit: 0ms;
+    --ml-dur-dialog: 0ms;
+    --ml-dur-dialog-exit: 0ms;
+    --ml-dur-camera: 0ms;
+    --ml-dur-data: 0ms;
+  }
 }
 
 [data-density="compact"] {
@@ -493,6 +532,261 @@ body {
 ::selection {
   background: var(--ml-teal-100);
 }
+/* ------------------------------------------------------------------------
+ * Motion primitives (UX upgrade U1). Transform / opacity only; every rule is
+ * driven by the duration + easing tokens above. Components opt in through
+ * `data-motion`, `data-state="closed"`, `data-route-motion`, `data-list-motion`
+ * and `data-flash` (see `src/lib/motion.ts` and `src/components/ui/motion.tsx`).
+ * --------------------------------------------------------------------- */
+
+/* Press / hover / focus feedback for buttons, icon buttons, chips and option cards. */
+@utility ml-press {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+  transition-duration: var(--ml-dur-press);
+  transition-timing-function: var(--ml-ease-out);
+  &:active:where(:not(:disabled, [aria-disabled="true"], :has(input:disabled))) {
+    scale: var(--ml-press-scale, 0.97);
+  }
+}
+/* Selection state changes (chips, segments, tabs, option cards): short colour crossfade. */
+@utility ml-select {
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+  transition-duration: var(--ml-dur-select);
+  transition-timing-function: var(--ml-ease-out);
+}
+/* Sliding shared indicator (SegmentedControl, Tabs, TabBar). Positioned with `transform`; the
+   width only changes when neighbouring labels differ in length. */
+@utility ml-indicator {
+  transition-property: transform, width, opacity;
+  transition-duration: var(--ml-dur-select);
+  transition-timing-function: var(--ml-ease-in-out);
+}
+
+@keyframes ml-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ml-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ml-sheet-up-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+@keyframes ml-sheet-up-out {
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+@keyframes ml-sheet-right-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes ml-sheet-right-out {
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+@keyframes ml-sheet-left-in {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+@keyframes ml-sheet-left-out {
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+@keyframes ml-pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.97);
+  }
+}
+@keyframes ml-pop-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.98);
+  }
+}
+@keyframes ml-rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+@keyframes ml-rise-out {
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+@keyframes ml-rise-in-sm {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+}
+@keyframes ml-push-in {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+}
+@keyframes ml-pop-back-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+}
+@keyframes ml-roll-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.4em, 0);
+  }
+}
+/* Two identical keyframes so a repeated change restarts the animation (name swap). */
+@keyframes ml-flash-a {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ml-flash-b {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Modal scrim (Dialog + Sheet). */
+[data-motion="scrim"] {
+  animation: ml-fade-in var(--ml-dur-dialog) var(--ml-ease-out) both;
+}
+[data-motion="scrim"][data-state="closed"] {
+  animation: ml-fade-out var(--ml-dur-dialog-exit) var(--ml-ease-in) both;
+}
+/* Sheets and drawers slide from the edge they are attached to. */
+[data-motion="sheet-bottom"],
+[data-motion="sheet-responsive"] {
+  animation: ml-sheet-up-in var(--ml-dur-sheet) var(--ml-ease-spring) both;
+}
+[data-motion="sheet-bottom"][data-state="closed"],
+[data-motion="sheet-responsive"][data-state="closed"] {
+  animation: ml-sheet-up-out var(--ml-dur-sheet-exit) var(--ml-ease-in) both;
+}
+[data-motion="sheet-right"] {
+  animation: ml-sheet-right-in var(--ml-dur-sheet) var(--ml-ease-spring) both;
+}
+[data-motion="sheet-right"][data-state="closed"] {
+  animation: ml-sheet-right-out var(--ml-dur-sheet-exit) var(--ml-ease-in) both;
+}
+[data-motion="sheet-left"] {
+  animation: ml-sheet-left-in var(--ml-dur-sheet) var(--ml-ease-spring) both;
+}
+[data-motion="sheet-left"][data-state="closed"] {
+  animation: ml-sheet-left-out var(--ml-dur-sheet-exit) var(--ml-ease-in) both;
+}
+@media (min-width: 1024px) {
+  [data-motion="sheet-responsive"] {
+    animation-name: ml-sheet-right-in;
+  }
+  [data-motion="sheet-responsive"][data-state="closed"] {
+    animation-name: ml-sheet-right-out;
+  }
+}
+/* Dialog: small rise + scale from its centre. */
+[data-motion="dialog"] {
+  animation: ml-pop-in var(--ml-dur-dialog) var(--ml-ease-out) both;
+}
+[data-motion="dialog"][data-state="closed"] {
+  animation: ml-pop-out var(--ml-dur-dialog-exit) var(--ml-ease-in) both;
+}
+/* Toasts, inline cards / panels. */
+[data-motion="toast"],
+[data-motion="card"] {
+  animation: ml-rise-in var(--ml-dur-toast) var(--ml-ease-out) both;
+}
+[data-state="closed"] > [data-motion="toast"],
+[data-motion="toast"][data-state="closed"],
+[data-motion="card"][data-state="closed"] {
+  animation: ml-rise-out var(--ml-dur-toast-exit) var(--ml-ease-in) both;
+}
+/* Value change: the new value rolls up into place (DOM text is final immediately). */
+[data-motion="roll"] {
+  display: inline-block;
+  animation: ml-roll-in var(--ml-dur-data) var(--ml-ease-out) both;
+}
+/* List insert / remove (useListPresence). */
+[data-list-motion="enter"] {
+  animation: ml-rise-in var(--ml-dur-card) var(--ml-ease-out) both;
+}
+[data-list-motion="exit"] {
+  animation: ml-fade-out var(--ml-dur-toast-exit) var(--ml-ease-in) both;
+  pointer-events: none;
+}
+/* Short highlight on a changed value (table cells, KPIs): an overlay fades out, text untouched. */
+[data-flash] {
+  position: relative;
+}
+[data-flash]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ml-bg-brand-subtle);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-flash="a"]::after {
+  animation: ml-flash-a 900ms var(--ml-ease-out) both;
+}
+[data-flash="b"]::after {
+  animation: ml-flash-b 900ms var(--ml-ease-out) both;
+}
+/* Route content transition (RouteTransition). Only the content wrapper animates, never the shell.
+   Pages that contain a viewport-fixed bar only fade: a transform would make the wrapper the
+   bar's containing block for the duration of the animation. */
+[data-route-motion] {
+  animation: ml-fade-in var(--ml-dur-route) var(--ml-ease-out) both;
+}
+[data-route-motion="rise"]:not(:has(.fixed)) {
+  animation-name: ml-rise-in-sm;
+}
+@media (max-width: 1023.98px) {
+  [data-route-motion="push"]:not(:has(.fixed)) {
+    animation-name: ml-push-in;
+  }
+  [data-route-motion="pop"]:not(:has(.fixed)) {
+    animation-name: ml-pop-back-in;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Remove non-essential movement outright; state changes stay immediate and visible. */
+  [data-motion],
+  [data-route-motion],
+  [data-list-motion],
+  [data-flash]::after {
+    animation: none !important;
+  }
+  .ml-press:active {
+    scale: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

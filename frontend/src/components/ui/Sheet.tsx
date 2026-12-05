@@ -3,6 +3,7 @@
 import { useId, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "@/lib/cx";
+import { DURATION, usePresence } from "@/lib/motion";
 import { IconButton } from "./IconButton";
 import { useModal } from "./useModal";
 
@@ -89,17 +90,34 @@ export function Sheet({
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   useModal(open, onClose, ref, initialFocusRef);
-  if (!open || typeof document === "undefined") return null;
+  // Stays mounted (inert, non-interactive) while the exit animation plays; focus has already
+  // returned to the opener and the scroll lock is released when `open` turns false.
+  const presence = usePresence(open, DURATION.sheetExit);
+  if (!presence.present || typeof document === "undefined") return null;
+  const closing = presence.state === "closed";
   const grabber = side === "bottom" || side === "responsive";
   return createPortal(
-    <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 bg-(--ml-bg-inverse)/40" aria-hidden onClick={onClose} />
+    <div
+      className={cx("fixed inset-0 z-50", closing && "pointer-events-none")}
+      data-state={presence.state}
+      inert={closing}
+      aria-hidden={closing || undefined}
+    >
+      <div
+        className="absolute inset-0 bg-(--ml-bg-inverse)/40"
+        aria-hidden
+        data-motion="scrim"
+        data-state={presence.state}
+        onClick={closing ? undefined : onClose}
+      />
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-labelledby={`${id}-title`}
         tabIndex={-1}
+        data-motion={`sheet-${side}`}
+        data-state={presence.state}
         className={cx("absolute flex flex-col bg-(--ml-bg-base) outline-none", PANEL[side], className)}
       >
         {hideHeader ? (
