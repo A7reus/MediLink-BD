@@ -166,12 +166,12 @@ export function DonorScreen() {
           <PatientPageHeader
             title={title}
             backHref="/patient/"
-            className="lg:pt-0! lg:pb-(--ml-space-4)! lg:[&>button]:hidden"
+            className="pb-(--ml-space-12)! lg:min-h-0! lg:pt-0! lg:pb-(--ml-space-4)! lg:[&>button]:hidden"
           />
           <p className="t-d-body m-0 hidden text-(--ml-text-secondary) lg:block">{t("donor.webIntro")}</p>
 
           {/* ---------------------------------------------------------- mobile / tablet (< 1024) */}
-          <div className="flex flex-col gap-(--ml-space-20) lg:hidden">
+          <div className="flex flex-col gap-(--ml-space-16) lg:hidden">
             <DonorCardMobile
               donor={me}
               area={area}
@@ -181,7 +181,7 @@ export function DonorScreen() {
             {me.optedIn && commitment && (
               <>
                 {appointment}
-                <section aria-labelledby="donor-commitment-m" className="flex flex-col gap-(--ml-space-12)">
+                <section aria-labelledby="donor-commitment-m" className="flex flex-col gap-[10px]">
                   <h2 id="donor-commitment-m" className="t-m-h3 m-0 text-(--ml-text-primary)">
                     {t("donor.commitmentTitle")}
                   </h2>
@@ -199,7 +199,7 @@ export function DonorScreen() {
               </>
             )}
             {me.optedIn && !commitment && (
-              <section aria-labelledby="donor-requests-m" className="flex flex-col gap-(--ml-space-12)">
+              <section aria-labelledby="donor-requests-m" className="flex flex-col gap-[10px]">
                 <div className="flex items-center justify-between gap-(--ml-space-8)">
                   <h2 id="donor-requests-m" className="t-m-h3 m-0 text-(--ml-text-primary)">
                     {t("donor.requestsTitle")}
@@ -210,7 +210,7 @@ export function DonorScreen() {
                     </Badge>
                   )}
                 </div>
-                <div aria-live="polite" className="flex flex-col gap-(--ml-space-12)">
+                <div aria-live="polite" className="flex flex-col gap-[10px]">
                   {incoming.length > 0 ? (
                     incoming.map((r) => requestCard(r, false))
                   ) : (
@@ -228,7 +228,7 @@ export function DonorScreen() {
             <Tabs
               aria-label={t("donor.tabsLabel")}
               idBase="donor-tabs"
-              className="mt-(--ml-space-24) border-b border-(--ml-border-default)"
+              className="mt-(--ml-space-16) border-b border-(--ml-border-default)"
               value={tab}
               onChange={setTab}
               items={[
@@ -246,14 +246,14 @@ export function DonorScreen() {
                   <OptedOut onJoin={() => setOptedIn(true)} />
                 ) : commitment ? (
                   <>
-                    <div className="grid grid-cols-2 items-start gap-(--ml-space-16)">
+                    <div className="grid grid-cols-[minmax(0,384fr)_minmax(0,388fr)] items-start gap-(--ml-space-16)">
                       {requestCard(commitment.request, true)}
                       <Checklist
                         title={t("donor.nextTitle")}
                         items={[t("donor.next1"), t("donor.next2"), t("donor.next3")]}
                       />
                     </div>
-                    <div className="flex flex-wrap items-center gap-(--ml-space-16)">
+                    <div className="flex flex-wrap items-center gap-(--ml-space-12)">
                       <Button variant="secondary" icon="arrow-right" onClick={() => setStatusOpen(true)}>
                         {t("donor.viewStatus")}
                       </Button>
@@ -263,7 +263,7 @@ export function DonorScreen() {
                     </div>
                   </>
                 ) : (
-                  <div className="grid grid-cols-2 items-start gap-(--ml-space-16)">
+                  <div className="grid grid-cols-[minmax(0,384fr)_minmax(0,388fr)] items-start gap-(--ml-space-16)">
                     <div aria-live="polite" className="flex flex-col gap-(--ml-space-16)">
                       {incoming.length > 0 ? (
                         incoming.map((r) => requestCard(r, false))
@@ -354,13 +354,13 @@ export function DonorScreen() {
 
 // ---------------------------------------------------------------- pieces
 
-function GroupTile({ group, size }: { group: string; size: 48 | 56 }) {
+function GroupTile({ group, size }: { group: string; size: 44 | 48 }) {
   return (
     <span
       aria-hidden
       className={cx(
         "flex shrink-0 items-center justify-center rounded-(--ml-radius-md) bg-(--ml-bg-inverse) text-(--ml-text-on-brand)",
-        size === 56 ? "t-m-h2 size-[56px]" : "t-d-h3 size-[48px]",
+        size === 44 ? "t-m-h3 size-[44px]" : "t-d-h3 size-[48px]",
       )}
     >
       {group}
@@ -402,8 +402,8 @@ function DonorCardMobile({
   if (!donor.optedIn) return <OptedOut onJoin={onJoin} />;
   return (
     <section className="flex flex-col gap-(--ml-space-12) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-16)">
-      <div className="flex items-start gap-(--ml-space-12)">
-        <GroupTile group={donor.group} size={56} />
+      <div className="flex items-center gap-(--ml-space-12)">
+        <GroupTile group={donor.group} size={44} />
         <div className="flex min-w-0 flex-1 flex-col gap-(--ml-space-2)">
           <h2 className="t-m-label-strong m-0 text-(--ml-text-primary)">
             {t("donor.cardTitle", { group: donor.group })}
@@ -437,7 +437,7 @@ function DonorCardWeb({
   const t = useT();
   const locale = useLocale();
   return (
-    <section className="flex flex-col gap-(--ml-space-16) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-20)">
+    <section className="flex flex-col gap-[14px] rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-20)">
       <div className="flex items-center gap-(--ml-space-12)">
         <GroupTile group={donor.group} size={48} />
         <div className="flex min-w-0 flex-1 flex-col">
@@ -455,7 +455,7 @@ function DonorCardWeb({
             label={t("donor.available")}
             className="[&_label]:t-d-body w-fit gap-(--ml-space-12)"
           />
-          <div className="flex flex-col gap-(--ml-space-4)">
+          <div className="flex flex-col gap-[6px]">
             <span className="t-m-caption text-(--ml-text-secondary)">{t("donor.lastDonation")}</span>
             <span className="t-m-label-strong text-(--ml-text-primary)">
               {donor.lastDonation
@@ -552,16 +552,19 @@ function AppointmentCard({
     <section
       data-testid="donor-appointment"
       aria-labelledby={web ? "donor-appt-w" : "donor-appt-m"}
-      className="flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-lg) border border-(--ml-border-brand) bg-(--ml-bg-brand-faint) p-(--ml-space-16) lg:p-(--ml-space-20)"
+      className="flex flex-col gap-[10px] rounded-(--ml-radius-lg) border border-(--ml-border-brand) bg-(--ml-bg-brand-faint) p-(--ml-space-16) lg:p-(--ml-space-20)"
     >
       <h2
         id={web ? "donor-appt-w" : "donor-appt-m"}
-        className="t-m-label-strong m-0 flex items-center gap-(--ml-space-8) text-(--ml-text-primary)"
+        className="t-m-label-strong m-0 flex items-center gap-(--ml-space-8) text-(--ml-text-brand-strong)"
       >
         <Icon name="calendar" size={20} className="text-(--ml-icon-brand)" />
         {t("donor.appointmentTitle")}
       </h2>
-      <p aria-live="polite" className={cx("m-0 text-(--ml-text-primary)", web ? "t-d-h3" : "t-m-h3")}>
+      <p
+        aria-live="polite"
+        className={cx("m-0 text-(--ml-text-primary)", web ? "t-d-h3" : "t-m-body-strong")}
+      >
         {when ? (web ? when : t("donor.appointmentWhen", { when, place })) : t("donor.appointmentPending")}
       </p>
       <p className="t-m-caption m-0 text-(--ml-text-secondary)">
@@ -571,8 +574,14 @@ function AppointmentCard({
             : t("donor.appointmentBody")
           : t("donor.appointmentPendingBody", { facility: institution?.name ?? "" })}
       </p>
-      <div className="mt-(--ml-space-4) flex flex-wrap items-center gap-(--ml-space-8)">
-        <Button variant="secondary" size="compact" icon="route" onClick={onDirections}>
+      <div className="flex flex-wrap items-center gap-(--ml-space-8)">
+        <Button
+          variant="secondary"
+          size="compact"
+          icon="route"
+          className={web ? undefined : "flex-1"}
+          onClick={onDirections}
+        >
           {t("donor.directions")}
         </Button>
         {!web && (
@@ -602,10 +611,10 @@ function HistoryRows({ donor, web }: { donor: Donor; web?: boolean }) {
           className="flex items-center gap-(--ml-space-12) border-t border-(--ml-border-default) py-(--ml-space-12)"
         >
           {web ? (
-            <Icon name="blood" size={20} className="shrink-0 text-(--ml-icon-brand)" />
+            <Icon name="blood" size={18} className="shrink-0 text-(--ml-icon-brand)" />
           ) : (
             <span className="flex size-[36px] shrink-0 items-center justify-center rounded-(--ml-radius-full) bg-(--ml-bg-subtle)">
-              <Icon name="blood" size={20} className="text-(--ml-icon-brand)" />
+              <Icon name="blood" size={18} className="text-(--ml-icon-brand)" />
             </span>
           )}
           <span className="flex min-w-0 flex-1 flex-col">
@@ -626,7 +635,7 @@ function HistoryMobile({ donor }: { donor: Donor }) {
   const n = donor.history.length;
   return (
     <section aria-labelledby="donor-history-m" className="flex flex-col">
-      <h2 id="donor-history-m" className="t-m-h3 m-0 pb-(--ml-space-12) text-(--ml-text-primary)">
+      <h2 id="donor-history-m" className="t-m-h3 m-0 pb-(--ml-space-8) text-(--ml-text-primary)">
         {t("donor.historyTitle")}
       </h2>
       <HistoryRows donor={donor} />
@@ -635,7 +644,7 @@ function HistoryMobile({ donor }: { donor: Donor }) {
           href={RECOGNITION_HREF}
           className="t-m-caption-strong flex min-h-[44px] items-center gap-(--ml-space-8) border-t border-(--ml-border-default) py-(--ml-space-8) text-(--ml-text-primary) no-underline hover:underline"
         >
-          <Icon name="recognition" size={16} className="shrink-0 text-(--ml-accent-recognition)" />
+          <Icon name="recognition" size={18} className="shrink-0 text-(--ml-accent-recognition)" />
           <span className="min-w-0 flex-1">
             {t(`donor.recognitionRow.${pluralKey(n)}` as MessageKey, { n })}
           </span>
@@ -651,15 +660,15 @@ function HistoryWeb({ donor }: { donor: Donor }) {
   return (
     <section
       aria-labelledby="donor-history-w"
-      className="flex flex-col rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) px-(--ml-space-20) pt-(--ml-space-16) pb-(--ml-space-20)"
+      className="flex flex-col rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-20)"
     >
-      <div className="flex items-center justify-between pb-(--ml-space-12)">
-        <h2 id="donor-history-w" className="t-d-h3 m-0 text-(--ml-text-primary)">
+      <div className="flex items-start justify-between pb-(--ml-space-8)">
+        <h2 id="donor-history-w" className="t-d-h3 m-0 pt-[4px] text-(--ml-text-primary)">
           {t("donor.historyTitle")}
         </h2>
         <Link
           href={RECOGNITION_HREF}
-          className="t-m-label-strong inline-flex min-h-[44px] items-center gap-(--ml-space-8) px-(--ml-space-12) text-(--ml-text-brand) no-underline hover:underline"
+          className="t-m-label-strong inline-flex h-[34px] items-center gap-(--ml-space-8) rounded-(--ml-radius-sm) px-(--ml-space-12) text-(--ml-text-brand) no-underline hover:underline"
         >
           <Icon name="recognition" size={16} className="text-(--ml-icon-primary)" />
           {t("donor.recognitionLink")}
@@ -695,23 +704,18 @@ function WithdrawConfirm({
       initialFocusRef={keepRef}
       className="lg:inset-x-auto lg:top-1/2 lg:bottom-auto lg:left-1/2 lg:w-[440px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-(--ml-radius-lg)"
     >
-      <div className="flex flex-col gap-(--ml-space-12) px-(--ml-space-20) pt-(--ml-space-8) pb-[calc(var(--ml-space-24)+var(--ml-safe-area-bottom))] lg:p-(--ml-space-24)">
+      <div className="flex flex-col gap-(--ml-space-16) px-(--ml-space-20) pt-(--ml-space-8) pb-[calc(var(--ml-space-32)+var(--ml-safe-area-bottom))] lg:p-(--ml-space-24)">
         <span
           aria-hidden
-          className="mx-auto mb-(--ml-space-8) h-[4px] w-[40px] rounded-full bg-(--ml-border-strong) lg:hidden"
+          className="mx-auto h-[4px] w-[40px] rounded-(--ml-radius-xs) bg-(--ml-border-strong) lg:hidden"
         />
-        <p aria-hidden className="t-m-h2 lg:t-d-h3 m-0 text-(--ml-text-primary)">
-          {t("donor.withdrawTitle", { id: requestId })}
-        </p>
-        <p className="t-m-body m-0 text-(--ml-text-secondary)">{t("donor.withdrawBody")}</p>
-        <Button
-          variant="danger"
-          icon="close"
-          fullWidth
-          loading={loading}
-          onClick={onConfirm}
-          className="mt-(--ml-space-8)"
-        >
+        <div className="flex flex-col gap-[6px]">
+          <p aria-hidden className="t-m-h2 lg:t-d-h3 m-0 text-(--ml-text-primary)">
+            {t("donor.withdrawTitle", { id: requestId })}
+          </p>
+          <p className="t-m-body m-0 text-(--ml-text-secondary)">{t("donor.withdrawBody")}</p>
+        </div>
+        <Button variant="danger" icon="close" fullWidth loading={loading} onClick={onConfirm}>
           {t("donor.withdrawCommitment")}
         </Button>
         <Button ref={keepRef} variant="secondary" fullWidth onClick={onClose}>
