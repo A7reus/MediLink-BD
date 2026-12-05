@@ -34,6 +34,7 @@ export type Action =
     }
   | { type: "profile/locale"; locale: Locale }
   | { type: "profile/recent-search"; term: string; detail?: RecentSearchDetail }
+  | { type: "profile/remove-recent"; term: string }
   | { type: "profile/clear-recent" };
 
 /** Recent searches kept on the profile (U01 chips, U02 web panel). */
@@ -103,6 +104,14 @@ export function applyAction(state: DemoState, action: Action, ctx: Ctx): Result 
       for (const [k, v] of Object.entries(state.profile.recentDetails ?? {})) if (kept.has(k)) details[k] = v;
       if (action.detail) details[key] = action.detail;
       else delete details[key];
+      return ok({ ...state, profile: { ...state.profile, recentSearches: recent, recentDetails: details } });
+    }
+    case "profile/remove-recent": {
+      const key = action.term.trim().toLowerCase();
+      const recent = state.profile.recentSearches.filter((t) => t.toLowerCase() !== key);
+      if (recent.length === state.profile.recentSearches.length) return ok(state);
+      const details = { ...(state.profile.recentDetails ?? {}) };
+      delete details[key];
       return ok({ ...state, profile: { ...state.profile, recentSearches: recent, recentDetails: details } });
     }
     case "profile/clear-recent":

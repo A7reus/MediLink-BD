@@ -140,9 +140,25 @@ test.describe("U09 donor mode", () => {
     );
     await expect(visible(page, "Red cells · 2 units")).toHaveCount(1);
 
+    // Request card details expand in place (no navigation), then collapse.
+    const details = page.getByRole("button", { name: "Details for REQ-2410" });
+    await expect(details).toHaveAttribute("aria-expanded", "false");
+    await details.click();
+    await expect(details).toHaveAttribute("aria-expanded", "true");
+    const panel = page.locator(`#${await details.getAttribute("aria-controls")}`);
+    await expect(panel).toContainText("REQ-2410");
+    await expect(panel).toContainText("km aerial");
+    await expect(panel).toContainText("Your name and phone stay hidden");
+    await details.click();
+    await expect(panel).toBeHidden();
+
     const toggle = page.getByRole("switch", { name: "Available to donate" });
+    const status = page.getByTestId("availability-status").filter({ visible: true });
+    await expect(status).toHaveText("You’re available for verified requests");
+    await expect(status).toHaveAttribute("aria-live", "polite");
     await toggle.click();
     await expect(toggle).not.toBeChecked();
+    await expect(status).toHaveText("Paused · you won’t receive requests");
     await expect(visible(page, "You’re paused")).toBeVisible();
     await expect(page.getByRole("button", { name: "Accept" })).toHaveCount(0);
     await toggle.click();

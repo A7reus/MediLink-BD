@@ -246,6 +246,75 @@ test.describe("U02 search", () => {
     await expect(box).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("keyboard: Home/End jump, second Escape clears, clear button resets and refocuses", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.goto("/patient/medicines/");
+    const box = page.getByRole("combobox", { name: "Search medicines" });
+    await box.fill("paracetamol");
+    const list = page.getByRole("listbox", { name: "Medicine suggestions" });
+    const options = list.getByRole("option");
+    await expect(options).toHaveCount(3);
+    await box.press("ArrowDown");
+    await expect(box).toHaveAttribute("aria-activedescendant", (await options.nth(0).getAttribute("id"))!);
+    await box.press("End");
+    await expect(box).toHaveAttribute("aria-activedescendant", (await options.nth(2).getAttribute("id"))!);
+    await box.press("Home");
+    await expect(box).toHaveAttribute("aria-activedescendant", (await options.nth(0).getAttribute("id"))!);
+    // ArrowUp wraps to the last option.
+    await box.press("ArrowUp");
+    await expect(box).toHaveAttribute("aria-activedescendant", (await options.nth(2).getAttribute("id"))!);
+    await box.press("Escape");
+    await expect(list).toBeHidden();
+    await expect(box).not.toHaveAttribute("aria-activedescendant", /.+/);
+    await expect(box).toHaveValue("paracetamol");
+    await box.press("Escape");
+    await expect(box).toHaveValue("");
+    await expect(page.getByTestId("search-live")).toContainText("Search cleared");
+
+    await box.fill("ors");
+    await page.getByRole("button", { name: "Clear search" }).click();
+    await expect(box).toHaveValue("");
+    await expect(box).toBeFocused();
+    await expect(page.getByRole("button", { name: "Clear search" })).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("recent searches: open one, remove one with its own button, clear all", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/patient/medicines/");
+    const panel = page.getByRole("region", { name: "Recent searches" }).filter({ visible: true });
+    const removeOrs = panel.getByRole("button", { name: /^Remove “ORS.*” from recent searches$/ });
+    await expect(removeOrs).toBeVisible();
+    await removeOrs.click();
+    await expect(removeOrs).toHaveCount(0);
+    await expect(page.getByTestId("search-live")).toContainText(/Removed “ORS.*” from recent searches/);
+    expect((await profile(page)).recentSearches).toEqual([
+      "Paracetamol 500 mg",
+      "Cetirizine 10 mg",
+      "Omeprazole 20 mg",
+    ]);
+    // The remaining rows still open the search.
+    await panel.getByRole("button", { name: /^Cetirizine 10 mg/ }).click();
+    await expect(page.getByRole("combobox", { name: "Search medicines" })).toHaveValue(/Cetirizine/);
+    await page.getByRole("button", { name: "Clear search" }).click();
+    await panel.getByRole("button", { name: "Clear", exact: true }).click();
+    await expect(panel).toContainText("Your recent searches appear here.");
+    expect((await profile(page)).recentSearches).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("quantity at the maximum says so next to the stepper", async ({ page }) => {
+    await page.goto("/patient/medicines/?q=paracetamol%20500&qty=998");
+    const qty = page.getByRole("spinbutton", { name: /Quantity of Paracetamol 500 mg/ });
+    await expect(qty).toHaveValue("998");
+    await page.getByRole("button", { name: "Increase quantity" }).click();
+    await expect(qty).toHaveValue("999");
+    await expect(page.getByTestId("qty-max")).toHaveText(/Maximum 999 per search/);
+    await expect(page.getByRole("button", { name: "Increase quantity" })).toBeDisabled();
+  });
+
   test("invalid quantity disables the search (28:1386) — via typing and via ?qty=0", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(`${TYPO}&qty=0`);
@@ -312,6 +381,15 @@ test.describe("U02 search", () => {
       3,
     );
     await expect(page.getByTestId("screen-patient-medicines")).not.toContainText(/try .* instead/i);
+
+    // Recovery: browse common generics from the catalogue (search terms, not substitutes).
+    await page.getByRole("combobox", { name: "Search medicines" }).fill("zzzz");
+    const browse = page.getByTestId("search-browse");
+    await expect(browse).toContainText("Browse common medicines");
+    await browse.getByRole("button").first().click();
+    await expect(
+      page.getByRole("listbox", { name: "Medicine suggestions" }).getByRole("option").first(),
+    ).toBeVisible();
     expect(errors).toEqual([]);
   });
 

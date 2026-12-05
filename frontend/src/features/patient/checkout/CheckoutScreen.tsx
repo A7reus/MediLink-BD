@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { PatientPage, PatientPageHeader } from "@/components/shell/Page";
 import { useHideTabBar } from "@/components/shell/PatientShell";
@@ -17,6 +17,7 @@ import { OptionCard } from "@/components/ui/OptionCard";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Skeleton, SkeletonCard } from "@/components/ui/Skeleton";
 import { Upload } from "@/components/ui/Upload";
+import { AnimatedNumber } from "@/components/ui/motion";
 import { AREAS } from "@/domain/areas";
 import { quote } from "@/domain/medicine/orders";
 import type { Fulfilment, MedicineVariant } from "@/domain/types";
@@ -33,6 +34,7 @@ import {
   variantTitle,
 } from "@/i18n/medicine";
 import { cx } from "@/lib/cx";
+import { DURATION, usePresence } from "@/lib/motion";
 import { useMediaQuery, WEB_QUERY } from "@/lib/use-media-query";
 import { useNow } from "@/store/DemoProvider";
 import { useDemoState, useHydrated } from "@/store/demo-store";
@@ -43,9 +45,13 @@ import { checkoutHref, MAP_RADIUS, ordersHref, pharmacyHref, resultsHref, search
 import {
   type AddressForm,
   demoAvailable,
+  finishRxUpload,
   newClientToken,
   parseCheckoutParams,
+  RX_UPLOAD_MS,
+  type RxUpload,
   SAMPLE_PRESCRIPTIONS,
+  startRxUpload,
   submitOutcome,
   validateAddress,
 } from "./checkout-model";
@@ -92,7 +98,10 @@ export function CheckoutScreen() {
   const [payment, setPayment] = useState<Payment>("cod");
   const [form, setForm] = useState<AddressForm | null>(null);
   const [touched, setTouched] = useState(false);
-  const [prescription, setPrescription] = useState<string | null>(null);
+  const [upload, setUpload] = useState<RxUpload>({ status: "idle" });
+  const prescription = upload.status === "done" ? upload.file : null;
+  /** Set once the patient switches pickup ⇄ courier, so only that change animates (not page load). */
+  const [switched, setSwitched] = useState(false);
   const [rxError, setRxError] = useState(false);
   const [sampleOpen, setSampleOpen] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
@@ -119,11 +128,23 @@ export function CheckoutScreen() {
 
   useHideTabBar(hydrated && valid && !revalidation);
 
+  // Simulated prescription upload: an explicit short operation with a visible state.
+  const uploading = upload.status === "uploading";
+  useEffect(() => {
+    if (!uploading) return;
+    const id = window.setTimeout(() => setUpload((u) => finishRxUpload(u, p.demoUploadFails)), RX_UPLOAD_MS);
+    return () => window.clearTimeout(id);
+  }, [uploading, p.demoUploadFails]);
+
+  // Courier address fields slide out before the pickup details come in (values stay in `form`).
+  const address = usePresence(fulfilment === "courier", DURATION.toastExit);
+
   const errors = form && fulfilment === "courier" ? validateAddress(form) : {};
   const showErrors = touched;
   const rxMissing = !!variant?.rx && !prescription;
 
-  const replace = (patch: { qty?: number; fulfilment?: Fulfilment }) =>
+  const replace = (patch: { qty?: number; fulfilment?: Fulfilment }) => {
+    if (patch.fulfilment && patch.fulfilment !== fulfilment) setSwitched(true);
     router.replace(
       checkoutHref({
         pharmacy: pharmacy!.id,
@@ -133,6 +154,7 @@ export function CheckoutScreen() {
       }),
       { scroll: false },
     );
+  };
 
   async function submit() {
     if (busyRef.current || !valid || !form) return;
@@ -350,6 +372,10 @@ export function CheckoutScreen() {
 
   // ---------------------------------------------------------------- shared pieces
   const totalText = money(quoteNow.total, locale);
+  /** Amounts roll into place when quantity or fulfilment changes (DOM text is final at once). */
+  const amount = (value: number) => (
+    <AnimatedNumber value={value} format={(x) => money(x, locale)} enabled={hydrated} />
+  );
   const methodText =
     payment === "wallet"
       ? t("checkout.methodWallet")
@@ -493,6 +519,9 @@ export function CheckoutScreen() {
     </>
   );
 
+  // Step 2 swaps with the fulfilment choice. The courier fields leave first (inert while closing),
+  // then the pickup details rise in; the entered address stays in `form` either way.
+  const stepGap = web ? "gap-[14px]" : "gap-[10px]";
   const holdUntil = timeLabel(aboutTime(now + ph.pickupHoldHours * 3_600_000), locale);
   const pickupGroup = (
     <div
@@ -511,13 +540,90 @@ export function CheckoutScreen() {
     </div>
   );
 
+  const secondStep: { key: string; title: string; body: ReactNode } = address.present
+    ? {
+        key: "address",
+        title: t("checkout.stepAddress"),
+        body: (
+          <div
+            data-testid="address-fields"
+            data-motion={switched ? "card" : undefined}
+            data-state={address.state}
+            inert={address.state === "closed"}
+            className={cx("flex flex-col", stepGap)}
+          >
+            {addressGroup}
+          </div>
+        ),
+      }
+    : {
+        key: "pickup",
+        title: t("checkout.stepPickup"),
+        body: switched ? <div data-motion="card">{pickupGroup}</div> : pickupGroup,
+      };
+
   const rxGroup = v.rx ? (
     <div className="flex flex-col gap-(--ml-space-12)">
       <AlertBanner tone="warning" title={t("checkout.rxTitle", { generic: genericTitle(v, locale) })}>
         {t("checkout.rxBody", { pharmacy: short })}
       </AlertBanner>
-      {prescription ? (
-        <Upload state="uploaded" title={prescription} description={t("checkout.rxUploaded")} />
+      {upload.status === "done" ? (
+        <div data-motion="card" data-testid="rx-upload" data-upload={upload.status}>
+          <Upload state="uploaded" title={upload.file} description={t("checkout.rxUploaded")} />
+        </div>
+      ) : upload.status === "uploading" ? (
+        <div
+          id={`${ids}-rx`}
+          tabIndex={-1}
+          role="status"
+          data-testid="rx-upload"
+          data-upload={upload.status}
+          className="flex w-full items-center gap-(--ml-space-12) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-16) outline-none"
+        >
+          <span className="flex size-[40px] shrink-0 items-center justify-center rounded-(--ml-radius-md) border border-(--ml-border-default) bg-(--ml-bg-base)">
+            <Icon
+              name="refresh"
+              size={20}
+              className="animate-spin text-(--ml-icon-brand) motion-reduce:animate-none"
+            />
+          </span>
+          <span className="t-m-label min-w-0 flex-1 text-(--ml-text-primary)">
+            {t("checkout.rxUploading", { file: upload.file })}
+          </span>
+        </div>
+      ) : upload.status === "error" ? (
+        <div
+          id={`${ids}-rx`}
+          tabIndex={-1}
+          data-motion="card"
+          data-testid="rx-upload"
+          data-upload={upload.status}
+          className="flex w-full flex-col gap-(--ml-space-12) rounded-(--ml-radius-lg) border border-(--ml-status-critical-fg) bg-(--ml-bg-base) p-(--ml-space-16) outline-none"
+        >
+          <p
+            role="alert"
+            className="t-m-label m-0 flex items-start gap-(--ml-space-8) text-(--ml-status-critical-fg)"
+          >
+            <Icon name="alert" size={18} className="mt-[1px] shrink-0" />
+            <span>
+              <span className="t-m-label-strong block text-(--ml-text-primary)">{upload.file}</span>
+              {t("checkout.rxUploadFailed")}
+            </span>
+          </p>
+          <div className="flex flex-wrap gap-(--ml-space-8)">
+            <Button
+              size="compact"
+              icon="refresh"
+              data-testid="rx-retry"
+              onClick={() => setUpload((u) => startRxUpload(u, upload.file))}
+            >
+              {t("checkout.rxRetry")}
+            </Button>
+            <Button variant="quiet" size="compact" icon="upload" onClick={() => setSampleOpen(true)}>
+              {t("checkout.rxChange")}
+            </Button>
+          </div>
+        </div>
       ) : (
         <div id={`${ids}-rx`} tabIndex={-1} className="outline-none">
           <Upload
@@ -528,13 +634,13 @@ export function CheckoutScreen() {
           />
         </div>
       )}
-      {rxError && !prescription && (
+      {rxError && !prescription && upload.status !== "error" && (
         <p
           role="alert"
           className="t-m-caption m-0 flex items-center gap-[6px] text-(--ml-status-critical-fg)"
         >
           <Icon name="alert" size={14} />
-          {t("checkout.rxMissing")}
+          {t(upload.status === "uploading" ? "checkout.rxUploadWait" : "checkout.rxMissing")}
         </p>
       )}
       <p className="t-m-caption m-0 text-(--ml-text-secondary)">{t("checkout.rxDisclaimer")}</p>
@@ -610,7 +716,7 @@ export function CheckoutScreen() {
       current={prescription}
       onClose={() => setSampleOpen(false)}
       onPick={(file) => {
-        setPrescription(file);
+        setUpload((u) => startRxUpload(u, file));
         setRxError(false);
         setSampleOpen(false);
       }}
@@ -650,9 +756,7 @@ export function CheckoutScreen() {
   if (web) {
     const sections: Array<{ key: string; title: string; body: ReactNode }> = [
       { key: "fulfilment", title: t("checkout.stepFulfilment"), body: fulfilmentGroup },
-      fulfilment === "courier"
-        ? { key: "address", title: t("checkout.stepAddress"), body: addressGroup }
-        : { key: "pickup", title: t("checkout.stepPickup"), body: pickupGroup },
+      secondStep,
       { key: "rx", title: t("checkout.stepRx"), body: rxGroup },
       { key: "payment", title: t("checkout.stepPayment"), body: paymentGroup },
     ];
@@ -705,13 +809,13 @@ export function CheckoutScreen() {
               <dl className="m-0 flex flex-col gap-(--ml-space-12) border-t border-(--ml-border-default) pt-(--ml-space-12)">
                 <Row
                   label={deliveryLine}
-                  value={fulfilment === "courier" ? money(quoteNow.courierFee, locale) : t("checkout.free")}
+                  value={fulfilment === "courier" ? amount(quoteNow.courierFee) : t("checkout.free")}
                 />
                 <Row label={t("checkout.serviceFee")} value={money(quoteNow.serviceFee, locale)} />
                 <div className="flex items-start justify-between gap-(--ml-space-12) border-t border-(--ml-border-default) pt-(--ml-space-12)">
                   <dt className="t-m-label-strong text-(--ml-text-primary)">{t("checkout.total")}</dt>
                   <dd className="t-d-h2 m-0 text-(--ml-text-primary)" data-testid="checkout-total">
-                    {totalText}
+                    {amount(quoteNow.total)}
                   </dd>
                 </div>
               </dl>
@@ -739,9 +843,7 @@ export function CheckoutScreen() {
   // ================================================================ mobile (28:3763 / 28:3899)
   const sections: Array<{ key: string; title: string; body: ReactNode }> = [
     { key: "fulfilment", title: t("checkout.stepFulfilment"), body: fulfilmentGroup },
-    fulfilment === "courier"
-      ? { key: "address", title: t("checkout.stepAddress"), body: addressGroup }
-      : { key: "pickup", title: t("checkout.stepPickup"), body: pickupGroup },
+    secondStep,
     { key: "rx", title: t("checkout.stepRx"), body: rxGroup },
     { key: "payment", title: t("checkout.stepPayment"), body: paymentGroup },
   ];
@@ -794,14 +896,14 @@ export function CheckoutScreen() {
           <dl className="m-0 flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-16)">
             <Row
               label={t("checkout.medicineLine", { n: formatNumber(n, locale), price: priceText })}
-              value={money(quoteNow.medicine, locale)}
+              value={amount(quoteNow.medicine)}
             />
-            <Row label={deliveryLine} value={money(quoteNow.courierFee, locale)} />
+            <Row label={deliveryLine} value={amount(quoteNow.courierFee)} />
             <Row label={t("checkout.serviceFee")} value={money(quoteNow.serviceFee, locale)} />
             <div className="flex items-start justify-between gap-(--ml-space-12) border-t border-(--ml-border-default) pt-(--ml-space-8)">
               <dt className="t-m-body-strong text-(--ml-text-primary)">{t("checkout.total")}</dt>
               <dd className="t-m-h3 m-0 text-(--ml-text-primary)" data-testid="checkout-total">
-                {totalText}
+                {amount(quoteNow.total)}
               </dd>
             </div>
           </dl>

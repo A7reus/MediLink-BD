@@ -15,7 +15,7 @@ import { Toggle } from "@/components/ui/Toggle";
 import { donorDashboard, donorDistanceKm, progress } from "@/domain/blood/blood";
 import type { BloodRequest, Donor, DonorResponse, Institution } from "@/domain/types";
 import { useLocale, useT, type MessageKey } from "@/i18n";
-import { areaShortLabel } from "@/i18n/medicine";
+import { aerialDistanceLabel, areaShortLabel } from "@/i18n/medicine";
 import { cx } from "@/lib/cx";
 import { useNow } from "@/store/DemoProvider";
 import { useDemoState, useDispatch, useHydrated } from "@/store/demo-store";
@@ -76,8 +76,9 @@ export function DonorScreen() {
   };
 
   const setAvailable = (available: boolean) => {
-    const res = dispatch({ type: "donor/set", donorId, patch: { available } });
-    if (res.ok) flash.show(t(available ? "donor.nowAvailable" : "donor.nowPaused"), "info");
+    // Confirmation is the inline AvailabilityStatus live region next to the switch (no toast,
+    // so screen readers hear it once).
+    dispatch({ type: "donor/set", donorId, patch: { available } });
   };
 
   const setOptedIn = (optedIn: boolean) => {
@@ -126,6 +127,23 @@ export function DonorScreen() {
         declining={busy?.id === r.id && busy.kind === "decline"}
         onAccept={() => respond(r, "accept")}
         onDecline={() => respond(r, "decline")}
+        detailsLabel={t("donor.details")}
+        detailsAriaLabel={t("donor.detailsFor", { id: r.id })}
+        details={
+          <dl className="t-m-caption m-0 grid grid-cols-[auto_1fr] gap-x-(--ml-space-12) gap-y-(--ml-space-4) rounded-(--ml-radius-md) bg-(--ml-bg-subtle) px-(--ml-space-12) py-[10px] text-(--ml-text-secondary)">
+            <dt>{t("donor.detailRequest")}</dt>
+            <dd className="t-m-caption-strong m-0 text-(--ml-text-primary)">{r.id}</dd>
+            <dt>{t("donor.detailFacility")}</dt>
+            <dd className="m-0 text-(--ml-text-primary)">
+              {[inst?.name, inst?.area].filter(Boolean).join(" · ")}
+            </dd>
+            <dt>{t("donor.detailDistance")}</dt>
+            <dd className="m-0 text-(--ml-text-primary)">
+              {aerialDistanceLabel(me ? donorDistanceKm(state, me, r.institutionId) : 0, locale)}
+            </dd>
+            <dd className="col-span-2 m-0 pt-(--ml-space-4)">{t("donor.detailPrivacy")}</dd>
+          </dl>
+        }
         className={cx("w-full", accepted ? "lg:p-[15px]" : "")}
       />
     );
@@ -416,6 +434,7 @@ function DonorCardMobile({
         </div>
       </div>
       <Toggle checked={donor.available} onChange={onAvailable} label={t("donor.available")} />
+      <AvailabilityStatus available={donor.available} />
       <InfoBox>{t("donor.eligibility")}</InfoBox>
     </section>
   );
@@ -455,6 +474,7 @@ function DonorCardWeb({
             label={t("donor.available")}
             className="[&_label]:t-d-body w-fit gap-(--ml-space-12)"
           />
+          <AvailabilityStatus available={donor.available} />
           <div className="flex flex-col gap-[6px]">
             <span className="t-m-caption text-(--ml-text-secondary)">{t("donor.lastDonation")}</span>
             <span className="t-m-label-strong text-(--ml-text-primary)">
@@ -767,5 +787,30 @@ function StatusSheet({
         </ol>
       </div>
     </Sheet>
+  );
+}
+
+/** Immediate, persistent confirmation of the availability toggle (polite live region). */
+function AvailabilityStatus({ available }: { available: boolean }) {
+  const t = useT();
+  return (
+    <p
+      role="status"
+      aria-live="polite"
+      data-testid="availability-status"
+      className={cx(
+        "t-m-caption-strong ml-select m-0 -mt-(--ml-space-8) flex items-center gap-[6px]",
+        available ? "text-(--ml-text-brand-strong)" : "text-(--ml-text-secondary)",
+      )}
+    >
+      <span
+        aria-hidden
+        className={cx(
+          "ml-select size-[8px] shrink-0 rounded-full",
+          available ? "bg-(--ml-bg-brand)" : "bg-(--ml-border-strong)",
+        )}
+      />
+      {t(available ? "donor.nowAvailable" : "donor.nowPaused")}
+    </p>
   );
 }
