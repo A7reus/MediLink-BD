@@ -351,9 +351,9 @@ export function RequestScreen() {
         <PatientPageHeader
           title={t("page.patient.bloodRequest")}
           backHref="/patient/"
-          className="lg:pt-[10px]! lg:pb-0! lg:[&>button]:hidden"
+          className="lg:pt-[16px]! lg:pb-[2px]! lg:[&>button]:hidden"
         />
-        <p className="t-d-body m-0 hidden pb-[14px] text-(--ml-text-secondary) lg:block">
+        <p className="t-d-body m-0 hidden pb-[18px] text-(--ml-text-secondary) lg:block">
           {t("blood.req.intro")}
         </p>
 
@@ -647,7 +647,7 @@ export function RequestScreen() {
           </form>
 
           {/* Web side column (28:6007) */}
-          <aside className="hidden flex-col gap-(--ml-space-16) lg:flex">
+          <aside className="hidden flex-col gap-(--ml-space-16) lg:-mt-[78px] lg:flex">
             <EmergencyNote />
             {summaryCard(true)}
             <section className="flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-lg) bg-(--ml-bg-subtle) p-(--ml-space-20)">

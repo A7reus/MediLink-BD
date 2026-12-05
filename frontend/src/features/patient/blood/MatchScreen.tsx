@@ -864,8 +864,7 @@ function MapView({
           </div>
           <Timeline steps={tl} label={t("blood.tl.label")} />
           {tiles}
-          {banners}
-          {units}
+          {stage === "pending" ? <UnitsBar done={p.confirmed} total={req.units} /> : units}
           {cards}
           {stage === "pending" && demoVerify}
           {actionRow(true)}
