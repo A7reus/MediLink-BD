@@ -6,6 +6,8 @@
  * (enforced by its type and by `i18n.test.ts`). Placeholders use `{name}` and are filled by
  * `t("key", { name })`. Copy must match the Figma frames exactly.
  */
+import { bloodEn } from "./messages/blood";
+
 export const en = {
   // ---------------------------------------------------------------- shell
   "shell.skipToMain": "Skip to main content",
@@ -475,6 +477,7 @@ export const en = {
   "screen.inProgressTitle": "Screen in progress",
   "screen.inProgressBody":
     "This screen is being prepared. Use the navigation to explore the rest of the demo.",
+  ...bloodEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
