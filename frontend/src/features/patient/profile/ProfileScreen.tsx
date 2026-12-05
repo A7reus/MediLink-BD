@@ -489,7 +489,7 @@ function PrivacyCard({ state, donor, web }: { state: DemoState; donor: Donor; we
     );
   }
   return (
-    <Card className="flex flex-col gap-(--ml-space-4) p-(--ml-space-16)">
+    <Card className="flex flex-col gap-(--ml-space-12) p-(--ml-space-16)">
       {rows}
       <p className="t-m-caption m-0 pt-(--ml-space-8) text-(--ml-text-secondary)">
         {t("profile.privacyNote")}
