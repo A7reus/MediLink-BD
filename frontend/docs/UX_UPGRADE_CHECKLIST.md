@@ -57,12 +57,12 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 
 ## U6 · Patient workflow motion — `feature/patient-workflow-motion`
 
-- [ ] Home/search: focus feedback, suggestions open in place, recent searches actionable and dismissible, keyboard-navigable autocomplete, debounced filtering
-- [ ] Quantity stepper feedback, inline validation, clear/reset, no-match recovery
-- [ ] Checkout: immediate totals, stock revalidation feedback, pickup/delivery transition, Rx upload states, pending/disabled submit (no double submit), confirmation summary
-- [ ] Orders: status/timeline changes animate in place; safe cancel/retry
-- [ ] Donor/profile: availability toggle feedback, expandable request cards, recognition updates with subtle motion, confirmed demo reset
-- [ ] Mobile push/pop transitions and stable tab bar indicator; e2e green
+- [x] Home/search: focus feedback, suggestions open in place on the search screen (home's bar hands off to it), recent searches actionable and dismissible, keyboard-navigable autocomplete, debounced filtering
+- [x] Quantity stepper feedback, inline validation, clear/reset, no-match recovery
+- [x] Checkout: immediate totals, stock revalidation feedback, pickup/delivery transition, Rx upload states, pending/disabled submit (no double submit), confirmation summary
+- [x] Orders: status/timeline changes animate in place; safe cancel/retry
+- [x] Donor/profile: availability toggle feedback, expandable request cards, recognition updates with subtle motion, confirmed demo reset
+- [x] Mobile push/pop transitions and stable tab bar indicator; e2e green
 
 ## U7 · Staff workflow UX — `feature/staff-workflow-ux`
 
@@ -101,4 +101,5 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 | U2 · Live OSM map engine | `feature/live-osm-map-engine` | 5 (+1 merge of main) | #24 | lint · types · unit 198 · build · e2e 214 passed / 0 failed (after merging main) | 7b22359 | branch + worktree deleted |
 | U1 · UX audit and motion foundation | `feature/ux-audit-and-motion-foundation` | 7 (+1 merge of main) | #25 | lint · types · unit 211 · build · e2e 214 passed / 0 failed (after merging main) | 1c568a9 | branch + worktree deleted |
 | U5 · Blood matching map UX | `feature/blood-matching-map-ux` | 4 + checklist | #26 | lint · types · unit 216 · build · e2e 222 passed / 0 failed | fb3a4ef | branch + worktree deleted |
-| U4 · Pharmacy map discovery UX | `feature/pharmacy-map-discovery-ux` | 6 + 1 fix + checklist (+1 merge of main) | #27 | lint · types · unit · build · full e2e (see PR) | see PR | branch + worktree deleted |
+| U4 · Pharmacy map discovery UX | `feature/pharmacy-map-discovery-ux` | 6 + 1 fix + checklist (+1 merge of main) | #27 | lint · types · build · e2e 230 passed / 0 failed; unit 26 files (Showcase timeout under load, passes alone) | 2683248 | branch + worktree deleted |
+| U6 · Patient workflow motion | `feature/patient-workflow-motion` | 6 + checklist (+1 merge of main) | #28 | lint · types · unit · build · full e2e (see PR) | see PR | branch + worktree deleted |
