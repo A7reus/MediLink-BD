@@ -95,6 +95,9 @@ export const orderName = (c: OrderContext, locale: Locale) =>
 
 export type Step = { status: TimelineStatus; title: string; time: string };
 
+/** Identity of a timeline step for in-place change motion: a new status or title is a new step. */
+export const stepKey = (s: Pick<Step, "status" | "title">) => `${s.status}|${s.title}`;
+
 /** Timeline steps for U06 — done / current / upcoming, or the failure branch. */
 export function orderSteps(c: OrderContext, o: ViewOpts): Step[] {
   const { t, locale, now, web } = o;

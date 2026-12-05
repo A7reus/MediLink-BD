@@ -11,8 +11,10 @@ import { pharmacyInvEn } from "./messages/pharmacyInv";
 import { institutionEn } from "./messages/institution";
 import { donorEn } from "./messages/donor";
 import { bloodEn } from "./messages/blood";
+import { bloodMapEn } from "./messages/bloodMap";
 import { geoMapEn } from "./messages/geoMap";
 import { staffUxEn } from "./messages/staffUx";
+import { pharmacyMapEn } from "./messages/pharmacyMap";
 
 export const en = {
   // ---------------------------------------------------------------- shell
@@ -278,6 +280,14 @@ export const en = {
   "search.didYouMean": "Did you mean",
   "search.spellingSuggestion": "Spelling suggestion · a pharmacist confirms the product",
   "search.startTyping": "Type a brand or generic name to see matching products.",
+  // U6 · search interaction polish
+  "search.clearQuery": "Clear search",
+  "search.removeRecent": "Remove “{term}” from recent searches",
+  "search.recentRemoved": "Removed “{term}” from recent searches",
+  "search.recentCleared": "Recent searches cleared",
+  "search.cleared": "Search cleared",
+  "search.browseTitle": "Browse common medicines",
+  "search.qtyMax": "Maximum {max} per search. Ask the pharmacy for larger orders.",
 
   // ---------------------------------------------------------------- U03 results (list + map)
   "results.title": "Results",
@@ -356,7 +366,7 @@ export const en = {
   "results.mapUnavailableBody": "Same results, sorted by availability and distance.",
   "results.mapLabel": "Map of pharmacies near {area}",
   "results.mapHelp":
-    "Drag or use the arrow keys to move the map; + and − zoom. Pins are synthetic demo positions.",
+    "Drag or use the arrow keys to move the map; + and − zoom. Pharmacies and stock are fictional demo data at real locations.",
   "results.zoomIn": "Zoom in",
   "results.zoomOut": "Zoom out",
   "results.recenter": "Recenter on my location",
@@ -371,7 +381,7 @@ export const en = {
   "results.legendFull": "Full",
   "results.legendPartial": "Partial",
   "results.legendNone": "None",
-  "results.legendNote": "Pins are synthetic demo positions",
+  "results.legendNote": "Fictional demo pharmacies · aerial distances",
   "results.ring": "{km} km",
   "results.ringExpanded": "{km} km · expanded",
   "results.you": "You · {area}",
@@ -527,6 +537,11 @@ export const en = {
   "checkout.rxDisclaimer": "Demo placeholder only — do not upload real prescriptions or patient files.",
   "checkout.rxChange": "Choose another sample",
   "checkout.rxMissing": "Add a sample prescription to place this order.",
+  // U6 · checkout prescription upload states
+  "checkout.rxUploading": "Uploading {file}… (demo, no real file is sent)",
+  "checkout.rxUploadFailed": "Upload failed (demo). Nothing was sent — try again.",
+  "checkout.rxRetry": "Try again",
+  "checkout.rxUploadWait": "Wait for the prescription upload to finish.",
   "checkout.sampleTitle": "Choose a sample prescription",
   "checkout.sampleBody":
     "The demo never opens files on your device. Pick one of the bundled fictional samples — only its file name is attached.",
@@ -733,6 +748,8 @@ export const en = {
   ...pharmacyInvEn,
   ...geoMapEn,
   ...staffUxEn,
+  ...pharmacyMapEn,
+  ...bloodMapEn,
 } as const;
 
 export type MessageKey = keyof typeof en;

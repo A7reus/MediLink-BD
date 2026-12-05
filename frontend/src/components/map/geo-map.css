@@ -43,3 +43,35 @@
   fill: var(--ml-status-critical-fg);
   fill-opacity: 0.1;
 }
+/* Active-search cue (blood matching): one soft ring grows from the facility to the search edge
+   and fades, then rests. Transform/opacity only; removed under reduced motion. */
+.leaflet-overlay-pane path.ml-geo-pulse {
+  stroke: var(--ml-border-brand);
+  stroke-width: 2;
+  fill: var(--ml-bg-brand);
+  fill-opacity: 0.05;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ml-geo-pulse 3.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+@keyframes ml-geo-pulse {
+  0% {
+    transform: scale(0.08);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaflet-overlay-pane path.ml-geo-pulse {
+    animation: none;
+    opacity: 0;
+  }
+}

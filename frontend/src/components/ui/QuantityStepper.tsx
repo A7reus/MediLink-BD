@@ -80,7 +80,7 @@ export function QuantityStepper({
   };
 
   const stepBtn =
-    "flex size-[48px] shrink-0 cursor-pointer items-center justify-center border-(--ml-border-default) text-(--ml-icon-primary) hover:bg-(--ml-bg-subtle) disabled:cursor-not-allowed disabled:text-(--ml-icon-disabled) disabled:hover:bg-transparent";
+    "ml-press flex size-[48px] shrink-0 cursor-pointer items-center justify-center border-(--ml-border-default) text-(--ml-icon-primary) hover:bg-(--ml-bg-subtle) disabled:cursor-not-allowed disabled:text-(--ml-icon-disabled) disabled:hover:bg-transparent";
 
   return (
     <div

@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useId, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { cx } from "@/lib/cx";
 import { Avatar } from "./Avatar";
@@ -31,6 +33,11 @@ export type BloodRequestCardProps = {
   declineLabel?: string;
   /** Accessible name for the group tile (defaults to "Blood group …"). */
   groupLabel?: string;
+  /** Optional in-place disclosure (request id, facility, distance…), toggled by `detailsLabel`. */
+  details?: ReactNode;
+  detailsLabel?: string;
+  /** Accessible name of the disclosure button (defaults to `detailsLabel`). */
+  detailsAriaLabel?: string;
   className?: string;
 };
 
@@ -51,9 +58,14 @@ export function BloodRequestCard({
   acceptLabel = "Accept",
   declineLabel = "Decline",
   groupLabel,
+  details,
+  detailsLabel = "Details",
+  detailsAriaLabel,
   className,
 }: BloodRequestCardProps) {
   const accepted = state === "accepted";
+  const [open, setOpen] = useState(false);
+  const detailsId = useId();
   return (
     <article
       className={cx(
@@ -84,7 +96,32 @@ export function BloodRequestCard({
       <div className="flex w-full flex-wrap items-center gap-(--ml-space-8)">
         <Badge tone="brand">{verifiedLabel}</Badge>
         {urgent && <Badge tone="critical">{urgentLabel}</Badge>}
+        {details && (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={detailsId}
+            aria-label={detailsAriaLabel}
+            onClick={() => setOpen((o) => !o)}
+            className="ml-press t-m-label-strong ml-auto flex min-h-[44px] cursor-pointer items-center gap-(--ml-space-4) rounded-(--ml-radius-sm) px-(--ml-space-8) text-(--ml-text-brand-strong) hover:bg-(--ml-bg-subtle)"
+          >
+            {detailsLabel}
+            <Icon
+              name="chevron-down"
+              size={16}
+              className={cx(
+                "transition-transform duration-(--ml-dur-select) ease-(--ml-ease-out)",
+                open && "rotate-180",
+              )}
+            />
+          </button>
+        )}
       </div>
+      {details && open && (
+        <div id={detailsId} data-motion="card" className="w-full">
+          {details}
+        </div>
+      )}
       {accepted ? (
         <p
           role="status"

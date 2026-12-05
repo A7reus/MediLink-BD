@@ -39,30 +39,30 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 
 ## U4 · Pharmacy map discovery UX — `feature/pharmacy-map-discovery-ux`
 
-- [ ] U03 results use `GeoMap`: branded pins showing full, limited, unavailable and selected via shape/icon/text and colour; clusters at low zoom
-- [ ] List ⇄ marker sync: selecting a row highlights and gently reveals its marker; selecting a marker highlights its row and shows a compact preview (name, requested/available, price, approx. distance, update age, pickup/delivery, shortfall); explicit CTA to open details
-- [ ] Desktop split view with the map always visible; mobile map-first with a snap-point bottom sheet (peek/half/full) and an accessible snap control; map padding accounts for sheet height
-- [ ] Filters (radius, quantity, availability, delivery, sort) update map and list together; search-this-area after panning; recenter/fit only on request or new search
-- [ ] U04 pharmacy details mini-map and U01 map card use `GeoMap` (or a labelled static fallback)
-- [ ] Scroll, selection and camera preserved across list/map switch and return from details; e2e updated
+- [x] U03 results use `GeoMap`: branded pins showing full, limited, unavailable and selected via shape/icon/text and colour; clusters at low zoom
+- [x] List ⇄ marker sync: selecting a row highlights and gently reveals its marker; selecting a marker highlights its row and shows a compact preview (name, requested/available, price, approx. distance, update age, pickup/delivery, shortfall); explicit CTA to open details
+- [x] Desktop split view with the map always visible; mobile map-first with a snap-point bottom sheet (peek/half/full) and an accessible snap control; map padding accounts for sheet height
+- [x] Filters (radius, quantity, availability, delivery, sort) update map and list together; search-this-area after panning; recenter/fit only on request or new search
+- [x] U04 pharmacy details mini-map uses `GeoMap` (tap-to-move shield, "Open in map"); U01 home has no map image, only a "View on map" link, so nothing to replace
+- [x] Scroll, selection and camera preserved across list/map switch and return from details; e2e updated
 
 ## U5 · Blood matching map UX — `feature/blood-matching-map-ux`
 
-- [ ] U08 map centred on the selected fictional facility, radius control (2/5/10/20 km), aggregate donor zones with legend, counts from real eligibility × distance
-- [ ] In-place lifecycle: submitted → pending verification → searching → responses → fulfilled / no match / cancelled, with request ID and details preserved
-- [ ] Calm active-matching cue (single expanding ring or brief sweep, stops on terminal states, reduced-motion static); explicit status text and counts
-- [ ] Deterministic simulated responses plus a clearly labelled demo control to advance them; no duplicate acceptance; timers cleared on reset or terminal states
-- [ ] Response cards, units progress and timeline animate in place; acceptance ≠ fulfilment; success highlights the meeting facility; honest no-match state with expand radius / retry / contact facility
-- [ ] Donor and institution views stay in sync, with accessible announcements; e2e updated
+- [x] U08 map centred on the selected fictional facility, radius control (2/5/10/20 km), aggregate donor zones with legend, counts from real eligibility × distance
+- [x] In-place lifecycle: submitted → pending verification → searching → responses → fulfilled / no match / cancelled, with request ID and details preserved
+- [x] Calm active-matching cue (single expanding ring or brief sweep, stops on terminal states, reduced-motion static); explicit status text and counts
+- [x] Deterministic simulated responses plus a clearly labelled demo control to advance them; no duplicate acceptance; timers cleared on reset or terminal states
+- [x] Response cards, units progress and timeline animate in place; acceptance ≠ fulfilment; success highlights the meeting facility; honest no-match state with expand radius / retry / contact facility
+- [x] Donor and institution views stay in sync, with accessible announcements; e2e updated
 
 ## U6 · Patient workflow motion — `feature/patient-workflow-motion`
 
-- [ ] Home/search: focus feedback, suggestions open in place, recent searches actionable and dismissible, keyboard-navigable autocomplete, debounced filtering
-- [ ] Quantity stepper feedback, inline validation, clear/reset, no-match recovery
-- [ ] Checkout: immediate totals, stock revalidation feedback, pickup/delivery transition, Rx upload states, pending/disabled submit (no double submit), confirmation summary
-- [ ] Orders: status/timeline changes animate in place; safe cancel/retry
-- [ ] Donor/profile: availability toggle feedback, expandable request cards, recognition updates with subtle motion, confirmed demo reset
-- [ ] Mobile push/pop transitions and stable tab bar indicator; e2e green
+- [x] Home/search: focus feedback, suggestions open in place on the search screen (home's bar hands off to it), recent searches actionable and dismissible, keyboard-navigable autocomplete, debounced filtering
+- [x] Quantity stepper feedback, inline validation, clear/reset, no-match recovery
+- [x] Checkout: immediate totals, stock revalidation feedback, pickup/delivery transition, Rx upload states, pending/disabled submit (no double submit), confirmation summary
+- [x] Orders: status/timeline changes animate in place; safe cancel/retry
+- [x] Donor/profile: availability toggle feedback, expandable request cards, recognition updates with subtle motion, confirmed demo reset
+- [x] Mobile push/pop transitions and stable tab bar indicator; e2e green
 
 ## U7 · Staff workflow UX — `feature/staff-workflow-ux`
 
@@ -99,3 +99,7 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 |---|---|---|---|---|---|---|
 | U3 · Expanded geographic demo data | `feature/expanded-geographic-demo-data` | 5 | #23 | lint · types · unit 183 · build · e2e 194 passed / 0 failed | 211e02c | branch + worktree deleted |
 | U2 · Live OSM map engine | `feature/live-osm-map-engine` | 5 (+1 merge of main) | #24 | lint · types · unit 198 · build · e2e 214 passed / 0 failed (after merging main) | 7b22359 | branch + worktree deleted |
+| U1 · UX audit and motion foundation | `feature/ux-audit-and-motion-foundation` | 7 (+1 merge of main) | #25 | lint · types · unit 211 · build · e2e 214 passed / 0 failed (after merging main) | 1c568a9 | branch + worktree deleted |
+| U5 · Blood matching map UX | `feature/blood-matching-map-ux` | 4 + checklist | #26 | lint · types · unit 216 · build · e2e 222 passed / 0 failed | fb3a4ef | branch + worktree deleted |
+| U4 · Pharmacy map discovery UX | `feature/pharmacy-map-discovery-ux` | 6 + 1 fix + checklist (+1 merge of main) | #27 | lint · types · build · e2e 230 passed / 0 failed; unit 26 files (Showcase timeout under load, passes alone) | 2683248 | branch + worktree deleted |
+| U6 · Patient workflow motion | `feature/patient-workflow-motion` | 6 + checklist (+1 merge of main) | #28 | lint · types · unit · build · full e2e (see PR) | see PR | branch + worktree deleted |

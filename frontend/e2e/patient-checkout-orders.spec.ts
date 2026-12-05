@@ -110,6 +110,13 @@ test.describe("U05 checkout", () => {
     await expect(page.getByText("Enter who receives the order.")).toBeVisible();
     await expect(page.getByText("Enter a phone number (demo digits or X).")).toBeVisible();
     await expect(page.getByLabel("Recipient (demo)")).toBeFocused();
+    await expect(page.getByLabel("Recipient (demo)")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByLabel("Phone (demo)")).toHaveAttribute("aria-invalid", "true");
+    // Fixing the fields clears the inline errors next to them.
+    await page.getByLabel("Recipient (demo)").fill("Karim B.");
+    await page.getByLabel("Phone (demo)").fill("01X-XXXX-5678");
+    await expect(page.getByText("Enter who receives the order.")).toHaveCount(0);
+    await expect(page.getByLabel("Phone (demo)")).not.toHaveAttribute("aria-invalid", "true");
     await expect(page).toHaveURL(/\/patient\/checkout\//);
     const env = await readStore(page);
     expect(env.state.orders.some((o) => o.id === NEW_ID)).toBe(false);
@@ -169,6 +176,11 @@ test.describe("U05 checkout", () => {
     await expect(dialog.locator('input[type="file"]')).toHaveCount(0);
     await dialog.getByText("Fictional sample · printed").click();
     await dialog.getByTestId("sample-attach").click();
+    // Simulated upload: uploading (status) → done.
+    const upload = page.getByTestId("rx-upload");
+    await expect(upload).toHaveAttribute("data-upload", "uploading");
+    await expect(upload).toContainText("Uploading prescription-demo-2.png");
+    await expect(upload).toHaveAttribute("data-upload", "done");
     await expect(page.getByText("prescription-demo-2.png")).toBeVisible();
     await page.getByRole("button", { name: "Place order for review" }).click();
 
@@ -216,6 +228,72 @@ test.describe("U05 checkout", () => {
     await expect(card.getByRole("button", { name: "Reserve 8 instead" })).toBeVisible();
     await card.getByRole("link", { name: "Find another pharmacy" }).click();
     await expect(page).toHaveURL(/\/patient\/results\/\?variant=paracetamol-500&qty=20&radius=20/);
+    expect(errors).toEqual([]);
+  });
+
+  test("two clicks in the same tick reserve stock once (pending guard + idempotent domain)", async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.goto(COURIER);
+    const confirm = page.getByTestId("checkout-confirm");
+    await expect(confirm).toBeEnabled();
+    // Both clicks land before React re-renders the pending state.
+    await confirm.evaluate((b: HTMLButtonElement) => {
+      b.click();
+      b.click();
+    });
+    await expect(page).toHaveURL(new RegExp(`/patient/orders/\\?id=${NEW_ID}$`));
+    const env = await readStore(page);
+    const mine = env.state.orders.filter((o) => o.customer === "me");
+    expect(mine).toHaveLength(4);
+    expect(mine.filter((o) => o.id === NEW_ID)).toHaveLength(1);
+    expect(env.state.reservations.filter((r) => r.orderId === NEW_ID)).toHaveLength(1);
+    expect(errors).toEqual([]);
+  });
+
+  test("pickup ⇄ courier swaps the step in place and keeps the entered address", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto(COURIER);
+    await page.getByLabel("Recipient (demo)").fill("Karim B.");
+    await page.getByLabel("Address (demo)").fill("House 9, Road 2");
+    await page.getByRole("radio", { name: /Pickup at Riverside/ }).click();
+    await expect(page).toHaveURL(/fulfilment=pickup/);
+    await expect(page.getByTestId("pickup-details")).toBeVisible();
+    await expect(page.getByTestId("address-fields")).toHaveCount(0);
+    await expect(page.getByTestId("checkout-total").first()).toHaveText("৳40");
+
+    await page.getByRole("radio", { name: /Courier delivery/ }).click();
+    await expect(page).toHaveURL(/fulfilment=courier/);
+    await expect(page.getByTestId("pickup-details")).toHaveCount(0);
+    await expect(page.getByLabel("Recipient (demo)")).toHaveValue("Karim B.");
+    await expect(page.getByLabel("Address (demo)")).toHaveValue("House 9, Road 2");
+    await expect(page.getByTestId("checkout-total").first()).toHaveText("৳100");
+    expect(errors).toEqual([]);
+  });
+
+  test("Rx upload: uploading → error → retry → done (?demo=upload-fails)", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto(`${RX}&demo=upload-fails`);
+    await page.getByRole("button", { name: /Add prescription photo/ }).click();
+    await page.getByTestId("sample-attach").click();
+    const upload = page.getByTestId("rx-upload");
+    await expect(upload).toHaveAttribute("data-upload", "uploading");
+    await expect(upload).toHaveAttribute("data-upload", "error");
+    await expect(upload.getByRole("alert")).toContainText("Upload failed (demo). Nothing was sent");
+    // Placing the order while the upload failed is blocked and points at the upload.
+    await page.getByRole("button", { name: "Place order for review" }).click();
+    await expect(page).toHaveURL(/\/patient\/checkout\//);
+    await expect(upload).toBeFocused();
+
+    await upload.getByTestId("rx-retry").click();
+    await expect(upload).toHaveAttribute("data-upload", "uploading");
+    await expect(upload).toHaveAttribute("data-upload", "done");
+    await expect(upload).toContainText("prescription-demo.jpg");
+    await page.getByRole("button", { name: "Place order for review" }).click();
+    await expect(page).toHaveURL(new RegExp(`id=${NEW_ID}$`));
+    const order = (await readStore(page)).state.orders.find((o) => o.id === NEW_ID)!;
+    expect(order.rx).toMatchObject({ required: true, status: "pending", document: "prescription-demo.jpg" });
     expect(errors).toEqual([]);
   });
 
@@ -269,8 +347,16 @@ test.describe("U06 orders", () => {
   test("cancel releases the hold once, undo restores it (28:4789)", async ({ page }) => {
     const errors = watchErrors(page);
     await placeCourierOrder(page);
+    // "Keep order" closes the confirmation without touching the order.
     await orderView(page).getByRole("button", { name: "Cancel order" }).click();
     const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog")).first();
+    await expect(dialog).toContainText("Cancel this order?");
+    await dialog.getByRole("button", { name: "Keep order" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(orderView(page)).toHaveAttribute("data-status", "reserved");
+    expect((await readStore(page)).state.orders.find((o) => o.id === NEW_ID)!.status).toBe("reserved");
+
+    await orderView(page).getByRole("button", { name: "Cancel order" }).click();
     await expect(dialog).toContainText("Cancel this order?");
     await dialog.getByRole("button", { name: "Cancel order" }).click();
 
@@ -307,9 +393,15 @@ test.describe("U06 orders", () => {
     const view = orderView(page);
     const live = page.getByTestId("orders-live");
 
+    const timeline = view.getByTestId("order-timeline");
+    const stepsBefore = await timeline.locator("li").count();
     await fromOtherTab(context, { type: "order/transition", orderId: NEW_ID, action: { type: "accept" } });
     await expect(view).toHaveAttribute("data-status", "accepted");
     await expect(view).toContainText("Accepted by Riverside");
+    // In place: same card, same number of steps, the previous step is retained as done.
+    await expect(timeline.locator("li")).toHaveCount(stepsBefore);
+    await expect(timeline.locator("li").first()).toContainText("Order placed · stock reserved");
+    await expect(view.getByTestId("order-status")).toHaveText("Accepted");
     await expect(live).toHaveText(`Order ${NEW_ID}: Accepted.`);
 
     await fromOtherTab(context, { type: "order/transition", orderId: NEW_ID, action: { type: "dispatch" } });
@@ -343,6 +435,7 @@ test.describe("U06 orders", () => {
     await page.goto(RX);
     await page.getByRole("button", { name: /Add prescription photo/ }).click();
     await page.getByTestId("sample-attach").click();
+    await expect(page.getByTestId("rx-upload")).toHaveAttribute("data-upload", "done");
     await page.getByRole("button", { name: "Place order for review" }).click();
     await expect(page).toHaveURL(new RegExp(`id=${NEW_ID}$`));
 

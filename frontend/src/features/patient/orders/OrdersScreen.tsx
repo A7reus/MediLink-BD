@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { PatientPage, PatientPageHeader } from "@/components/shell/Page";
 import { AlertBanner } from "@/components/ui/AlertBanner";
@@ -12,7 +12,8 @@ import { ConfirmDialog, Dialog } from "@/components/ui/Dialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Skeleton, SkeletonCard } from "@/components/ui/Skeleton";
 import { TabPanel, Tabs } from "@/components/ui/Tabs";
-import { Timeline } from "@/components/ui/Timeline";
+import { useFlashOnChange, useListPresence } from "@/components/ui/motion";
+import { TimelineStep } from "@/components/ui/Timeline";
 import { Toast, ToastRegion, type ToastTone } from "@/components/ui/Toast";
 import { canTransition, myOrders, orderBucket, orderTotal, type OrderBucket } from "@/domain/medicine/orders";
 import type { Order } from "@/domain/types";
@@ -47,6 +48,8 @@ import {
   pharmacyShort,
   pickupCode,
   STATUS_TONE,
+  stepKey,
+  type Step,
   type OrderContext,
   type ViewOpts,
 } from "./order-view";
@@ -98,6 +101,7 @@ export function OrdersScreen() {
   const [flashKind] = useState(() => peekOrdersFlash(id)?.kind ?? null);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const [announcement, setAnnouncement] = useState("");
   const [localChange, setLocalChange] = useState<string | null>(null);
   const [seen, setSeen] = useState<Record<string, Order["status"]> | null>(null);
@@ -150,10 +154,13 @@ export function OrdersScreen() {
 
   async function confirmCancel(orderId: string) {
     const order = mine.find((o) => o.id === orderId);
-    if (!order || busy) return;
+    // Synchronous guard: a fast double press on "Cancel order" transitions once.
+    if (!order || busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setLocalChange(orderId);
     const res = await api.transitionOrder(orderId, { type: "cancel" });
+    busyRef.current = false;
     setBusy(false);
     setDialog(null);
     if (!res.ok) {
@@ -172,8 +179,11 @@ export function OrdersScreen() {
 
   async function undo(orderId: string) {
     const order = mine.find((o) => o.id === orderId);
+    if (busyRef.current) return;
+    busyRef.current = true;
     setLocalChange(orderId);
     const res = await api.transitionOrder(orderId, { type: "reinstate" });
+    busyRef.current = false;
     if (!res.ok || !order) {
       setToast({ tone: "critical", text: t("orders.undoFailed") });
       return;
@@ -316,7 +326,15 @@ export function OrdersScreen() {
               ))}
               <p className="t-m-caption m-0 text-(--ml-text-tertiary)">{t("orders.historyNote")}</p>
             </div>
-            {selected && <WebOrderDetail c={ctxOf(selected)} opts={opts} actions={actions} />}
+            {selected && (
+              <div
+                key={selected.id}
+                className="flex min-w-0 flex-1"
+                data-motion={flashKind && selected.id === id ? "card" : undefined}
+              >
+                <WebOrderDetail c={ctxOf(selected)} opts={opts} actions={actions} />
+              </div>
+            )}
           </div>
           {live}
         </div>
@@ -387,7 +405,9 @@ export function OrdersScreen() {
                 ) : (
                   <>
                     {expanded.map((o) => (
-                      <OrderCard key={o.id} c={ctxOf(o)} opts={opts} actions={actions} />
+                      <div key={o.id} data-motion={flashKind && o.id === id ? "card" : undefined}>
+                        <OrderCard c={ctxOf(o)} opts={opts} actions={actions} />
+                      </div>
                     ))}
                     {rows.length > 0 && (
                       <section aria-labelledby="orders-earlier" className="flex flex-col gap-(--ml-space-12)">
@@ -445,13 +465,44 @@ type CardActions = {
   help: (o: Order) => void;
 };
 
+/** Status chip: a short in-place highlight when the pharmacy (or the patient) changes the status. */
 function StatusBadge({ order, t }: { order: Order; t: TFunction }) {
+  const hydrated = useHydrated();
+  const flash = useFlashOnChange(order.status, { enabled: hydrated });
   return (
-    <span className="inline-flex shrink-0" data-testid="order-status">
+    <span className="inline-flex shrink-0 rounded-(--ml-radius-xs)" data-testid="order-status" {...flash}>
       <Badge tone={STATUS_TONE[order.status]} showIcon={false}>
         {t(`orders.status.${order.status}` as MessageKey)}
       </Badge>
     </span>
+  );
+}
+
+/**
+ * Order timeline (Figma 16:1349 steps). A step whose status or title changes — the pharmacy
+ * accepts, dispatches, completes — rises into place once; earlier steps stay put. Keyed per order
+ * by the caller, so opening another order never animates. Static under reduced motion.
+ */
+function OrderTimeline({ steps, label }: { steps: Step[]; label: string }) {
+  const hydrated = useHydrated();
+  // Steps are rebuilt every render: track them by value (string keys), not by object identity.
+  const byKey = new Map(steps.map((step) => [stepKey(step), step]));
+  const rows = useListPresence([...byKey.keys()], (k) => k, { enabled: hydrated }).filter(
+    (r) => r.phase !== "exit" && byKey.has(r.key),
+  );
+  return (
+    <ol aria-label={label} className="m-0 flex list-none flex-col p-0" data-testid="order-timeline">
+      {rows.map(({ key, phase }, i) => (
+        <TimelineStep
+          key={key}
+          {...byKey.get(key)!}
+          showConnector={i < rows.length - 1}
+          className={cx(
+            phase === "enter" && "animate-[ml-rise-in_var(--ml-dur-card)_var(--ml-ease-out)_both]",
+          )}
+        />
+      ))}
+    </ol>
   );
 }
 
@@ -638,7 +689,7 @@ function OrderCard({ c, opts, actions }: { c: OrderContext; opts: ViewOpts; acti
             })}
           </p>
         </div>
-        <StatusBadge order={o} t={t} />
+        <StatusBadge key={o.id} order={o} t={t} />
       </div>
       <div className="flex items-center gap-(--ml-space-12) rounded-(--ml-radius-md) bg-(--ml-bg-subtle) px-(--ml-space-12) py-[10px]">
         <Icon name="medicine" size={20} className="text-(--ml-icon-brand)" />
@@ -647,7 +698,7 @@ function OrderCard({ c, opts, actions }: { c: OrderContext; opts: ViewOpts; acti
         </p>
         <p className="t-m-label-strong m-0 shrink-0 text-(--ml-text-primary)">{total}</p>
       </div>
-      <Timeline steps={orderSteps(c, opts)} label={t("orders.timelineLabel", { id: o.id })} />
+      <OrderTimeline key={o.id} steps={orderSteps(c, opts)} label={t("orders.timelineLabel", { id: o.id })} />
       {rx && (
         <p className="t-m-caption m-0 flex items-center gap-(--ml-space-8) text-(--ml-text-secondary)">
           <Icon name="prescription" size={16} className="text-(--ml-icon-secondary)" />
@@ -716,7 +767,7 @@ function MobileOrderRow({
         </span>
         <span className="t-m-caption text-(--ml-text-secondary)">{rowDetail(c, t, locale)}</span>
       </span>
-      <StatusBadge order={c.order} t={t} />
+      <StatusBadge key={c.order.id} order={c.order} t={t} />
     </Link>
   );
 }
@@ -736,9 +787,13 @@ function RejectedDetail({ c, opts, actions }: { c: OrderContext; opts: ViewOpts;
       className="flex flex-col gap-[14px] pt-(--ml-space-8) pb-(--ml-space-24) outline-none"
       data-testid="order-rejected"
     >
-      <StatusBadge order={o} t={t} />
+      <StatusBadge key={o.id} order={o} t={t} />
       <div className="rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-16)">
-        <Timeline steps={orderSteps(c, opts)} label={t("orders.timelineLabel", { id: o.id })} />
+        <OrderTimeline
+          key={o.id}
+          steps={orderSteps(c, opts)}
+          label={t("orders.timelineLabel", { id: o.id })}
+        />
       </div>
       <AlertBanner
         tone="critical"
@@ -802,7 +857,7 @@ function WebOrderRow({
         </span>
         <span className="t-m-caption text-(--ml-text-secondary)">{rowDetail(c, t, locale)}</span>
       </span>
-      <StatusBadge order={c.order} t={t} />
+      <StatusBadge key={c.order.id} order={c.order} t={t} />
     </Link>
   );
 }
@@ -926,14 +981,18 @@ function WebOrderDetail({ c, opts, actions }: { c: OrderContext; opts: ViewOpts;
             })}
           </p>
         </div>
-        <StatusBadge order={o} t={t} />
+        <StatusBadge key={o.id} order={o} t={t} />
       </div>
       <div className="flex items-start gap-(--ml-space-24)">
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="t-m-label-strong m-0 pb-(--ml-space-8) text-(--ml-text-secondary)">
             {t("orders.statusHeading")}
           </p>
-          <Timeline steps={orderSteps(c, opts)} label={t("orders.timelineLabel", { id: o.id })} />
+          <OrderTimeline
+            key={o.id}
+            steps={orderSteps(c, opts)}
+            label={t("orders.timelineLabel", { id: o.id })}
+          />
         </div>
         <div className="flex w-[300px] shrink-0 flex-col gap-(--ml-space-12) xl:w-[340px]">
           <div

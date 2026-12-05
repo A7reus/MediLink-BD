@@ -126,7 +126,18 @@ export function MaskedDonorCard({
 }
 
 /** Units progress (Figma 17:1183) with localised copy. Only facility confirmation advances it. */
-export function UnitsBar({ done, total, className }: { done: number; total: number; className?: string }) {
+export function UnitsBar({
+  done,
+  total,
+  committed = 0,
+  className,
+}: {
+  done: number;
+  total: number;
+  /** Accepted commitments not yet collected: drawn as outlined segments, never as confirmed. */
+  committed?: number;
+  className?: string;
+}) {
   const t = useT();
   const locale = useLocale();
   const complete = done >= total;
@@ -158,9 +169,14 @@ export function UnitsBar({ done, total, className }: { done: number; total: numb
         {Array.from({ length: total }, (_, i) => (
           <span
             key={i}
+            data-unit={i < done ? "confirmed" : i < done + committed ? "committed" : "open"}
             className={cx(
-              "h-[8px] min-w-px flex-1 rounded-[2px]",
-              i < done ? "bg-(--ml-status-success-fg)" : "bg-(--ml-border-default)",
+              "h-[8px] min-w-px flex-1 rounded-[2px] transition-colors duration-(--ml-dur-data,240ms) motion-reduce:transition-none",
+              i < done
+                ? "bg-(--ml-status-success-fg)"
+                : i < done + committed
+                  ? "border border-dashed border-(--ml-border-brand) bg-(--ml-bg-brand)/15"
+                  : "bg-(--ml-border-default)",
             )}
           />
         ))}

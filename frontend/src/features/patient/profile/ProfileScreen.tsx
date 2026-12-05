@@ -14,6 +14,7 @@ import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
 import { Sheet } from "@/components/ui/Sheet";
 import { SkeletonCard } from "@/components/ui/Skeleton";
 import { Toggle } from "@/components/ui/Toggle";
+import { useFlashOnChange } from "@/components/ui/motion";
 import { isActive } from "@/domain/medicine/orders";
 import type { DemoState, Donor } from "@/domain/types";
 import { formatNumber, useLocale, useSetLocale, useT, type MessageKey } from "@/i18n";
@@ -307,10 +308,16 @@ function RecognitionCardMobile({ donor, onCertificate }: { donor: Donor; onCerti
   const t = useT();
   const locale = useLocale();
   const list = confirmed(donor);
+  // Recognition changes (a facility confirms a donation) get a quiet highlight, nothing more.
+  const pointsFlash = useFlashOnChange(donor.recognition.points, { enabled: useHydrated() });
   return (
     <Card className="flex flex-col gap-(--ml-space-12) p-(--ml-space-16)">
       <div className="flex items-baseline justify-between gap-(--ml-space-8)">
-        <p className="t-m-h2 m-0 text-(--ml-text-primary)" data-testid="recognition-points">
+        <p
+          className="t-m-h2 m-0 rounded-(--ml-radius-sm) text-(--ml-text-primary)"
+          data-testid="recognition-points"
+          {...pointsFlash}
+        >
           {t("profile.points", { n: donor.recognition.points })}
         </p>
         <span className="t-m-caption text-(--ml-text-secondary)">{t("profile.nonRedeemable")}</span>
@@ -322,8 +329,9 @@ function RecognitionCardMobile({ donor, onCertificate }: { donor: Donor; onCerti
           return (
             <li
               key={m.key}
+              data-earned={earned ? "" : undefined}
               className={cx(
-                "flex flex-col gap-(--ml-space-4) rounded-(--ml-radius-md) border p-(--ml-space-12)",
+                "ml-select flex flex-col gap-(--ml-space-4) rounded-(--ml-radius-md) border p-(--ml-space-12)",
                 earned
                   ? "border-(--ml-border-default) bg-(--ml-bg-base)"
                   : "border-dashed border-(--ml-border-default) bg-(--ml-bg-subtle)",
@@ -816,7 +824,7 @@ function WebBadge({ earned, title, meta }: { earned: boolean; title: string; met
   return (
     <li
       className={cx(
-        "flex flex-col gap-[10px] rounded-(--ml-radius-md) border p-(--ml-space-20)",
+        "ml-select flex flex-col gap-[10px] rounded-(--ml-radius-md) border p-(--ml-space-20)",
         earned
           ? "border-(--ml-border-default) bg-(--ml-bg-base)"
           : "border-dashed border-(--ml-border-default) bg-(--ml-bg-subtle)",

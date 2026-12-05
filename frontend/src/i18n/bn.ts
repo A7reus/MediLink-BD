@@ -4,8 +4,10 @@ import { pharmacyOpsBn } from "./messages/pharmacyOps";
 import { donorBn } from "./messages/donor";
 import { bloodBn } from "./messages/blood";
 import { pharmacyInvBn } from "./messages/pharmacyInv";
+import { bloodMapBn } from "./messages/bloodMap";
 import { geoMapBn } from "./messages/geoMap";
 import { staffUxBn } from "./messages/staffUx";
+import { pharmacyMapBn } from "./messages/pharmacyMap";
 
 /**
  * Bangla UI strings. Typed as `Messages`, so a missing or unknown key is a compile error.
@@ -274,6 +276,14 @@ export const bn: Messages = {
   "search.didYouMean": "আপনি কি এটি খুঁজছেন",
   "search.spellingSuggestion": "বানানের পরামর্শ · পণ্যটি ফার্মাসিস্ট নিশ্চিত করবেন",
   "search.startTyping": "মিলে যাওয়া পণ্য দেখতে ব্র্যান্ড বা জেনেরিক নাম লিখুন।",
+  // U6 · search interaction polish
+  "search.clearQuery": "খোঁজ মুছুন",
+  "search.removeRecent": "সাম্প্রতিক খোঁজ থেকে “{term}” সরান",
+  "search.recentRemoved": "সাম্প্রতিক খোঁজ থেকে “{term}” সরানো হয়েছে",
+  "search.recentCleared": "সাম্প্রতিক খোঁজ মুছে ফেলা হয়েছে",
+  "search.cleared": "খোঁজ মুছে ফেলা হয়েছে",
+  "search.browseTitle": "সাধারণ ওষুধগুলো দেখুন",
+  "search.qtyMax": "এক খোঁজে সর্বোচ্চ {max}টি। বেশি লাগলে ফার্মেসিকে জিজ্ঞেস করুন।",
 
   // ---------------------------------------------------------------- U03 results (list + map)
   "results.title": "ফলাফল",
@@ -351,7 +361,8 @@ export const bn: Messages = {
   "results.mapUnavailable": "ম্যাপ পাওয়া যাচ্ছে না — নিচের তালিকা ব্যবহার করুন",
   "results.mapUnavailableBody": "একই ফলাফল, প্রাপ্যতা ও দূরত্ব অনুযায়ী সাজানো।",
   "results.mapLabel": "{area}-এর কাছের ফার্মেসির ম্যাপ",
-  "results.mapHelp": "ম্যাপ সরাতে টেনে আনুন বা অ্যারো কী চাপুন; + ও − দিয়ে জুম করুন। পিনগুলো ডেমো অবস্থান।",
+  "results.mapHelp":
+    "ম্যাপ সরাতে টেনে আনুন বা অ্যারো কী চাপুন; + ও − দিয়ে জুম করুন। ফার্মেসি ও স্টক বাস্তব অবস্থানে কাল্পনিক ডেমো ডেটা।",
   "results.zoomIn": "জুম ইন",
   "results.zoomOut": "জুম আউট",
   "results.recenter": "আমার অবস্থানে ফিরুন",
@@ -366,7 +377,7 @@ export const bn: Messages = {
   "results.legendFull": "পূর্ণ",
   "results.legendPartial": "আংশিক",
   "results.legendNone": "নেই",
-  "results.legendNote": "পিনগুলো কৃত্রিম ডেমো অবস্থান",
+  "results.legendNote": "কাল্পনিক ডেমো ফার্মেসি · সরলরেখার দূরত্ব",
   "results.ring": "{km} কিমি",
   "results.ringExpanded": "{km} কিমি · বাড়ানো",
   "results.you": "আপনি · {area}",
@@ -520,6 +531,11 @@ export const bn: Messages = {
   "checkout.rxDisclaimer": "শুধু ডেমো — আসল প্রেসক্রিপশন বা রোগীর ফাইল আপলোড করবেন না।",
   "checkout.rxChange": "অন্য নমুনা বেছে নিন",
   "checkout.rxMissing": "অর্ডার দিতে একটি নমুনা প্রেসক্রিপশন যোগ করুন।",
+  // U6 · checkout prescription upload states
+  "checkout.rxUploading": "{file} আপলোড হচ্ছে… (ডেমো, কোনো আসল ফাইল পাঠানো হয় না)",
+  "checkout.rxUploadFailed": "আপলোড হয়নি (ডেমো)। কিছুই পাঠানো হয়নি — আবার চেষ্টা করুন।",
+  "checkout.rxRetry": "আবার চেষ্টা করুন",
+  "checkout.rxUploadWait": "প্রেসক্রিপশন আপলোড শেষ হওয়া পর্যন্ত অপেক্ষা করুন।",
   "checkout.sampleTitle": "নমুনা প্রেসক্রিপশন বেছে নিন",
   "checkout.sampleBody":
     "ডেমো আপনার ডিভাইসের কোনো ফাইল খোলে না। সংযুক্ত কাল্পনিক নমুনা থেকে একটি বেছে নিন — শুধু ফাইলের নাম যুক্ত হয়।",
@@ -719,4 +735,6 @@ export const bn: Messages = {
   ...pharmacyInvBn,
   ...geoMapBn,
   ...staffUxBn,
+  ...pharmacyMapBn,
+  ...bloodMapBn,
 };

@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
 // F05 — U03 results (20:436 / 20:607 / 20:609 / 21:553 / 33:2141 / 34:3362 / 34:3546) and U04
@@ -20,8 +22,29 @@ function watchErrors(page: Page) {
 
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) < 600;
 const card = (page: Page, id: string) => page.getByTestId(`card-${id}`);
-const mapView = (page: Page) =>
-  page.getByRole("region", { name: "Map of pharmacies near Savar" }).getAttribute("data-view");
+const pin = (page: Page, id: string) => page.locator(`[data-geo-marker="${id}"]`);
+
+// Live map: every OSM tile request is answered with a tiny local PNG (never real tiles in CI).
+const TILE = fs.readFileSync(path.join(__dirname, "fixtures", "tile.png"));
+test.beforeEach(async ({ page }) => {
+  await page.route("https://tile.openstreetmap.org/**", (route) =>
+    route.fulfill({ status: 200, contentType: "image/png", body: TILE }),
+  );
+});
+
+async function mapReady(page: Page) {
+  await expect(page.getByTestId("results-map").locator('[data-map-ready="true"]')).toBeAttached();
+}
+
+/** Results on the map: loose pins + the members of every cluster. */
+async function mapResultCount(page: Page) {
+  const map = page.getByTestId("results-map");
+  const pins = await map.locator("[data-geo-marker]").count();
+  const clusters = await map
+    .locator("[data-geo-cluster]")
+    .evaluateAll((els) => els.reduce((n, e) => n + Number(e.getAttribute("data-geo-cluster")), 0));
+  return pins + clusters;
+}
 
 async function noHorizontalOverflow(page: Page) {
   const [sw, w] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
@@ -49,9 +72,12 @@ test.describe("U03 results", () => {
     } else {
       await expect(page.getByTestId("query-summary")).toContainText("Paracetamol 500 mg · Tablet");
       await expect(page.getByTestId("map-legend")).toContainText("Availability for 20 tablets");
-      for (const id of ["ph-riverside", "ph-greenfield", "ph-central"])
-        await expect(page.getByTestId(`pin-${id}`)).toBeVisible();
-      await expect(page.getByTestId("pin-ph-riverside")).toHaveAttribute("aria-pressed", "true");
+      await mapReady(page);
+      // Selected (full) pin: dark tag with the name; partial / none differ by icon and shape.
+      await expect(pin(page, "ph-riverside")).toHaveAttribute("aria-pressed", "true");
+      await expect(pin(page, "ph-riverside")).toHaveText(/Riverside · 40/);
+      await expect(pin(page, "ph-kalampur")).toHaveAccessibleName(/Kalampur Highway Pharmacy/);
+      await expect.poll(() => mapResultCount(page)).toBe(10);
       await expect(page.getByRole("link", { name: "© OpenStreetMap contributors" })).toHaveAttribute(
         "href",
         "https://www.openstreetmap.org/copyright",
@@ -233,8 +259,8 @@ test.describe("U03 results", () => {
   });
 });
 
-test.describe("U03 map", () => {
-  test("mobile map: selected sheet, edge cluster, keyboard pins and bounded pan (20:609)", async ({
+test.describe("U03 live map", () => {
+  test("mobile map: sheet snaps by button and keyboard; pin → preview without navigating", async ({
     page,
   }) => {
     test.skip(!isMobile(page), "mobile composition");
@@ -242,79 +268,177 @@ test.describe("U03 map", () => {
     await page.goto(R20);
     await page.getByRole("radio", { name: "Map" }).click();
     await expect(page).toHaveURL(/view=map/);
-    await expect(page.getByTestId("sheet-card-ph-riverside")).toContainText("40 tablets available");
-    await expect(page.getByTestId("pin-ph-riverside")).toHaveText(/Riverside · 40/);
+    await mapReady(page);
+    const sheet = page.getByTestId("map-sheet");
+    const handle = page.getByTestId("map-sheet-handle");
+    await expect(sheet).toHaveAttribute("data-snap", "peek");
+    await expect(handle).toHaveAttribute("aria-expanded", "false");
+    await expect(sheet).toContainText("10 pharmacies near Savar");
 
-    const cluster = page.getByTestId("map-edge-cluster");
-    // Every off-screen result around the patient is summarised (Kalampur 60, Greenfield 8, …).
-    await expect(cluster).toHaveText(/9 near you · 60 · 8 · /);
-    await cluster.click();
-    const green = page.getByTestId("pin-ph-greenfield");
-    await expect(green).toBeInViewport();
-    await green.focus();
+    await handle.click();
+    await expect(sheet).toHaveAttribute("data-snap", "half");
+    await expect(handle).toHaveAttribute("aria-expanded", "true");
+    await handle.focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/selected=ph-greenfield/);
-    await expect(page.getByTestId("sheet-card-ph-greenfield")).toContainText("Only 8 of 20 tablets");
+    await expect(sheet).toHaveAttribute("data-snap", "full");
+    await page.keyboard.press("Space");
+    await expect(sheet).toHaveAttribute("data-snap", "peek");
 
-    // Keyboard pan and zoom on the map region; the view stays inside the image.
-    const region = page.getByRole("region", { name: "Map of pharmacies near Savar" });
-    const before = await mapView(page);
-    await region.focus();
-    await page.keyboard.press("ArrowUp");
-    await expect.poll(() => mapView(page)).not.toBe(before);
-    for (let i = 0; i < 60; i++) await page.keyboard.press("ArrowRight");
-    const [scale, x] = (await mapView(page))!.split(",").map(Number);
-    expect(x).toBeGreaterThanOrEqual(390 - 1536 * scale - 1);
-    await page.getByRole("button", { name: "Zoom in" }).click();
-    await expect.poll(async () => Number((await mapView(page))!.split(",")[0])).toBeGreaterThan(scale);
+    // Pin → selected state, row + compact preview; the sheet rises; no navigation.
+    await pin(page, "ph-kalampur").click();
+    await expect(page).toHaveURL(/\/patient\/results\/.*selected=ph-kalampur/);
+    await expect(pin(page, "ph-kalampur")).toHaveAttribute("aria-pressed", "true");
+    await expect(sheet).toHaveAttribute("data-snap", "half");
+    const preview = page.getByTestId("pin-preview");
+    await expect(preview).toContainText("Kalampur Highway Pharmacy");
+    await expect(preview).toContainText("Requested 20 tablets · 60 available");
+    await expect(preview).toContainText("aerial");
+    await expect(page.getByTestId("sheet-card-ph-kalampur")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("link", { name: "© OpenStreetMap contributors" })).toBeVisible();
+
+    // Explicit CTA opens U04; browser back restores view, selection and sheet.
+    await preview.getByRole("link", { name: "View pharmacy" }).click();
+    await expect(page).toHaveURL(/\/patient\/pharmacy\/\?id=ph-kalampur&variant=paracetamol-500&qty=20$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/view=map.*selected=ph-kalampur/);
+    await mapReady(page);
+    await expect(pin(page, "ph-kalampur")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("map-sheet")).toHaveAttribute("data-snap", "half");
 
     await page.getByRole("button", { name: "Clear selection" }).click();
     await expect(page).toHaveURL(/selected=none/);
-    await expect(page.getByTestId("map-sheet")).toContainText("10 pharmacies near Savar");
-    await expect(page.getByRole("link", { name: "© OpenStreetMap contributors" })).toBeVisible();
-
     await page.getByRole("button", { name: "Back" }).first().click();
     await expect(page).not.toHaveURL(/view=map/);
     await expect(page.getByTestId("results-list")).toBeVisible();
     expect(errors).toEqual([]);
   });
 
-  test("web split view: card ⇄ pin sync and opening a pharmacy from its pin (21:553)", async ({ page }) => {
+  test("mobile map: drag the sheet handle with a real pointer", async ({ page }) => {
+    test.skip(!isMobile(page), "mobile composition");
+    await page.goto(`${R20}&view=map`);
+    await mapReady(page);
+    const handle = page.getByTestId("map-sheet-handle");
+    const box = (await handle.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y - 520, { steps: 10 });
+    await page.mouse.up();
+    await expect(page.getByTestId("map-sheet")).toHaveAttribute("data-snap", "full");
+  });
+
+  test("web split view: row ⇄ pin sync, preview CTA and state on back (21:553)", async ({ page }) => {
     test.skip(isMobile(page), "web composition");
     const errors = watchErrors(page);
     await page.goto(R20);
-    await card(page, "ph-greenfield").hover();
-    await expect(page).toHaveURL(/selected=ph-greenfield/);
-    await expect(page.getByTestId("pin-ph-greenfield")).toHaveAttribute("aria-pressed", "true");
+    await mapReady(page);
+    await card(page, "ph-kalampur").hover();
+    await expect(page).toHaveURL(/selected=ph-kalampur/);
+    await expect(pin(page, "ph-kalampur")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("pin-preview")).toContainText("Kalampur Highway Pharmacy");
 
-    const central = page.getByTestId("pin-ph-central");
-    await central.focus();
+    // Pin → its row is highlighted and scrolled into view inside the list; never navigates.
+    await page.mouse.move(1000, 600);
+    await pin(page, "ph-riverside").focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/selected=ph-central/);
-    await expect(central).toHaveAttribute("aria-pressed", "true");
-    await expect(card(page, "ph-central")).toBeInViewport();
+    await expect(page).toHaveURL(/\/patient\/results\/.*selected=ph-riverside/);
+    await expect(pin(page, "ph-riverside")).toHaveAttribute("aria-pressed", "true");
+    await expect(card(page, "ph-riverside")).toBeInViewport();
+    const preview = page.getByTestId("pin-preview");
+    await expect(preview).toContainText("Requested 20 tablets · 40 available");
+    await expect(preview).toContainText("Pickup · Courier ৳60");
 
-    const before = await mapView(page);
-    await page.getByRole("button", { name: "Zoom in" }).click();
-    await expect.poll(() => mapView(page)).not.toBe(before);
-    // Drag pans the map.
+    await preview.getByRole("link", { name: "Reserve" }).click();
+    await expect(page).toHaveURL(/\/patient\/pharmacy\/\?id=ph-riverside&variant=paracetamol-500&qty=20$/);
+    await page.goBack();
+    await mapReady(page);
+    await expect(pin(page, "ph-riverside")).toHaveAttribute("aria-pressed", "true");
+    expect(errors).toEqual([]);
+  });
+
+  test("partial selection shows the shortfall; clusters expand on tap", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto(`${R20}&view=map&selected=ph-greenfield`);
+    await mapReady(page);
+    if (isMobile(page)) await page.getByTestId("map-sheet-handle").click();
+    await expect(page.getByTestId("pin-preview-shortfall")).toContainText("Short by 12");
+    await expect(page.getByTestId("pin-preview").getByRole("link", { name: "Reserve" })).toHaveCount(0);
+
+    const cluster = page.getByTestId("results-map").locator("[data-geo-cluster]").first();
+    await expect(cluster).toBeVisible();
+    const ids = () =>
+      page
+        .getByTestId("results-map")
+        .locator("[data-geo-marker]")
+        .evaluateAll((els) => els.map((e) => e.getAttribute("data-geo-marker")));
+    const before = await ids();
+    await cluster.click();
+    // The cluster's members appear as their own pins.
+    await expect.poll(async () => (await ids()).some((id) => !before.includes(id))).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test("filters update list and map together; search this area only after a pan", async ({ page }) => {
+    test.skip(isMobile(page), "web composition (the sheet covers the drag area on mobile)");
+    const errors = watchErrors(page);
+    await page.goto(R20);
+    await mapReady(page);
+    await expect.poll(() => mapResultCount(page)).toBe(10);
+    await page.getByRole("button", { name: "Delivery" }).click();
+    await expect(page.getByTestId("results-count")).toHaveText("6 pharmacies within 20 km");
+    await expect.poll(() => mapResultCount(page)).toBe(6);
+    await page.getByRole("button", { name: "Delivery" }).click();
+    await expect.poll(() => mapResultCount(page)).toBe(10);
+
+    const searchHere = page.getByRole("button", { name: "Search this area" });
+    await expect(searchHere).toHaveCount(0);
     const region = page.getByRole("region", { name: "Map of pharmacies near Savar" });
     const box = (await region.boundingBox())!;
-    const v1 = await mapView(page);
-    await page.mouse.move(box.x + 300, box.y + 300);
+    await page.mouse.move(box.x + box.width - 200, box.y + box.height - 150);
     await page.mouse.down();
-    await page.mouse.move(box.x + 200, box.y + 250, { steps: 5 });
+    await page.mouse.move(box.x + box.width - 420, box.y + box.height - 260, { steps: 8 });
     await page.mouse.up();
-    await expect.poll(() => mapView(page)).not.toBe(v1);
-
-    await page.getByTestId("pin-ph-central").click();
-    await expect(page).toHaveURL(/\/patient\/pharmacy\/\?id=ph-central&variant=paracetamol-500&qty=20$/);
-    await expect(page.getByTestId("stock-banner")).toContainText("Out of stock");
+    await expect(searchHere).toBeVisible();
+    await searchHere.click();
+    await expect(page.getByTestId("results-count")).toHaveText(/in this map area/);
+    await expect(page.getByTestId("area-banner")).toBeVisible();
+    await page.getByRole("button", { name: "Back to within 20 km" }).click();
+    await expect(page.getByTestId("results-count")).toHaveText("10 pharmacies within 20 km");
     expect(errors).toEqual([]);
+  });
+
+  test("offline: the map gives way to a list-only view that still works", async ({ page, context }) => {
+    await page.goto(`${R20}&view=map`);
+    await mapReady(page);
+    await context.setOffline(true);
+    await expect(page.getByText("Couldn’t refresh stock")).toBeVisible();
+    await expect(card(page, "ph-riverside")).toContainText("(may have changed)");
+    if (isMobile(page)) await expect(page.getByTestId("results-map")).toHaveCount(0);
+    else await expect(page.getByTestId("map-unavailable")).toBeVisible();
+    await context.setOffline(false);
   });
 });
 
 test.describe("U04 pharmacy details", () => {
+  test("live mini-map: pharmacy + You, aerial distance and open-in-map", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("/patient/pharmacy/?id=ph-riverside&variant=paracetamol-500&qty=20");
+    const snippet = page.getByTestId("map-snippet").first();
+    await snippet.scrollIntoViewIfNeeded();
+    await expect(snippet.locator('[data-map-ready="true"]')).toBeAttached();
+    await expect(snippet.locator('[data-geo-marker="ph-riverside"]')).toBeAttached();
+    await expect(snippet.getByTestId("map-snippet-distance")).toHaveText("≈ 12 km aerial");
+    // The shield keeps page scroll until the map is tapped.
+    await snippet.getByTestId("map-snippet-activate").click();
+    await expect(snippet.getByTestId("map-snippet-activate")).toHaveCount(0);
+    await snippet.getByRole("link", { name: "Open in map" }).click();
+    await expect(page).toHaveURL(
+      /\/patient\/results\/\?variant=paracetamol-500&qty=20&radius=20&view=map&selected=ph-riverside$/,
+    );
+    await mapReady(page);
+    await expect(pin(page, "ph-riverside")).toHaveAttribute("aria-pressed", "true");
+    expect(errors).toEqual([]);
+  });
+
   test("Riverside: quantity, fulfilment and the checkout contract (28:3038 / 28:3534)", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/patient/pharmacy/?id=ph-riverside&variant=paracetamol-500&qty=20");

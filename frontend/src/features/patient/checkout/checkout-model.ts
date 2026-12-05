@@ -18,6 +18,8 @@ export interface CheckoutParams {
   qty: number | null;
   fulfilment: Fulfilment | null;
   demoStockChanged: boolean;
+  /** `?demo=upload-fails`: the first prescription upload attempt fails so retry can be shown. */
+  demoUploadFails: boolean;
 }
 
 export function parseCheckoutParams(params: { get(name: string): string | null }): CheckoutParams {
@@ -30,6 +32,7 @@ export function parseCheckoutParams(params: { get(name: string): string | null }
     qty,
     fulfilment: f === "pickup" || f === "courier" ? f : null,
     demoStockChanged: params.get("demo") === "stock-changed",
+    demoUploadFails: params.get("demo") === "upload-fails",
   };
 }
 
@@ -84,4 +87,31 @@ export function newClientToken(): string {
   const c = globalThis.crypto;
   if (c?.randomUUID) return `chk-${c.randomUUID()}`;
   return `chk-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Simulated prescription upload (the demo never sends a real file). `uploading` is an explicit,
+ * short simulated operation; `error` keeps the chosen file so "Try again" re-sends the same one.
+ */
+export type RxUpload =
+  | { status: "idle" }
+  | { status: "uploading"; file: string; attempt: number }
+  | { status: "done"; file: string }
+  | { status: "error"; file: string; attempt: number };
+
+/** Length of the simulated upload. */
+export const RX_UPLOAD_MS = 700;
+
+/** Start (or retry) uploading `file`; a retry of the same file counts as the next attempt. */
+export function startRxUpload(prev: RxUpload, file: string): RxUpload {
+  const attempt = prev.status === "error" && prev.file === file ? prev.attempt + 1 : 1;
+  return { status: "uploading", file, attempt };
+}
+
+/** Outcome of a finished simulated upload: with `failFirst`, only the first attempt fails. */
+export function finishRxUpload(prev: RxUpload, failFirst: boolean): RxUpload {
+  if (prev.status !== "uploading") return prev;
+  return failFirst && prev.attempt === 1
+    ? { status: "error", file: prev.file, attempt: prev.attempt }
+    : { status: "done", file: prev.file };
 }

@@ -39,9 +39,8 @@ import { cx } from "@/lib/cx";
 import { useMediaQuery, WEB_QUERY } from "@/lib/use-media-query";
 import { useNow } from "@/store/DemoProvider";
 import { useDemoState, useHydrated } from "@/store/demo-store";
-import { checkoutHref, MAP_RADIUS, pharmacyHref, resultsHref } from "../routes";
+import { checkoutHref, MAP_RADIUS, pharmacyHref, resultsHref, resultsStateHref } from "../routes";
 import { MapSnippet } from "./MapSnippet";
-import { YOU } from "./map-geo";
 
 type SheetKind = "more" | "directions" | "call" | "hours";
 const LOW_STOCK = 5;
@@ -442,11 +441,19 @@ export function PharmacyScreen() {
   const pinLabel = shortName;
   const map = (
     <MapSnippet
-      center={pharmacy.map}
-      scale={web ? 0.75 : 0.6}
+      id={pharmacy.id}
+      position={pharmacy.geo}
       pinLabel={pinLabel}
       label={t("pharmacy.mapAlt", { name })}
-      className={web ? "h-[240px]" : "h-[140px]"}
+      distance={aerialDistanceLabel(pharmacy.distanceKm, locale)}
+      openHref={resultsStateHref({
+        variant: variant?.id,
+        qty,
+        radius: MAP_RADIUS,
+        view: "map",
+        selected: pharmacy.id,
+      })}
+      className={web ? "h-[240px]" : "h-[160px]"}
     />
   );
 
@@ -968,10 +975,9 @@ function PharmacySheets({
       <Sheet open={kind === "directions"} onClose={onClose} title={t("pharmacy.directionsTitle")}>
         <div className={body} data-testid="directions-sheet">
           <MapSnippet
-            center={pharmacy.map}
-            route={{ from: YOU, to: pharmacy.map }}
+            id={pharmacy.id}
+            position={pharmacy.geo}
             pinLabel={shortPharmacyName(pharmacy.name)}
-            youLabel={t("results.you", { area })}
             label={t("pharmacy.mapAlt", { name: pharmacy.name })}
             className="h-[220px] rounded-(--ml-radius-lg)"
           />
