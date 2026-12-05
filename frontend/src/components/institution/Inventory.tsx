@@ -28,7 +28,7 @@ import { useNow } from "@/store/DemoProvider";
 import { useDemoState, useHydrated } from "@/store/demo-store";
 import { useApi } from "@/store/use-api";
 import { clockTime, componentLabel, dayKind, shortDate, unitsLabel, updatedLabel } from "./format";
-import { FilterSelect, FlagBadge, GroupTile, displayGroup, useToast } from "./shared";
+import { FilterSelect, FlagBadge, GroupTile, displayGroup, LiveCount, useToast } from "./shared";
 
 type Kind = AdjustBloodInput["kind"];
 const COMPONENTS: BloodStock["component"][] = ["red_cells", "whole_blood", "platelets", "plasma"];
@@ -154,7 +154,7 @@ export function BloodInventory() {
 
   const chip = (n: number, key: MessageKey) => (
     <span className="t-s-caption inline-flex h-[34px] items-center gap-[6px] rounded-(--ml-radius-sm) border border-(--ml-border-staff) bg-(--ml-bg-base) px-(--ml-space-12) text-(--ml-text-secondary)">
-      <span className="t-s-numeric text-(--ml-text-primary)">{formatNumber(n, locale)}</span>
+      <LiveCount value={n} locale={locale} className="t-s-numeric text-(--ml-text-primary)" />
       {t(key)}
     </span>
   );
@@ -279,19 +279,23 @@ export function BloodInventory() {
                     <TableCell rowHeader kind="text">
                       {componentLabel(s.component, t)}
                     </TableCell>
-                    <TableCell kind="numeric">{formatNumber(s.available, locale)}</TableCell>
-                    <TableCell kind="numeric">{formatNumber(s.reserved, locale)}</TableCell>
+                    <TableCell kind="numeric">
+                      <LiveCount value={s.available} locale={locale} />
+                    </TableCell>
+                    <TableCell kind="numeric">
+                      <LiveCount value={s.reserved} locale={locale} />
+                    </TableCell>
                     <TableCell
                       kind="numeric"
                       className={cx(s.pendingScreening > 0 && "text-(--ml-status-info-fg)!")}
                     >
-                      {formatNumber(s.pendingScreening, locale)}
+                      <LiveCount value={s.pendingScreening} locale={locale} />
                     </TableCell>
                     <TableCell
                       kind="numeric"
                       className={cx(s.expiringSoon > 0 && "text-(--ml-status-warning-fg)!")}
                     >
-                      {formatNumber(s.expiringSoon, locale)}
+                      <LiveCount value={s.expiringSoon} locale={locale} />
                     </TableCell>
                     <TableCell className="pl-[20px]">
                       <FlagBadge flag={flag} t={t} />
@@ -374,6 +378,11 @@ function AdjustDrawer({
     {},
   );
   const [busy, setBusy] = useState(false);
+  // Audit-friendly two-step submit: the first submit shows a summary of exactly what will be
+  // written; any edit to the inputs drops back to the form (the summary is keyed to them).
+  const [reviewSig, setReviewSig] = useState<string | null>(null);
+  const committingRef = useRef(false);
+  const reviewRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const name = { group: displayGroup(s.group), component: lower(componentLabel(s.component, t)) };
   const unreserved = s.available - s.reserved;
@@ -410,10 +419,20 @@ function AdjustDrawer({
     return e;
   };
 
+  const sig = JSON.stringify([s.id, kind, units, reason, kind === "add" ? expiry : ""]);
+  const reviewing = reviewSig === sig;
+
   const submit = async () => {
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length) return;
+    if (!reviewing) {
+      setReviewSig(sig);
+      requestAnimationFrame(() => reviewRef.current?.focus());
+      return;
+    }
+    if (committingRef.current) return;
+    committingRef.current = true;
     setBusy(true);
     const res = await api.adjustBloodStock({
       stockId: s.id,
@@ -423,8 +442,12 @@ function AdjustDrawer({
       expiry: kind === "approve" ? undefined : expiry || undefined,
     });
     setBusy(false);
+    committingRef.current = false;
     if (res.ok) onDone(t("inst.adj.done", name));
-    else setErrors({ form: res.error.message });
+    else {
+      setReviewSig(null);
+      setErrors({ form: res.error.message });
+    }
   };
 
   // Audit history: explicit adjustments + facility-confirmed donations collected into this line.
@@ -610,6 +633,66 @@ function AdjustDrawer({
             {errors.form}
           </p>
         )}
+        {reviewing && (
+          <div
+            ref={reviewRef}
+            tabIndex={-1}
+            role="group"
+            aria-labelledby="adj-review-title"
+            data-motion="card"
+            data-testid="adjust-review"
+            className="flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-sm) border border-(--ml-border-brand) bg-(--ml-bg-brand-faint) p-(--ml-space-12) outline-none focus-visible:ring-2 focus-visible:ring-(--ml-border-focus)"
+          >
+            <div className="flex flex-col">
+              <h4 id="adj-review-title" className="t-s-table-strong m-0 text-(--ml-text-primary)">
+                {t("inst.adj.review")}
+              </h4>
+              <p className="t-s-caption m-0 text-(--ml-text-secondary)">{t("inst.adj.reviewSub")}</p>
+            </div>
+            <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-(--ml-space-12) gap-y-[4px]">
+              {(
+                [
+                  ["inst.adj.sumLine", `${name.group} · ${componentLabel(s.component, t)}`],
+                  [
+                    "inst.adj.sumChange",
+                    `${kind === "remove" ? "−" : "+"}${unitsLabel(units, t)} · ${t(
+                      kind === "approve"
+                        ? "inst.adj.kindApprove"
+                        : kind === "add"
+                          ? "inst.adj.kindAdd"
+                          : "inst.adj.kindRemove",
+                    )}`,
+                  ],
+                  [
+                    "inst.adj.sumAvailable",
+                    `${formatNumber(s.available, locale)} → ${formatNumber(
+                      kind === "remove" ? s.available - units : s.available + units,
+                      locale,
+                    )}`,
+                  ],
+                  ...(kind === "approve"
+                    ? ([
+                        [
+                          "inst.adj.sumPending",
+                          `${formatNumber(s.pendingScreening, locale)} → ${formatNumber(
+                            s.pendingScreening - units,
+                            locale,
+                          )}`,
+                        ],
+                      ] as const)
+                    : []),
+                  ["inst.adj.sumReason", reason ? t(reason as MessageKey) : ""],
+                  ...(kind === "add" ? ([["inst.adj.sumExpiry", expiry]] as const) : []),
+                ] as [MessageKey, string][]
+              ).map(([k, v]) => (
+                <div key={k} className="contents">
+                  <dt className="t-s-caption text-(--ml-text-secondary)">{t(k)}</dt>
+                  <dd className="t-s-table m-0 text-(--ml-text-primary) tabular-nums">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
         <div className="flex flex-col">
           <h4 className="t-s-label m-0 border-b border-(--ml-border-staff) pb-(--ml-space-8) text-(--ml-text-secondary)">
             {t("inst.adj.history", name)}
@@ -641,11 +724,17 @@ function AdjustDrawer({
           )}
         </div>
         <div className="mt-auto flex justify-end gap-(--ml-space-8) pt-(--ml-space-8)">
-          <Button variant="secondary" size="compact" onClick={onClose}>
-            {t("inst.cancel")}
-          </Button>
-          <Button type="submit" size="compact" icon="check" loading={busy}>
-            {t(submitKey, { units: unitsLabel(units, t) })}
+          {reviewing ? (
+            <Button variant="secondary" size="compact" disabled={busy} onClick={() => setReviewSig(null)}>
+              {t("inst.adj.edit")}
+            </Button>
+          ) : (
+            <Button variant="secondary" size="compact" onClick={onClose}>
+              {t("inst.cancel")}
+            </Button>
+          )}
+          <Button type="submit" size="compact" icon="check" loading={busy} disabled={busy}>
+            {reviewing ? t("inst.adj.confirm") : t(submitKey, { units: unitsLabel(units, t) })}
           </Button>
         </div>
       </form>

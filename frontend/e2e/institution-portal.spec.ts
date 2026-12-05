@@ -126,6 +126,11 @@ test.describe("I02 blood inventory", () => {
     // approve the screened unit
     await drawer.getByRole("radio", { name: "Approve screened" }).click();
     await drawer.getByRole("button", { name: "Approve 1 unit" }).click();
+    // audit-friendly review before anything is written
+    const review = drawer.getByTestId("adjust-review");
+    await expect(review).toContainText("4 → 5");
+    await expect(review).toContainText("Pending screening");
+    await drawer.getByRole("button", { name: "Confirm adjustment" }).click();
     await expect(drawer).toBeHidden();
     await expect(page.getByText("Stock updated · B+ red cells")).toBeVisible();
     await expect(bplus.getByRole("cell").nth(1)).toHaveText("5");

@@ -423,6 +423,7 @@ function RequestDetail({
   const inst = state.institutions.find((i) => i.id === r.institutionId);
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const runningRef = useRef(false);
   const [checks, setChecks] = useState([false, false, false]);
   const [rejectReason, setRejectReason] = useState<RejectReason | "">("");
   const [rejectError, setRejectError] = useState<string | null>(null);
@@ -456,9 +457,13 @@ function RequestDetail({
     fn: () => Promise<{ ok: boolean; error?: { message: string } }>,
     success: string,
   ) => {
+    // One action at a time: a fast double click (before `busy` re-renders) is ignored.
+    if (runningRef.current) return false;
+    runningRef.current = true;
     setBusy(key);
     onAct();
     const res = await fn();
+    runningRef.current = false;
     setBusy(null);
     setDialog(null);
     if (res.ok) onToast(success);

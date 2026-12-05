@@ -7,8 +7,32 @@ import { bloodGroupName } from "@/components/ui/BloodGroup";
 import { Toast, ToastRegion } from "@/components/ui/Toast";
 import { progress, type StockFlag } from "@/domain/blood/blood";
 import type { BloodRequest, DemoState } from "@/domain/types";
-import { translate, type MessageKey, type TFunction } from "@/i18n";
+import { formatNumber, translate, type Locale, type MessageKey, type TFunction } from "@/i18n";
 import { cx } from "@/lib/cx";
+import { AnimatedNumber, useFlashOnChange } from "@/components/ui/motion";
+import { useHydrated } from "@/store/demo-store";
+
+/**
+ * Operational count that changes in place: tabular digits (no width jump), a short roll and a
+ * subtle highlight when the value changes after hydration (another tab, an action elsewhere).
+ */
+export function LiveCount({
+  value,
+  locale,
+  className,
+}: {
+  value: number;
+  locale: Locale;
+  className?: string;
+}) {
+  const hydrated = useHydrated();
+  const flash = useFlashOnChange(value, { enabled: hydrated });
+  return (
+    <span {...flash} data-live-count={value} className={cx("inline-block tabular-nums", className)}>
+      <AnimatedNumber value={value} enabled={hydrated} format={(n) => formatNumber(n, locale)} />
+    </span>
+  );
+}
 
 /** Figma uses the true minus sign in group labels ("O−"). */
 export const displayGroup = (g: string) => g.replace("-", "−");
