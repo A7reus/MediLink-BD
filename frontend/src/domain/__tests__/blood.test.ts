@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { applyAction, tick } from "../actions";
 import {
+  distanceBand,
+  donorZones,
   eligibleDonors,
   institutionQueue,
   matchStage,
+  myRequests,
+  nextRadius,
   progress,
   requestBucket,
   requestsForDonor,
-  donorZones,
   stockByGroup,
   stockFlag,
 } from "../blood/blood";
@@ -338,3 +341,45 @@ describe("institution views (I01–I03)", () => {
 });
 
 const req2412 = (s: DemoState) => s.requests.find((r) => r.id === "REQ-2412")!;
+describe("U07/U08 patient views", () => {
+  it("lists only the patient's own requests, newest first", () => {
+    expect(myRequests(createSeed(NOW))).toEqual([]);
+    let s = submit();
+    s = must(
+      applyAction(
+        s,
+        {
+          type: "blood/create",
+          input: {
+            clientToken: "req-2",
+            group: "AB-",
+            component: "plasma",
+            units: 1,
+            institutionId: MY_INSTITUTION_ID,
+            neededBy: DEFAULT_NEEDED_BY(NOW),
+            urgency: "planned",
+            radiusKm: 10,
+            contact: "app",
+            consent: true,
+          },
+        },
+        ctx(60_000),
+      ),
+    );
+    expect(myRequests(s).map((r) => r.id)).toEqual(["REQ-2413", "REQ-2412"]);
+  });
+
+  it("offers the next wider radius stop and stops at 20 km", () => {
+    expect(nextRadius(2)).toBe(5);
+    expect(nextRadius(5)).toBe(10);
+    expect(nextRadius(10)).toBe(20);
+    expect(nextRadius(20)).toBeNull();
+  });
+
+  it("masks volunteer distance as a 2 km band", () => {
+    expect(distanceBand(2.1)).toEqual({ from: 2, to: 4 });
+    expect(distanceBand(3.6)).toEqual({ from: 2, to: 4 });
+    expect(distanceBand(0.4)).toEqual({ from: 0, to: 2 });
+    expect(distanceBand(8.5)).toEqual({ from: 8, to: 10 });
+  });
+});

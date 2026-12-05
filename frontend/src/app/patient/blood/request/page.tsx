@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { PatientPlaceholder } from "@/components/shell/Page";
+import { Suspense } from "react";
+import { RequestScreen } from "@/features/patient/blood/RequestScreen";
 
 export const metadata: Metadata = { title: "Request blood" };
 
 export default function Page() {
-  return <PatientPlaceholder titleKey="page.patient.bloodRequest" testId="screen-patient-blood-request" />;
+  return (
+    <Suspense>
+      <RequestScreen />
+    </Suspense>
+  );
 }

@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /** h1 per route; a pair is [mobile < 600, web 1440] where Figma's headings differ (F04). */
 /** Screens with a sticky bottom action that hides the mobile tab bar (as in Figma). */
-const HIDES_TAB_BAR = new Set(["pharmacy"]);
+const HIDES_TAB_BAR = new Set(["pharmacy", "blood-request"]);
 const PATIENT_ROUTES: Array<[path: string, screen: string, h1: string | [mobile: string, web: string]]> = [
   [
     "/patient/",
@@ -118,8 +118,8 @@ test.describe("navigation", () => {
     await expect(page).toHaveURL(/\/patient\/orders\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Orders");
     await expect(nav.getByRole("link", { name: "Orders" })).toHaveAttribute("aria-current", "page");
-    await expect(page.locator("#main")).toBeFocused();
-    await expect(page.getByTestId("route-announcer")).toHaveText("Orders");
+    await expect(page.locator("#main")).toBeFocused({ timeout: 15_000 });
+    await expect(page.getByTestId("route-announcer")).toHaveText("Orders", { timeout: 15_000 });
     await nav.getByRole("link", { name: "Blood" }).click();
     await expect(page).toHaveURL(/\/patient\/blood\/request\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Request blood");

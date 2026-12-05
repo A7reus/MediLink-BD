@@ -639,7 +639,7 @@ export function SearchScreen() {
                     {t("search.selectedProduct")}
                   </h2>
                   {selected ? (
-                    <div className="flex items-center gap-(--ml-space-12) rounded-(--ml-radius-lg) border-2 border-(--ml-border-brand) bg-(--ml-bg-base) p-[14px]">
+                    <div className="flex items-center gap-(--ml-space-12) rounded-(--ml-radius-lg) border-2 border-(--ml-border-brand) bg-(--ml-bg-base) p-(--ml-space-16)">
                       <span className="flex size-[44px] shrink-0 items-center justify-center rounded-[10px] bg-(--ml-bg-brand-subtle)">
                         <Icon name="medicine" size={24} className="text-(--ml-icon-brand)" />
                       </span>
@@ -828,7 +828,7 @@ function RecentPanel({
               <button
                 type="button"
                 onClick={() => onOpen(r)}
-                className="flex min-h-[44px] w-full cursor-pointer items-center gap-(--ml-space-12) py-[10px] text-left hover:bg-(--ml-bg-subtle)"
+                className="flex min-h-[44px] w-full cursor-pointer items-center gap-(--ml-space-12) py-(--ml-space-12) text-left hover:bg-(--ml-bg-subtle)"
               >
                 <Icon name="clock" size={18} className="text-(--ml-icon-secondary)" />
                 <span className="flex min-w-0 flex-1 flex-col">

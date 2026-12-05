@@ -387,7 +387,7 @@ export function ResultsScreen() {
     <div className="flex flex-col gap-(--ml-space-12)" data-testid="results-loading">
       <p
         role="status"
-        className="t-m-caption m-0 flex items-center gap-(--ml-space-8) text-(--ml-text-secondary)"
+        className="t-m-caption m-0 -mb-(--ml-space-4) flex items-center gap-(--ml-space-8) text-(--ml-text-secondary)"
       >
         <Icon name="refresh" size={16} className="text-(--ml-icon-secondary) motion-safe:animate-spin" />
         {t("results.loading")}
@@ -416,7 +416,7 @@ export function ResultsScreen() {
         <AlertBanner
           tone="info"
           title={t("results.expandedTitle", { from: ov.expandedFrom, km: radius })}
-          className={cx(web && "px-(--ml-space-16) py-(--ml-space-16)")}
+          className={cx(web && "px-(--ml-space-16)")}
         >
           {t("results.expandedBody", { from: ov.expandedFrom, qty: qtyText })}{" "}
           {(() => {
@@ -701,7 +701,10 @@ export function ResultsScreen() {
       </section>
     );
     return (
-      <div data-testid="screen-patient-results" className="flex min-h-[520px] flex-1 flex-col">
+      <div
+        data-testid="screen-patient-results"
+        className="flex min-h-[520px] flex-1 flex-col max-sm:-mb-(--ml-space-16)"
+      >
         <h1 className="sr-only">{t("results.title")}</h1>
         {liveRegion}
         <ResultsMap
@@ -803,7 +806,7 @@ function NoFullMatch({
     <div
       role="status"
       data-testid="no-full-match"
-      className="flex flex-col gap-(--ml-space-12) rounded-(--ml-radius-md) border border-(--ml-status-warning-border) bg-(--ml-status-warning-bg) px-[14px] py-(--ml-space-12) lg:p-(--ml-space-16)"
+      className="flex flex-col gap-(--ml-space-12) rounded-(--ml-radius-md) border border-(--ml-status-warning-border) bg-(--ml-status-warning-bg) px-[14px] py-(--ml-space-16) lg:p-(--ml-space-16)"
     >
       <div className="flex items-start gap-(--ml-space-12)">
         <Icon name="alert" size={20} className="text-(--ml-status-warning-fg)" />
