@@ -1,4 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import path from "node:path";
+import fs from "node:fs";
+import { expect, test, type Page, type Route } from "@playwright/test";
 
 // F10 — U07 request blood (28:5690 / 28:5740 / 28:6007 / 34:785 / 35:1453) and U08 request
 // matching (22:745 … 22:1283, 35:1524, 35:1589, web 23:749 / 23:981 / 23:1227 / 23:1444).
@@ -6,6 +8,13 @@ import { expect, test, type Page } from "@playwright/test";
 // store in localStorage and firing a storage event, exactly like another tab would.
 
 const STORE = "medilink-bd-demo";
+
+// U5: U08 is a live OSM map. Every tile request is answered with a tiny local PNG.
+const TILE = fs.readFileSync(path.join(__dirname, "fixtures", "tile.png"));
+const okTile = (route: Route) => route.fulfill({ status: 200, contentType: "image/png", body: TILE });
+test.beforeEach(async ({ page }) => {
+  await page.route("https://tile.openstreetmap.org/**", okTile);
+});
 
 function watchErrors(page: Page) {
   const errors: string[] = [];
@@ -170,10 +179,9 @@ test.describe("U08 request matching", () => {
     await facility(page, id, "verify");
     await expectStage(page, "searching");
     await expect(page.getByTestId("tile-notified").filter({ visible: true })).toContainText("~8");
-    await expect(page.getByTestId("match-map").filter({ visible: true })).toContainText("~3 donors");
-    await expect(page.getByTestId("match-map").filter({ visible: true })).toContainText(
-      "© OpenStreetMap contributors",
-    );
+    const map = page.getByTestId("match-map").filter({ visible: true });
+    await expect(map.getByRole("img", { name: /^Approximate area: ~\d+ donors?$/ }).first()).toBeAttached();
+    await expect(map).toContainText("© OpenStreetMap contributors");
 
     // Simulated volunteer D01 accepts 8 s after verification (store ticker).
     await expectStage(page, "accepted", 15_000);
@@ -201,6 +209,12 @@ test.describe("U08 request matching", () => {
     await facility(page, id, "verify");
     await expectStage(page, "no_match");
     await expect(screen(page)).toContainText("No volunteer has accepted yet");
+    // Honest no-match: expand / try again / contact facility, no paid priority.
+    await expect(page.getByRole("button", { name: "Try again" }).filter({ visible: true })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Contact .* \(demo line\)/ }).filter({ visible: true }),
+    ).toBeVisible();
+    await expect(screen(page)).not.toContainText(/priority|boost|reward/i);
     await page.getByRole("button", { name: "Expand to 10 km" }).filter({ visible: true }).click();
     await expect(page.getByTestId("blood-match-announcer")).toHaveText("Search widened to 10 km.");
     await expect(
@@ -240,5 +254,135 @@ test.describe("U08 request matching", () => {
     await page.goto("/patient/blood/match/?id=REQ-9999");
     await expect(page.getByTestId("blood-match-not-found")).toContainText("Request not found");
     expect(errors).toEqual([]);
+  });
+});
+
+// ------------------------------------------------------------------ U5 live matching map
+const visible = (page: Page, id: string) => page.getByTestId(id).filter({ visible: true });
+
+async function openDemo(page: Page) {
+  const demo = visible(page, "demo-controls");
+  await expect(demo).toContainText("Demo only");
+  const toggle = demo.getByRole("button", { name: /Demo controls/ });
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  return demo;
+}
+
+test.describe("U5 blood matching map", () => {
+  test("facility-centred map, radius control and no broadcast before verification", async ({ page }) => {
+    const errors = watchErrors(page);
+    const id = await submitRequest(page);
+    await expectStage(page, "pending");
+    const map = visible(page, "match-map");
+    await expect(map.locator('[data-map-ready="true"]')).toBeAttached();
+    await expect(map.getByRole("button", { name: /donation facility/ })).toBeVisible();
+    await expect(map.getByRole("img", { name: "Radius 5 km" })).toBeAttached();
+    // Nothing is broadcast before verification: no zones, an explicit note, no volunteer step.
+    await expect(map.getByRole("img", { name: /Approximate area/ })).toHaveCount(0);
+    await expect(visible(page, "match-zones-pending")).toContainText("Not broadcast yet");
+    const demo = await openDemo(page);
+    await expect(demo.getByTestId("demo-respond")).toBeDisabled();
+    await expect(demo.getByTestId("demo-confirm")).toBeDisabled();
+
+    await demo.getByTestId("demo-verify").click();
+    await expectStage(page, "searching");
+    await expect(page.getByTestId("blood-match-announcer")).toContainText("verified the request");
+    await expect(demo.getByTestId("demo-verify")).toBeDisabled();
+    const zones = map.getByRole("img", { name: /Approximate area/ });
+    await expect(zones.first()).toBeAttached();
+    const zones5 = await zones.count();
+    await expect(visible(page, "match-zone-list").getByRole("listitem")).toHaveCount(zones5);
+    await expect(visible(page, "match-legend")).toContainText("Search radius · 5 km");
+    await expect(visible(page, "match-map-panel")).toContainText("aerial");
+    await expect(visible(page, "radius-5")).toHaveAttribute("aria-pressed", "true");
+    await expect(visible(page, "radius-2")).toBeDisabled();
+    const count10 = Number((await visible(page, "radius-10").innerText()).match(/(\d+) eligible/)![1]);
+
+    await visible(page, "radius-10").click();
+    await expect(map).toHaveAttribute("data-radius", "10");
+    await expect(map.getByRole("img", { name: "Radius 10 km" })).toBeAttached();
+    await expect(visible(page, "radius-10")).toHaveAttribute("aria-pressed", "true");
+    await expect(visible(page, "match-legend")).toContainText(`Donor area · ${count10} eligible in total`);
+    expect(await zones.count()).toBeGreaterThanOrEqual(zones5);
+    expect(id).toBe("REQ-2412");
+    expect(errors).toEqual([]);
+  });
+
+  test("demo controls: verify → responses → withdraw → confirm → fulfilled, mirrored in the institution view", async ({
+    page,
+  }, info) => {
+    test.setTimeout(60_000);
+    const errors = watchErrors(page);
+    const id = await submitRequest(page);
+    const demo = await openDemo(page);
+    await demo.getByTestId("demo-verify").click();
+    await expectStage(page, "searching");
+    const map = visible(page, "match-map");
+    await expect(map).toHaveAttribute("data-scanning", "true");
+    await expect(visible(page, "match-map-status")).toContainText("Searching within 5 km");
+
+    await demo.getByTestId("demo-respond").click();
+    await expectStage(page, "accepted");
+    await expect(page.getByTestId("blood-match-announcer")).toContainText("accepted");
+    // Acceptance is a commitment, never a confirmed unit.
+    await expect(visible(page, "units-progress-value")).toHaveText("0 / 2");
+    await expect(visible(page, "units-split")).toContainText("1 accepted (not collected yet)");
+    await expect(demo.getByTestId("demo-respond")).toBeEnabled();
+    await demo.getByTestId("demo-respond").click();
+    await expect(visible(page, "units-split")).toContainText("2 accepted");
+    // Both units covered by commitments: scanning stops, no third volunteer is asked.
+    await expect(map).toHaveAttribute("data-scanning", "false");
+    await expect(demo.getByTestId("demo-respond")).toBeDisabled();
+
+    await demo.getByTestId("demo-withdraw").click();
+    await expect(visible(page, "units-split")).toContainText("1 accepted");
+    await expect(page.getByTestId("blood-match-announcer")).toContainText("withdrew");
+    await expect(map).toHaveAttribute("data-scanning", "true");
+
+    await demo.getByTestId("demo-confirm").click();
+    await expectStage(page, "partial");
+    await expect(visible(page, "units-progress-value")).toHaveText("1 / 2");
+    await demo.getByTestId("demo-respond").click();
+    await expect(visible(page, "units-split")).toContainText("1 accepted");
+    await demo.getByTestId("demo-confirm").click();
+    await expectStage(page, "fulfilled");
+    await expect(visible(page, "units-progress-value")).toHaveText("2 / 2");
+    await expect(map).toHaveAttribute("data-scanning", "false");
+    await expect(map).toHaveAttribute("data-meet", "true");
+    await expect(map.locator("path.ml-geo-pulse")).toHaveCount(0);
+    await expect(map.getByRole("button", { name: /donation facility/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const next = visible(page, "match-next-steps");
+    await expect(next.getByRole("link", { name: /Directions to/ })).toHaveAttribute("target", "_blank");
+    await expect(next).toContainText("approximate, external");
+
+    if (info.project.name === "chromium-desktop") {
+      await page.goto(`/institution/requests/?id=${id}`);
+      await expect(page.getByTestId("request-detail")).toContainText("Fulfilled");
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("scan cue is a static ring under reduced motion", async ({ page }) => {
+    const id = await submitRequest(page);
+    await facility(page, id, "verify");
+    await expectStage(page, "searching");
+    const pulse = visible(page, "match-map").locator("path.ml-geo-pulse");
+    await expect(pulse).toHaveCount(1);
+    expect(await pulse.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+  });
+});
+
+test.describe("U5 blood matching map (motion allowed)", () => {
+  test.use({ reducedMotion: "no-preference" });
+  test("scan cue animates while searching", async ({ page }) => {
+    const id = await submitRequest(page);
+    await facility(page, id, "verify");
+    await expectStage(page, "searching");
+    const pulse = visible(page, "match-map").locator("path.ml-geo-pulse");
+    await expect(pulse).toHaveCount(1);
+    expect(await pulse.evaluate((el) => getComputedStyle(el).animationName)).toBe("ml-geo-pulse");
   });
 });

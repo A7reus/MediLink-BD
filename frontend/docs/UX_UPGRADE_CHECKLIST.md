@@ -48,12 +48,12 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 
 ## U5 · Blood matching map UX — `feature/blood-matching-map-ux`
 
-- [ ] U08 map centred on the selected fictional facility, radius control (2/5/10/20 km), aggregate donor zones with legend, counts from real eligibility × distance
-- [ ] In-place lifecycle: submitted → pending verification → searching → responses → fulfilled / no match / cancelled, with request ID and details preserved
-- [ ] Calm active-matching cue (single expanding ring or brief sweep, stops on terminal states, reduced-motion static); explicit status text and counts
-- [ ] Deterministic simulated responses plus a clearly labelled demo control to advance them; no duplicate acceptance; timers cleared on reset or terminal states
-- [ ] Response cards, units progress and timeline animate in place; acceptance ≠ fulfilment; success highlights the meeting facility; honest no-match state with expand radius / retry / contact facility
-- [ ] Donor and institution views stay in sync, with accessible announcements; e2e updated
+- [x] U08 map centred on the selected fictional facility, radius control (2/5/10/20 km), aggregate donor zones with legend, counts from real eligibility × distance
+- [x] In-place lifecycle: submitted → pending verification → searching → responses → fulfilled / no match / cancelled, with request ID and details preserved
+- [x] Calm active-matching cue (single expanding ring or brief sweep, stops on terminal states, reduced-motion static); explicit status text and counts
+- [x] Deterministic simulated responses plus a clearly labelled demo control to advance them; no duplicate acceptance; timers cleared on reset or terminal states
+- [x] Response cards, units progress and timeline animate in place; acceptance ≠ fulfilment; success highlights the meeting facility; honest no-match state with expand radius / retry / contact facility
+- [x] Donor and institution views stay in sync, with accessible announcements; e2e updated
 
 ## U6 · Patient workflow motion — `feature/patient-workflow-motion`
 
@@ -99,3 +99,5 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 |---|---|---|---|---|---|---|
 | U3 · Expanded geographic demo data | `feature/expanded-geographic-demo-data` | 5 | #23 | lint · types · unit 183 · build · e2e 194 passed / 0 failed | 211e02c | branch + worktree deleted |
 | U2 · Live OSM map engine | `feature/live-osm-map-engine` | 5 (+1 merge of main) | #24 | lint · types · unit 198 · build · e2e 214 passed / 0 failed (after merging main) | 7b22359 | branch + worktree deleted |
+| U1 · UX audit and motion foundation | `feature/ux-audit-and-motion-foundation` | 7 (+1 merge of main) | #25 | lint · types · unit 211 · build · e2e 214 passed / 0 failed (after merging main) | 1c568a9 | branch + worktree deleted |
+| U5 · Blood matching map UX | `feature/blood-matching-map-ux` | 4 + checklist | #26 | lint · types · unit 216 · build · e2e 222 passed / 0 failed | see PR | branch + worktree deleted |

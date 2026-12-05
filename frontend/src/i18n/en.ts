@@ -11,6 +11,7 @@ import { pharmacyInvEn } from "./messages/pharmacyInv";
 import { institutionEn } from "./messages/institution";
 import { donorEn } from "./messages/donor";
 import { bloodEn } from "./messages/blood";
+import { bloodMapEn } from "./messages/bloodMap";
 import { geoMapEn } from "./messages/geoMap";
 import { pharmacyMapEn } from "./messages/pharmacyMap";
 
@@ -733,6 +734,7 @@ export const en = {
   ...pharmacyInvEn,
   ...geoMapEn,
   ...pharmacyMapEn,
+  ...bloodMapEn,
 } as const;
 
 export type MessageKey = keyof typeof en;

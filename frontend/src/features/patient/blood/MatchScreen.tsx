@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
@@ -15,10 +15,11 @@ import { SkeletonCard } from "@/components/ui/Skeleton";
 import { Timeline, type TimelineStatus } from "@/components/ui/Timeline";
 import { PatientPage, PatientPageHeader } from "@/components/shell/Page";
 import { useHideTabBar } from "@/components/shell/PatientShell";
+import { AnimatedNumber, useListPresence } from "@/components/ui/motion";
 import {
   distanceBand,
+  donorAreaClusters,
   donorDistanceKm,
-  donorZones,
   matchStage,
   nextRadius,
   NO_MATCH_AFTER_MS,
@@ -29,6 +30,7 @@ import {
 import type { BloodRequest, DemoState, DonorResponse, Institution } from "@/domain/types";
 import { formatNumber, useLocale, useT, type Locale, type MessageKey, type TFunction } from "@/i18n";
 import { cx } from "@/lib/cx";
+import { useMediaQuery, WEB_QUERY } from "@/lib/use-media-query";
 import { useNow } from "@/store/DemoProvider";
 import { useDemoState, useHydrated } from "@/store/demo-store";
 import { useApi } from "@/store/use-api";
@@ -41,7 +43,8 @@ import {
   UnitsBar,
 } from "./BloodParts";
 import { groupLabel, requestWhat, timeLabel, whenLabel, placeName } from "./format";
-import { MatchMap, ZONE_OFFSET_WEB } from "./MatchMap";
+import { MatchMap } from "./MatchMap";
+import { DemoControls, MatchMapPanel } from "./MatchPanels";
 
 const MAP_STAGES: MatchStage[] = ["pending", "searching", "no_match", "accepted", "partial", "fulfilled"];
 const SHOWN_RESPONSES: DonorResponse["status"][] = ["accepted", "scheduled", "donated"];
@@ -173,8 +176,6 @@ function useActions(req: BloodRequest) {
     dialogs,
   };
 }
-
-const km = (n: number, locale: Locale) => `${formatNumber(n, locale)} ${locale === "bn" ? "কিমি" : "km"}`;
 
 // ---------------------------------------------------------------- closed (35:1524 / 35:1589)
 
@@ -315,15 +316,15 @@ function Stepper({ stage, scheduled }: { stage: MatchStage; scheduled: number })
   );
 }
 
-function donorCards(
-  responses: DonorResponse[],
+function donorCard(
+  r: DonorResponse,
   state: DemoState,
   req: BloodRequest,
   fulfilled: boolean,
   t: TFunction,
   locale: Locale,
 ) {
-  return responses.map((r) => {
+  {
     const d = state.donors.find((x) => x.id === r.donorId);
     const band = distanceBand(d ? donorDistanceKm(state, d, req.institutionId) : 0);
     if (r.status === "donated")
@@ -365,7 +366,7 @@ function donorCards(
         badgeIcon="shield"
       />
     );
-  });
+  }
 }
 
 function MapView({
@@ -392,13 +393,18 @@ function MapView({
   const responses = responsesFor(state, req.id)
     .filter((r) => SHOWN_RESPONSES.includes(r.status))
     .sort((a, b) => a.respondedAt - b.respondedAt);
-  const zones = donorZones(state, req);
+  const hydrated = useHydrated();
+  // One live map at a time: a hidden (0 × 0) Leaflet map can't fit bounds.
+  const web = useMediaQuery(WEB_QUERY);
+  const clusters = donorAreaClusters(state, req);
+  const broadcast = stage !== "pending";
+  const cardRows = useListPresence(responses, (r) => r.id, { enabled: hydrated });
   const wider = nextRadius(req.radiusKm);
   const what = requestWhat(req, locale);
   const fulfilled = stage === "fulfilled";
   const live = stage === "searching" || stage === "accepted" || stage === "partial";
-  const showZones = live;
-  const ringKm = stage === "pending" || fulfilled ? null : req.radiusKm;
+  // Calm scan cue only while still looking for volunteers; stops on terminal states.
+  const scanning = live && p.committed + p.confirmed < req.units;
   const acceptedCount = responses.length;
   const lastDonation = Math.max(0, ...responses.map((r) => r.donatedAt ?? 0)) || req.closedAt || now;
 
@@ -412,6 +418,16 @@ function MapView({
       setAnnounce(title);
     }
   }, [stage, title, setAnnounce]);
+  // New volunteer responses / withdrawals arrive live (ticker, donor app, demo controls).
+  const prevCommitted = useRef(p.committed);
+  const newest = responses.filter((r) => r.status === "accepted").at(-1)?.donorId;
+  useEffect(() => {
+    const before = prevCommitted.current;
+    prevCommitted.current = p.committed;
+    if (p.committed > before && newest) setAnnounce(t("bloodMap.newResponse", { id: newest }));
+    else if (p.committed < before && p.confirmed === 0)
+      setAnnounce(t("bloodMap.withdrawn", { n: p.committed }));
+  }, [p.committed, p.confirmed, newest, setAnnounce, t]);
 
   function stageTitle(): string {
     switch (stage) {
@@ -471,12 +487,27 @@ function MapView({
         />
         <StatTile
           testId="tile-accepted"
-          value={formatNumber(p.committed, locale)}
+          value={
+            <AnimatedNumber
+              value={p.committed}
+              enabled={hydrated}
+              format={(n) => formatNumber(Math.round(n), locale)}
+            />
+          }
           label={t("blood.match.acceptedLabel")}
         />
         <StatTile
           testId="tile-confirmed"
-          value={`${formatNumber(p.confirmed, locale)} / ${formatNumber(req.units, locale)}`}
+          value={
+            <>
+              <AnimatedNumber
+                value={p.confirmed}
+                enabled={hydrated}
+                format={(n) => formatNumber(Math.round(n), locale)}
+              />
+              {` / ${formatNumber(req.units, locale)}`}
+            </>
+          }
           label={t("blood.match.unitsConfirmed")}
         />
       </div>
@@ -489,12 +520,27 @@ function MapView({
         />
         <StatTile
           testId="tile-accepted"
-          value={formatNumber(p.committed, locale)}
+          value={
+            <AnimatedNumber
+              value={p.committed}
+              enabled={hydrated}
+              format={(n) => formatNumber(Math.round(n), locale)}
+            />
+          }
           label={t("blood.match.acceptedLabel")}
         />
         <StatTile
           testId="tile-confirmed"
-          value={`${formatNumber(p.confirmed, locale)} / ${formatNumber(req.units, locale)}`}
+          value={
+            <>
+              <AnimatedNumber
+                value={p.confirmed}
+                enabled={hydrated}
+                format={(n) => formatNumber(Math.round(n), locale)}
+              />
+              {` / ${formatNumber(req.units, locale)}`}
+            </>
+          }
           label={t("blood.match.confirmedLabel")}
         />
       </div>
@@ -603,10 +649,10 @@ function MapView({
                 className="flex-1"
                 onClick={() => {
                   onKeepWaiting();
-                  actions.setAnnounce(t("blood.match.keepWaitingDone"));
+                  actions.setAnnounce(t("bloodMap.retried", { km: req.radiusKm }));
                 }}
               >
-                {t("blood.match.keepWaiting")}
+                {t("bloodMap.tryAgain")}
               </Button>
             </div>
             <Button variant="quiet" className="self-start" onClick={actions.askCancel}>
@@ -652,12 +698,29 @@ function MapView({
         <h2 className="t-m-label-strong m-0 hidden text-(--ml-text-primary) lg:block">
           {t("blood.match.responses")}
         </h2>
-        {donorCards(responses, state, req, fulfilled, t, locale)}
+        {cardRows.map(({ key, item, props }) => (
+          <div key={key} {...props}>
+            {donorCard(item, state, req, fulfilled, t, locale)}
+          </div>
+        ))}
       </div>
     ) : null;
 
   const units =
-    stage !== "pending" && stage !== "no_match" ? <UnitsBar done={p.confirmed} total={req.units} /> : null;
+    stage !== "pending" && stage !== "no_match" ? (
+      <div className="flex flex-col gap-(--ml-space-4)">
+        <UnitsBar done={p.confirmed} committed={fulfilled ? 0 : p.committed} total={req.units} />
+        {!fulfilled && (
+          <p data-testid="units-split" className="t-m-caption m-0 text-(--ml-text-secondary)">
+            {t("bloodMap.unitsSplit", {
+              a: formatNumber(p.committed, locale),
+              c: formatNumber(p.confirmed, locale),
+              total: formatNumber(req.units, locale),
+            })}
+          </p>
+        )}
+      </div>
+    ) : null;
 
   // Web timeline (23:749 / 23:981 / 23:1227 / 23:1444).
   const verifiedAt = req.verifiedAt;
@@ -734,22 +797,77 @@ function MapView({
           ? { tone: "critical", text: t("blood.urgencyShort.urgent"), icon: "alert" }
           : { tone: "neutral", text: t(`blood.urgencyShort.${req.urgency}` as MessageKey) };
 
+  const facilityGeo = inst.geo;
+  const zoneLabel = useCallback(
+    (n: number) => t(n === 1 ? "blood.match.zoneOne" : "blood.match.zone", { n }),
+    [t],
+  );
   const mapProps = {
-    center: inst.map,
-    ringKm,
-    ringLabel: ringKm ? km(ringKm, locale) : undefined,
-    pulse: stage === "searching",
-    zones: showZones ? zones : null,
-    zoneLabel: (n: number) => t(n === 1 ? "blood.match.zoneOne" : "blood.match.zone", { n }),
-    label: t("blood.match.mapLabel", { facility: placeName(inst.shortName, locale) }),
-    pinLabel: placeName(inst.name, locale),
-    controlLabels: {
-      group: t("blood.match.mapControls"),
-      zoomIn: t("blood.match.zoomIn"),
-      zoomOut: t("blood.match.zoomOut"),
-      recenter: t("blood.match.recenter"),
-    },
+    facility: facilityGeo,
+    facilityName: placeName(inst.shortName, locale),
+    facilityLabel: t("bloodMap.facilityPin", { name: placeName(inst.name, locale) }),
+    radiusKm: req.radiusKm,
+    ringLabel: t("bloodMap.radiusOption", { km: formatNumber(req.radiusKm, locale) }),
+    showRing: !fulfilled,
+    pulse: scanning,
+    meet: fulfilled || stage === "partial",
+    meetLabel: t("bloodMap.meetHere"),
+    zones: broadcast && !fulfilled ? clusters : null,
+    zoneLabel,
+    label: t("bloodMap.region", { facility: placeName(inst.shortName, locale) }),
   };
+  const statusLine = scanning
+    ? t("bloodMap.scanning", {
+        km: formatNumber(req.radiusKm, locale),
+        n: formatNumber(req.notified, locale),
+      })
+    : fulfilled
+      ? t("bloodMap.matched", { facility: placeName(inst.shortName, locale) })
+      : null;
+  const statusChip = statusLine ? (
+    <p
+      data-testid="match-map-status"
+      className="shadow-ml-1 t-m-caption-strong pointer-events-none m-0 flex items-center gap-(--ml-space-8) rounded-(--ml-radius-full) bg-(--ml-bg-base) px-(--ml-space-12) py-(--ml-space-4) text-(--ml-text-primary)"
+    >
+      <Icon
+        name={fulfilled ? "check" : "search"}
+        size={16}
+        className={fulfilled ? "text-(--ml-status-success-fg)" : "text-(--ml-icon-brand)"}
+      />
+      {statusLine}
+    </p>
+  ) : null;
+  const panel = (
+    <MatchMapPanel
+      req={req}
+      inst={inst}
+      state={state}
+      zones={clusters}
+      broadcast={broadcast}
+      busy={actions.busy === "expand"}
+      onRadius={actions.expand}
+    />
+  );
+  const demo = <DemoControls req={req} inst={inst} state={state} onAnnounce={actions.setAnnounce} />;
+  const directions =
+    fulfilled || stage === "partial" ? (
+      <section className="flex flex-col gap-(--ml-space-4)" data-testid="match-next-steps">
+        <h3 className="t-m-label-strong m-0 text-(--ml-text-primary)">{t("bloodMap.nextTitle")}</h3>
+        <a
+          href={`https://www.openstreetmap.org/?mlat=${facilityGeo.lat}&mlon=${facilityGeo.lng}#map=16/${facilityGeo.lat}/${facilityGeo.lng}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="t-m-label-strong flex min-h-[44px] items-center gap-(--ml-space-8) text-(--ml-text-brand) no-underline hover:underline"
+        >
+          <Icon name="route" size={16} />
+          <span className="flex min-w-0 flex-col">
+            <span>{t("bloodMap.directions", { facility: placeName(inst.shortName, locale) })}</span>
+            <span className="t-m-caption text-(--ml-text-secondary)">{t("bloodMap.directionsNote")}</span>
+          </span>
+          <Icon name="export" size={16} className="ml-auto text-(--ml-icon-secondary)" />
+        </a>
+      </section>
+    ) : null;
 
   const titleCls = cx("m-0", fulfilled ? "text-(--ml-status-success-fg)" : "text-(--ml-text-primary)");
 
@@ -760,13 +878,16 @@ function MapView({
         <div className="relative">
           <MatchMap
             {...mapProps}
-            scale={0.75}
-            focusY={250 / 520}
+            live={!web}
             className="h-[520px]"
-            controlsClassName="top-[189px] right-[17px]"
-            attributionClassName="bottom-[98px]"
+            padding={{ top: 72, bottom: 98, left: 8, right: 56 }}
           >
-            <div className="absolute inset-x-(--ml-space-12) top-(--ml-safe-area-top) flex items-center gap-(--ml-space-8)">
+            {statusChip && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-[132px] z-[1150] flex justify-center px-(--ml-space-12)">
+                {statusChip}
+              </div>
+            )}
+            <div className="absolute inset-x-(--ml-space-12) top-(--ml-safe-area-top) z-[1150] flex items-center gap-(--ml-space-8)">
               <IconButton
                 icon="back"
                 label={t("shell.back")}
@@ -829,6 +950,8 @@ function MapView({
           )}
           {cards}
           {units}
+          {directions}
+          {!fulfilled && panel}
           {stage === "searching" && (
             <p className="t-m-caption m-0 flex items-start gap-(--ml-space-8) text-(--ml-text-secondary)">
               <Icon name="clock" size={16} className="mt-[1px] text-(--ml-icon-secondary)" />
@@ -837,7 +960,8 @@ function MapView({
           )}
           {stage === "pending" && demoVerify}
           {actionRow(false)}
-          {stage === "no_match" && contactLink()}
+          {(stage === "no_match" || fulfilled || stage === "partial") && contactLink()}
+          {demo}
         </section>
       </div>
 
@@ -871,23 +995,28 @@ function MapView({
           {tiles}
           {stage === "pending" ? <UnitsBar done={p.confirmed} total={req.units} /> : units}
           {cards}
+          {directions}
+          {!fulfilled && panel}
           {stage === "pending" && demoVerify}
           {actionRow(true)}
           {contactLink("-my-(--ml-space-12)")}
           {!fulfilled && <EmergencyNote />}
+          {demo}
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <MatchMap
             {...mapProps}
-            scale={0.9}
-            zoneOffsets={ZONE_OFFSET_WEB}
+            live={web}
             dimmed={fulfilled}
-            focusY={600 / 952}
             className="min-h-0 flex-1"
-            controlsClassName="right-(--ml-space-16) top-1/2 -translate-y-[45%]"
-            attributionClassName="bottom-[8px] left-[14px]"
+            padding={{ top: 24, left: 312, right: 64, bottom: 24 }}
           >
-            <div className="shadow-ml-2 absolute top-(--ml-space-16) left-(--ml-space-16) flex w-[280px] flex-col gap-(--ml-space-4) rounded-(--ml-radius-md) bg-(--ml-bg-base) p-(--ml-space-16)">
+            {statusChip && (
+              <div className="pointer-events-none absolute inset-x-0 top-(--ml-space-16) z-[1150] flex justify-center pl-[312px]">
+                {statusChip}
+              </div>
+            )}
+            <div className="shadow-ml-2 absolute top-(--ml-space-16) left-(--ml-space-16) z-[1150] flex w-[280px] flex-col gap-(--ml-space-4) rounded-(--ml-radius-md) bg-(--ml-bg-base) p-(--ml-space-16)">
               <p className="t-m-label-strong m-0 flex items-center gap-(--ml-space-8) text-(--ml-text-primary)">
                 <Icon name="lock" size={16} className="text-(--ml-icon-brand)" />
                 {t("blood.match.privacyTitle")}
