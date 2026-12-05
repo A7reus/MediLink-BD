@@ -9,13 +9,13 @@ import { useEffect, useRef, useState } from "react";
  */
 export function RouteAnnouncer() {
   const pathname = usePathname();
-  const first = useRef(true);
+  // Compare with the previous path (not a "first run" flag) so StrictMode's double effect
+  // never focuses on the initial load.
+  const previous = useRef(pathname);
   const [message, setMessage] = useState("");
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    if (previous.current === pathname) return;
+    previous.current = pathname;
     const id = window.requestAnimationFrame(() => {
       const main = document.getElementById("main");
       main?.focus({ preventScroll: true });
