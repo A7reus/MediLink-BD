@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
+import type { GeoMapHandle, GeoMarker, GeoMoveEvent } from "@/components/map";
 import { PatientPage, PatientPageHeader } from "@/components/shell/Page";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -15,7 +16,7 @@ import { PharmacyCard, type Availability } from "@/components/ui/PharmacyCard";
 import { RadioGroup } from "@/components/ui/Radio";
 import { RadiusSlider } from "@/components/ui/RadiusSlider";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Sheet, SheetHeader } from "@/components/ui/Sheet";
+import { Sheet } from "@/components/ui/Sheet";
 import { SkeletonCard } from "@/components/ui/Skeleton";
 import { formatBDT } from "@/domain/core";
 import {
@@ -24,9 +25,11 @@ import {
   type ResultsOverview,
   type StockQuery,
 } from "@/domain/medicine/search";
+import { DEMO_ORIGIN, type Bounds } from "@/domain/geo";
 import type { DemoState, MedicineVariant } from "@/domain/types";
 import { formatNumber, useLocale, useT, type Locale, type TFunction } from "@/i18n";
 import {
+  aerialDistanceLabel,
   ageLabel,
   areaLabel,
   areaShortLabel,
@@ -40,6 +43,7 @@ import {
   variantTitle,
 } from "@/i18n/medicine";
 import { cx } from "@/lib/cx";
+import { DURATION, useReducedMotion } from "@/lib/motion";
 import { useMediaQuery, WEB_QUERY } from "@/lib/use-media-query";
 import { clock } from "@/store/clock";
 import { useNow } from "@/store/DemoProvider";
@@ -55,13 +59,23 @@ import {
   type ResultsParams,
   type ResultsSort,
 } from "../routes";
-import { ResultsMap, type MapPinData } from "./ResultsMap";
+import { MapSheet, PinPreview, type PinPreviewData } from "./MapDiscovery";
+import { ResultsMap } from "./ResultsMap";
+import {
+  inArea,
+  isComfortablyVisible,
+  SHEET_PEEK,
+  SHEET_TOP_CLEARANCE,
+  type SheetSnap,
+} from "./results-map-helpers";
 
 /** Simulated stock round-trip (handoff: "U03 loading → results after 1 s"). */
 export const RESULTS_LOAD_MS = 700;
 /** Age of the cached results in the `?demo=error` scenario (34:3546). */
 const DEMO_ERROR_AGE_MIN = 6;
 const MIN = 60_000;
+/** "Search this area" looks beyond the radius stops, then keeps what is inside the map bounds. */
+const AREA_SEARCH_KM = 100;
 
 type Ctx = {
   t: TFunction;
@@ -129,27 +143,79 @@ function cardContent(r: PharmacyResult, c: Ctx) {
 const detailQty = (r: PharmacyResult, c: Pick<Ctx, "qty" | "allowPartial">) =>
   c.allowPartial && r.level === "partial" ? r.available : c.qty;
 
-function pinData(r: PharmacyResult, c: Ctx): MapPinData {
+function markerData(r: PharmacyResult, c: Pick<Ctx, "t" | "locale" | "variant" | "qty">): GeoMarker {
   const { t, locale, variant, qty } = c;
   const name = shortPharmacyName(r.pharmacy.name);
-  const n = formatNumber(r.available, locale);
   const qtyText = quantityLabel(qty, variant.unit, locale);
-  const type = r.level === "full" ? "full" : r.level === "partial" ? "partial" : "unavailable";
-  const accessibleName =
-    type === "full"
-      ? t("results.pinFull", { name: r.pharmacy.name, qty: quantityLabel(r.available, variant.unit, locale) })
-      : type === "partial"
-        ? t("results.pinPartial", { name: r.pharmacy.name, n: r.available, qty: qtyText })
-        : t("results.pinNone", { name: r.pharmacy.name });
+  const pin = r.level === "full" ? "full" : r.level === "partial" ? "partial" : "unavailable";
   return {
     id: r.pharmacy.id,
-    point: r.pharmacy.map,
-    type,
-    label: n,
+    position: r.pharmacy.geo,
+    pin,
+    label: formatNumber(r.available, locale),
     selectedLabel: t("results.pinLabelSelected", { name, n: r.available }),
-    accessibleName,
-    selectedAccessibleName: `${t("results.pinSelected", { name: r.pharmacy.name })} · ${accessibleName}`,
+    accessibleName:
+      pin === "full"
+        ? t("results.pinFull", {
+            name: r.pharmacy.name,
+            qty: quantityLabel(r.available, variant.unit, locale),
+          })
+        : pin === "partial"
+          ? t("results.pinPartial", { name: r.pharmacy.name, n: r.available, qty: qtyText })
+          : t("results.pinNone", { name: r.pharmacy.name }),
   };
+}
+
+/** Compact map preview for the selected pin (name, requested vs available, price, distance…). */
+function previewData(r: PharmacyResult, c: Ctx): PinPreviewData {
+  const { t, locale, variant, qty } = c;
+  const unit = variant.unit;
+  const level = r.level === "full" ? "full" : r.level === "partial" ? "partial" : "none";
+  const short = Math.max(0, qty - r.available);
+  return {
+    id: r.pharmacy.id,
+    name: r.pharmacy.name,
+    level,
+    requested: t("pmap.previewRequested", {
+      req: quantityLabel(qty, unit, locale),
+      avail: formatNumber(r.available, locale),
+    }),
+    shortfall:
+      level === "none" ? t("pmap.previewNone") : short > 0 ? t("pmap.previewShortfall", { n: short }) : null,
+    price:
+      r.price === null
+        ? "—"
+        : `${localMoney(formatBDT(r.price), locale)} ${t("results.perUnit", { unit: unitLabel(unit, 1, locale) })}`,
+    distance: aerialDistanceLabel(r.pharmacy.distanceKm, locale),
+    updated: r.stale
+      ? t("results.outdated")
+      : t("results.updated", { age: ageLabel(r.updatedMinutesAgo, locale) }),
+    fulfilment: r.courierEligible
+      ? `${t("results.pickup")} · ${t("results.courier", { fee: localMoney(formatBDT(r.pharmacy.courier!.fee), locale) })}`
+      : t("results.pickupOnly"),
+    href: pharmacyHref(r.pharmacy.id, { variant: variant.id, qty: detailQty(r, c) }),
+    canReserve: r.available > 0 && (level === "full" || c.allowPartial),
+  };
+}
+
+/** Per page-load memory: searches already framed, list scroll, sheet snap (survives back from U04). */
+const framedSearches = new Set<string>();
+const scrollMemory = new Map<string, number>();
+const sheetMemory: { snap: SheetSnap } = { snap: "peek" };
+
+/** Scroll `el` into view inside its own scrolling list only (never the page). */
+function revealInList(el: HTMLElement | null, smooth: boolean) {
+  const box = el?.closest<HTMLElement>("[data-scroll-list]");
+  if (!el || !box) return;
+  const b = box.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  const top =
+    r.top < b.top + 8
+      ? box.scrollTop + r.top - b.top - 8
+      : r.bottom > b.bottom - 8
+        ? box.scrollTop + r.bottom - b.bottom + 8
+        : null;
+  if (top !== null) box.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
 }
 
 const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -169,6 +235,8 @@ export function ResultsScreen() {
   const state = useDemoState();
   const now = useNow(30_000);
   const web = useMediaQuery(WEB_QUERY);
+  /** ≥ 1280: the preview sits beside the pins (left); narrower split maps take it at the bottom. */
+  const wideMap = useMediaQuery("(min-width: 1280px)");
   const p = parseResultsParams(params);
   const variant = state.variants.find((v) => v.id === p.variant) ?? null;
   const qty = p.qty ?? 1;
@@ -176,6 +244,7 @@ export function ResultsScreen() {
   const allowPartial = p.filters.includes("partial");
   const { profile } = state;
   const liveId = useId();
+  const reduced = useReducedMotion();
 
   const href = (patch: Partial<ResultsParams> = {}) =>
     resultsStateHref({
@@ -260,7 +329,14 @@ export function ResultsScreen() {
       }
     : null;
   const ov: ResultsOverview | null = query ? resultsOverview(data, query, now, DEFAULT_RADIUS) : null;
-  const results = ov?.results ?? [];
+  // "Search this area": the visible map bounds replace the radius until the user goes back.
+  const [area, setArea] = useState<{ key: string; bounds: Bounds } | null>(null);
+  const areaBounds = area?.key === key ? area.bounds : null;
+  const areaOv =
+    query && areaBounds
+      ? resultsOverview(data, { ...query, radiusKm: AREA_SEARCH_KM }, now, DEFAULT_RADIUS)
+      : null;
+  const results = areaOv && areaBounds ? inArea(areaOv.results, areaBounds) : (ov?.results ?? []);
   const selectedId =
     p.selected === "none"
       ? null
@@ -287,13 +363,111 @@ export function ResultsScreen() {
     setPrev({ key, sig });
   }
 
-  // Pin → card: scroll the selected card into view (web list).
-  const fromPin = useRef(false);
+  // ---------------------------------------------------------------- live map (U4)
+  const mapRef = useRef<GeoMapHandle | null>(null);
+  const [mapGen, setMapGen] = useState(0);
+  const onMapReady = useCallback(() => setMapGen((g) => g + 1), []);
+  // Markers only change when the result set or its stock changes — never on selection.
+  const markerSig = `${locale}|${qty}|${variant?.id}|${results.map((r) => `${r.pharmacy.id}:${r.level}:${r.available}`).join(",")}`;
+  const markers = useMemo(
+    () => (variant ? results.map((r) => markerData(r, { t, locale, variant, qty })) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the stock signature
+    [markerSig, t],
+  );
+  // Frame the results once per new search (variant · qty · radius); filters never move the camera.
   useEffect(() => {
-    if (!fromPin.current || !selectedId) return;
-    fromPin.current = false;
-    document.getElementById(`card-${selectedId}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [selectedId]);
+    const m = mapRef.current;
+    if (!m || loading || !variant || framedSearches.has(key)) return;
+    framedSearches.add(key);
+    m.fitBounds([DEMO_ORIGIN, ...markers.map((mk) => mk.position)]);
+  }, [mapGen, loading, variant, key, markers]);
+
+  const lastBounds = useRef<Bounds | null>(null);
+  const [searchHere, setSearchHere] = useState(false);
+  const onMoveEnd = useCallback((e: GeoMoveEvent) => {
+    lastBounds.current = e.bounds;
+    if (e.userInitiated) setSearchHere(true);
+  }, []);
+  const searchArea = useMemo(
+    () => ({
+      visible: searchHere,
+      onClick: () => {
+        const bounds = mapRef.current?.getBounds() ?? lastBounds.current;
+        if (bounds) setArea({ key, bounds });
+        setSearchHere(false);
+      },
+    }),
+    [searchHere, key],
+  );
+
+  // Mobile map sheet: snap point and height (the map keeps content clear of it).
+  const [sheetSnap, setSnapState] = useState<SheetSnap>(() => sheetMemory.snap);
+  const setSheetSnap = (s: SheetSnap) => setSnapState(s);
+  useEffect(() => {
+    sheetMemory.snap = sheetSnap;
+  }, [sheetSnap]);
+  const [sheetH, setSheetH] = useState(SHEET_PEEK);
+  const [mapBoxH, setMapBoxH] = useState(0);
+
+  // Selection sync: pin → reveal its row (inside the list only); row → reveal its pin if hidden.
+  const pendingReveal = useRef<{ id: string; source: "pin" | "card" } | null>(null);
+  useEffect(() => {
+    const r = pendingReveal.current;
+    if (!r || r.id !== selectedId) return;
+    pendingReveal.current = null;
+    if (r.source === "pin") {
+      revealInList(document.getElementById(`card-${r.id}`), !reduced);
+      return;
+    }
+    const m = mapRef.current;
+    const box = document.querySelector<HTMLElement>("[data-testid=results-map]");
+    const mk = markers.find((x) => x.id === r.id);
+    const bounds = m?.getBounds();
+    if (!m || !box || !mk || !bounds) return;
+    const { width: w, height: h } = box.getBoundingClientRect();
+    const pad = { top: web ? 0 : SHEET_TOP_CLEARANCE - 12, right: 56, bottom: web ? 0 : sheetH, left: 0 };
+    if (!isComfortablyVisible(mk.position, bounds, { w, h }, pad)) m.flyTo(mk.position);
+  }, [selectedId, markers, reduced, web, sheetH]);
+
+  // Scroll memory: the list keeps its place across list ⇄ map and back from U04.
+  const scrollKey = `${key}|${web ? "web" : "mobile"}`;
+  const listBox = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (loading) return;
+    const box = web ? listBox.current : null;
+    const target: HTMLElement | Window | null = web ? box : p.view === "list" ? window : null;
+    if (!target) return;
+    const saved = scrollMemory.get(scrollKey);
+    if (saved !== undefined) {
+      if (box) box.scrollTop = saved;
+      else window.scrollTo(0, saved);
+    }
+    const onScroll = () => scrollMemory.set(scrollKey, box ? box.scrollTop : window.scrollY);
+    target.addEventListener("scroll", onScroll, { passive: true });
+    return () => target.removeEventListener("scroll", onScroll);
+  }, [loading, web, p.view, scrollKey]);
+
+  // Keep the List/Map control mounted long enough for its indicator to slide (U1 note).
+  const [pendingView, setPendingView] = useState<"list" | "map" | null>(null);
+  useEffect(() => {
+    if (!pendingView) return;
+    const id = window.setTimeout(
+      () => {
+        setPendingView(null);
+        go({ view: pendingView });
+      },
+      reduced ? 0 : DURATION.select,
+    );
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- go() is rebuilt each render
+  }, [pendingView, reduced]);
+
+  // Map back online after an outage: offer the live map again.
+  useEffect(() => {
+    const on = () => setMapFailed(false);
+    window.addEventListener("online", on);
+    return () => window.removeEventListener("online", on);
+  }, []);
 
   const [sortOpen, setSortOpen] = useState(false);
 
@@ -325,22 +499,17 @@ export function ResultsScreen() {
   const areaShort = areaShortLabel(profile.area, locale);
   const editHref = variant ? searchHref({ q: variant.name, variant: variant.id, qty, radius }) : searchHref();
   const count = results.length;
-  const countText = t(`results.count.${count === 0 ? "none" : count === 1 ? "one" : "other"}`, {
-    n: count,
-    km: radius,
-  });
+  const countText = areaBounds
+    ? t(`pmap.areaActive.${count === 1 ? "one" : "other"}`, { n: count })
+    : t(`results.count.${count === 0 ? "none" : count === 1 ? "one" : "other"}`, { n: count, km: radius });
   const sortName = t(`results.sort.${p.sort}`);
   const view = error || mapFailed ? "list" : p.view;
 
   const select = (id: string, source: "pin" | "card") => {
+    if (source === "pin" && !web && sheetSnap === "peek") setSheetSnap("half");
     if (id === selectedId) return;
-    fromPin.current = source === "pin";
+    pendingReveal.current = { id, source };
     go({ selected: id });
-  };
-  const open = (id: string) => {
-    const r = results.find((x) => x.pharmacy.id === id);
-    if (!r || !variant) return;
-    router.push(pharmacyHref(id, { variant: variant.id, qty: detailQty(r, { qty, allowPartial }) }));
   };
 
   // ---------------------------------------------------------------- shared pieces
@@ -410,46 +579,67 @@ export function ResultsScreen() {
     </div>
   );
 
-  const banners = ov && variant && !error && (
-    <>
-      {ov.expandedFrom !== null && (
-        <AlertBanner
-          tone="info"
-          title={t("results.expandedTitle", { from: ov.expandedFrom, km: radius })}
-          className={cx(web && "px-(--ml-space-16)")}
-        >
-          {t("results.expandedBody", { from: ov.expandedFrom, qty: qtyText })}{" "}
-          {(() => {
-            const courier = ov.all.find((r) => r.level === "full" && r.courierEligible);
-            if (!courier) return null;
-            return web
-              ? t("results.expandedCourierWeb", { name: shortPharmacyName(courier.pharmacy.name) })
-              : t("results.expandedCourier");
-          })()}
-        </AlertBanner>
-      )}
-      {ov.fullCount === 0 && (
-        <NoFullMatch
-          t={t}
-          title={t("results.noFullTitle", { km: radius, qty: qtyText })}
-          body={[
-            ov.bestPartial
-              ? t("results.noFullBest", {
-                  name: shortPharmacyName(ov.bestPartial.pharmacy.name),
-                  n: ov.bestPartial.available,
-                })
-              : "",
-            ov.suggestedRadius ? t("results.noFullBody") : t("results.noFullBodyMax"),
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          onChangeQty={() => router.push(editHref)}
-          suggestedRadius={ov.suggestedRadius}
-          onWiden={(km) => go({ radius: km, selected: undefined })}
-        />
-      )}
-    </>
+  const areaBanner = areaBounds && (
+    <div
+      role="status"
+      data-testid="area-banner"
+      className="flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-md) border border-(--ml-border-brand) bg-(--ml-bg-base) px-[14px] py-(--ml-space-12)"
+    >
+      <p className="t-m-caption m-0 flex items-start gap-(--ml-space-8) text-(--ml-text-secondary)">
+        <Icon name="map" size={16} className="mt-px shrink-0 text-(--ml-icon-brand)" />
+        {t("pmap.areaBody")}
+      </p>
+      <Button variant="secondary" size="compact" icon="route" onClick={() => setArea(null)}>
+        {t("pmap.areaBack", { km: radius })}
+      </Button>
+    </div>
   );
+
+  const banners =
+    ov && variant && !error && areaBanner
+      ? areaBanner
+      : ov &&
+        variant &&
+        !error && (
+          <>
+            {ov.expandedFrom !== null && (
+              <AlertBanner
+                tone="info"
+                title={t("results.expandedTitle", { from: ov.expandedFrom, km: radius })}
+                className={cx(web && "px-(--ml-space-16)")}
+              >
+                {t("results.expandedBody", { from: ov.expandedFrom, qty: qtyText })}{" "}
+                {(() => {
+                  const courier = ov.all.find((r) => r.level === "full" && r.courierEligible);
+                  if (!courier) return null;
+                  return web
+                    ? t("results.expandedCourierWeb", { name: shortPharmacyName(courier.pharmacy.name) })
+                    : t("results.expandedCourier");
+                })()}
+              </AlertBanner>
+            )}
+            {ov.fullCount === 0 && (
+              <NoFullMatch
+                t={t}
+                title={t("results.noFullTitle", { km: radius, qty: qtyText })}
+                body={[
+                  ov.bestPartial
+                    ? t("results.noFullBest", {
+                        name: shortPharmacyName(ov.bestPartial.pharmacy.name),
+                        n: ov.bestPartial.available,
+                      })
+                    : "",
+                  ov.suggestedRadius ? t("results.noFullBody") : t("results.noFullBodyMax"),
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                onChangeQty={() => router.push(editHref)}
+                suggestedRadius={ov.suggestedRadius}
+                onWiden={(km) => go({ radius: km, selected: undefined })}
+              />
+            )}
+          </>
+        );
 
   const cards = c && (
     <div className="flex flex-col gap-(--ml-space-12)">
@@ -506,24 +696,27 @@ export function ResultsScreen() {
     </p>
   );
 
-  const pins = c ? results.map((r) => pinData(r, c)) : [];
+  const selectedResult = results.find((r) => r.pharmacy.id === selectedId) ?? null;
+  const preview = selectedResult && c && !error ? previewData(selectedResult, c) : null;
   const mapProps = {
-    pins,
+    mapRef,
+    markers,
     selectedId,
     onSelect: (id: string) => select(id, "pin"),
-    onOpen: open,
     radiusKm: radius,
-    expandedFromKm: ov?.expandedFrom ?? null,
-    youLabel: t("results.you", { area: areaShort }),
+    expandedFromKm: areaBounds ? null : (ov?.expandedFrom ?? null),
     label: t("results.mapLabel", { area: areaShort }),
+    searchArea,
+    onMoveEnd,
+    onReady: onMapReady,
     onUnavailable: () => setMapFailed(true),
   };
 
   const viewToggle = (
     <SegmentedControl<"list" | "map">
       aria-label={t("results.view")}
-      value={view}
-      onChange={(v) => go({ view: v })}
+      value={pendingView ?? view}
+      onChange={(v) => v !== view && setPendingView(v)}
       options={[
         { value: "list", label: t("results.list"), icon: "list" },
         { value: "map", label: t("results.map"), icon: "map" },
@@ -598,7 +791,11 @@ export function ResultsScreen() {
           </div>
         </div>
         <div className="flex min-h-0 flex-1">
-          <div className="flex w-[440px] shrink-0 flex-col gap-(--ml-space-12) overflow-y-auto border-r border-(--ml-border-default) bg-(--ml-bg-patient) pt-(--ml-space-20) pr-(--ml-space-24) pb-[96px] pl-(--ml-space-32) xl:w-[520px]">
+          <div
+            ref={listBox}
+            data-scroll-list
+            className="flex w-[440px] shrink-0 flex-col gap-(--ml-space-12) overflow-y-auto border-r border-(--ml-border-default) bg-(--ml-bg-patient) pt-(--ml-space-20) pr-(--ml-space-24) pb-[96px] pl-(--ml-space-32) xl:w-[520px]"
+          >
             {!loading && !error && (
               <div className="flex items-center gap-(--ml-space-12)">
                 <h2
@@ -633,17 +830,29 @@ export function ResultsScreen() {
               !loading && (
                 <ResultsMap
                   {...mapProps}
-                  initial="fit"
+                  padding={wideMap ? WEB_MAP_PADDING_WIDE : WEB_MAP_PADDING}
+                  attributionOffset={0}
                   className="h-full"
-                  controlsClassName="right-[15px] top-1/2 -translate-y-1/2"
-                  overlay={
-                    <Legend
-                      t={t}
-                      qty={qtyText}
-                      className="absolute top-(--ml-space-16) right-(--ml-space-16) z-[4]"
+                >
+                  <Legend
+                    t={t}
+                    qty={qtyText}
+                    className="absolute top-(--ml-space-16) right-[72px] z-[1200]"
+                  />
+                  {preview && (
+                    <PinPreview
+                      key={preview.id}
+                      data={preview}
+                      onClose={() => go({ selected: "none" })}
+                      className={cx(
+                        "shadow-ml-3 absolute z-[1200] w-[340px]",
+                        wideMap
+                          ? "top-(--ml-space-16) left-(--ml-space-16)"
+                          : "bottom-[40px] left-(--ml-space-16)",
+                      )}
                     />
-                  }
-                />
+                  )}
+                </ResultsMap>
               )
             )}
           </div>
@@ -668,37 +877,12 @@ export function ResultsScreen() {
   );
 
   if (view === "map" && variant && !loading) {
-    const selected = results.find((r) => r.pharmacy.id === selectedId) ?? null;
-    const sheet = (
-      <section
-        aria-labelledby={`${liveId}-sheet`}
-        className="shadow-ml-3 rounded-t-[16px] bg-(--ml-bg-base)"
-        data-testid="map-sheet"
-      >
-        <SheetHeader
-          titleId={`${liveId}-sheet`}
-          title={
-            selected
-              ? t("results.selectedPharmacy")
-              : t(`results.nearArea.${count === 1 ? "one" : "other"}`, { n: count, area: areaShort })
-          }
-          onClose={selected ? () => go({ selected: "none" }) : undefined}
-          closeLabel={t("results.clearSelection")}
-        />
-        {selected && c && (
-          <div className="px-(--ml-space-16) pb-(--ml-space-16)">
-            <PharmacyCard
-              data-testid={`sheet-card-${selected.pharmacy.id}`}
-              {...cardContent(selected, c)}
-              selected
-              href={pharmacyHref(selected.pharmacy.id, {
-                variant: c.variant.id,
-                qty: detailQty(selected, c),
-              })}
-            />
-          </div>
-        )}
-      </section>
+    const sheetTitle = (
+      <p className="t-m-label-strong m-0 text-(--ml-text-primary)" data-testid="map-sheet-title">
+        {areaBounds
+          ? countText
+          : t(`results.nearArea.${count === 1 ? "one" : "other"}`, { n: count, area: areaShort })}
+      </p>
     );
     return (
       <div
@@ -709,37 +893,64 @@ export function ResultsScreen() {
         {liveRegion}
         <ResultsMap
           {...mapProps}
-          initial="selected"
           className="min-h-[520px] flex-1"
-          insets={{ t: 139, r: 0, b: selected ? 236 : 64, l: 0 }}
-          edgeCluster
-          edgeLabel={(hidden) =>
-            t("results.edgeCluster", { n: hidden.length, labels: hidden.map((h) => h.label).join(" · ") })
-          }
-          edgeAccessibleName={(hidden) => t("results.edgeClusterLabel", { n: hidden.length })}
-          controlsClassName="right-[9px] top-[239px]"
-          overlay={
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-[4] flex flex-col gap-(--ml-space-8) px-(--ml-space-12) pt-(--ml-space-24)">
-              <div className="pointer-events-auto flex items-center gap-(--ml-space-8)">
-                <IconButton
-                  icon="back"
-                  label={t("shell.back")}
-                  className="bg-(--ml-bg-base)"
-                  onClick={() => go({ view: "list" })}
-                />
-                <SelectedMedicineSummary
-                  className="min-w-0 flex-1"
-                  medicine={medicineName(variant, locale)}
-                  query={t("results.summaryQueryMap", { qty: qtyText, km: kmLabel(radius, locale) })}
-                  onEdit={() => router.push(editHref)}
-                  editLabel={t("results.edit")}
-                />
-              </div>
-              <div className="pointer-events-auto flex justify-end">{viewToggle}</div>
+          padding={{ top: SHEET_TOP_CLEARANCE - 12, bottom: sheetH }}
+          attributionOffset={sheetH}
+        >
+          <MeasureHeight onHeight={setMapBoxH} />
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-[1200] flex flex-col gap-(--ml-space-8) px-(--ml-space-12) pt-(--ml-space-24)">
+            <div className="pointer-events-auto flex items-center gap-(--ml-space-8)">
+              <IconButton
+                icon="back"
+                label={t("shell.back")}
+                className="bg-(--ml-bg-base)"
+                onClick={() => go({ view: "list" })}
+              />
+              <SelectedMedicineSummary
+                className="min-w-0 flex-1"
+                medicine={medicineName(variant, locale)}
+                query={t("results.summaryQueryMap", { qty: qtyText, km: kmLabel(radius, locale) })}
+                onEdit={() => router.push(editHref)}
+                editLabel={t("results.edit")}
+              />
             </div>
-          }
-          bottomOverlay={sheet}
-        />
+            <div className="pointer-events-auto flex justify-end">{viewToggle}</div>
+          </div>
+          {mapBoxH > 0 && (
+            <MapSheet
+              containerH={mapBoxH}
+              snap={sheetSnap}
+              onSnap={setSheetSnap}
+              onHeight={setSheetH}
+              title={sheetTitle}
+            >
+              <div className="flex flex-col gap-(--ml-space-12)">
+                {preview && (
+                  <PinPreview key={preview.id} data={preview} onClose={() => go({ selected: "none" })} />
+                )}
+                {areaBanner}
+                <ul
+                  className="m-0 flex list-none flex-col gap-(--ml-space-12) p-0"
+                  data-scroll-list
+                  data-testid="sheet-list"
+                >
+                  {c &&
+                    results.map((r) => (
+                      <li key={r.pharmacy.id}>
+                        <PharmacyCard
+                          id={`card-${r.pharmacy.id}`}
+                          data-testid={`sheet-card-${r.pharmacy.id}`}
+                          {...cardContent(r, c)}
+                          selected={r.pharmacy.id === selectedId}
+                          onSelect={() => select(r.pharmacy.id, "card")}
+                        />
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            </MapSheet>
+          )}
+        </ResultsMap>
       </div>
     );
   }
@@ -786,6 +997,25 @@ export function ResultsScreen() {
 }
 
 // ---------------------------------------------------------------- pieces
+
+const WEB_MAP_PADDING_WIDE = { top: 0, right: 56, bottom: 0, left: 360 };
+const WEB_MAP_PADDING = { top: 120, right: 56, bottom: 230, left: 0 };
+
+/** Reports its parent's height (the mobile map box) so the sheet can compute its snap points. */
+function MeasureHeight({ onHeight }: { onHeight: (h: number) => void }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current?.parentElement;
+    if (!el) return;
+    const measure = () => onHeight(Math.round(el.getBoundingClientRect().height));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [onHeight]);
+  return <span ref={ref} aria-hidden className="hidden" />;
+}
 
 function NoFullMatch({
   t,

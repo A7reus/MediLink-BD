@@ -6,6 +6,7 @@ import { bloodBn } from "./messages/blood";
 import { pharmacyInvBn } from "./messages/pharmacyInv";
 import { bloodMapBn } from "./messages/bloodMap";
 import { geoMapBn } from "./messages/geoMap";
+import { pharmacyMapBn } from "./messages/pharmacyMap";
 
 /**
  * Bangla UI strings. Typed as `Messages`, so a missing or unknown key is a compile error.
@@ -351,7 +352,8 @@ export const bn: Messages = {
   "results.mapUnavailable": "ম্যাপ পাওয়া যাচ্ছে না — নিচের তালিকা ব্যবহার করুন",
   "results.mapUnavailableBody": "একই ফলাফল, প্রাপ্যতা ও দূরত্ব অনুযায়ী সাজানো।",
   "results.mapLabel": "{area}-এর কাছের ফার্মেসির ম্যাপ",
-  "results.mapHelp": "ম্যাপ সরাতে টেনে আনুন বা অ্যারো কী চাপুন; + ও − দিয়ে জুম করুন। পিনগুলো ডেমো অবস্থান।",
+  "results.mapHelp":
+    "ম্যাপ সরাতে টেনে আনুন বা অ্যারো কী চাপুন; + ও − দিয়ে জুম করুন। ফার্মেসি ও স্টক বাস্তব অবস্থানে কাল্পনিক ডেমো ডেটা।",
   "results.zoomIn": "জুম ইন",
   "results.zoomOut": "জুম আউট",
   "results.recenter": "আমার অবস্থানে ফিরুন",
@@ -366,7 +368,7 @@ export const bn: Messages = {
   "results.legendFull": "পূর্ণ",
   "results.legendPartial": "আংশিক",
   "results.legendNone": "নেই",
-  "results.legendNote": "পিনগুলো কৃত্রিম ডেমো অবস্থান",
+  "results.legendNote": "কাল্পনিক ডেমো ফার্মেসি · সরলরেখার দূরত্ব",
   "results.ring": "{km} কিমি",
   "results.ringExpanded": "{km} কিমি · বাড়ানো",
   "results.you": "আপনি · {area}",
@@ -718,5 +720,6 @@ export const bn: Messages = {
   ...bloodBn,
   ...pharmacyInvBn,
   ...geoMapBn,
+  ...pharmacyMapBn,
   ...bloodMapBn,
 };
