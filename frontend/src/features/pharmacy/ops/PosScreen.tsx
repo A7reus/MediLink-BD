@@ -211,12 +211,12 @@ export function PosScreen() {
     <div data-testid="screen-pharmacy-pos" className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* ------------------------------------------------ catalogue */}
-        <div className="flex min-w-0 flex-1 flex-col gap-(--ml-space-16) p-(--ml-space-16) sm:p-(--ml-space-20) lg:pr-(--ml-space-20)">
+        <div className="flex min-w-0 flex-1 flex-col gap-(--ml-space-12) p-(--ml-space-16) sm:px-(--ml-space-20)">
           <h2 className="sr-only">{t("ph.pos.searchLabel")}</h2>
           <div className="flex gap-(--ml-space-12)">
             <form
               role="search"
-              className="flex h-[44px] min-w-0 flex-1 items-center gap-(--ml-space-12) rounded-(--ml-radius-md) border-2 border-(--ml-border-brand) bg-(--ml-bg-base) px-(--ml-space-12)"
+              className="has-[input:focus-visible]:shadow-ml-focus flex h-[44px] min-w-0 flex-1 items-center gap-(--ml-space-12) rounded-(--ml-radius-md) border-2 border-(--ml-border-focus) bg-(--ml-bg-base) px-(--ml-space-12)"
               onSubmit={(e) => {
                 e.preventDefault();
                 submitSearch();
@@ -230,7 +230,7 @@ export function PosScreen() {
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label={t("ph.pos.searchLabel")}
                 placeholder={t("ph.pos.searchPlaceholder")}
-                className="t-s-table min-w-0 flex-1 bg-transparent text-(--ml-text-primary) outline-none placeholder:text-(--ml-text-secondary)"
+                className="t-s-table min-w-0 flex-1 bg-transparent text-(--ml-text-primary) outline-none placeholder:text-(--ml-text-secondary) focus-visible:shadow-none!"
                 data-testid="pos-search"
               />
               <Kbd>F2</Kbd>
@@ -281,16 +281,16 @@ export function PosScreen() {
                   <th scope="col" className="px-(--ml-space-12) font-[inherit]">
                     {t("ph.pos.col.medicine")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) font-[inherit] max-xl:hidden">
+                  <th scope="col" className="w-[84px] px-(--ml-space-12) font-[inherit] max-xl:hidden">
                     {t("ph.pos.col.unit")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) font-[inherit] max-xl:hidden">
+                  <th scope="col" className="w-[120px] px-(--ml-space-12) font-[inherit] max-xl:hidden">
                     {t("ph.pos.col.batch")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) text-right font-[inherit]">
+                  <th scope="col" className="px-(--ml-space-12) text-right font-[inherit] xl:w-[133px]">
                     {t("ph.pos.col.available")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) text-right font-[inherit]">
+                  <th scope="col" className="w-[84px] px-(--ml-space-12) text-right font-[inherit]">
                     {t("ph.pos.col.price")}
                   </th>
                   <th scope="col" className="px-(--ml-space-12) font-[inherit]">
@@ -314,7 +314,7 @@ export function PosScreen() {
                         )}
                       >
                         <th scope="row" className="px-(--ml-space-12) py-[6px] text-left font-[inherit]">
-                          <span className="flex items-center gap-(--ml-space-8)">
+                          <span className="flex flex-wrap items-center gap-x-(--ml-space-8) gap-y-[2px]">
                             <span
                               className={cx(
                                 "t-s-table whitespace-nowrap",
@@ -429,7 +429,7 @@ export function PosScreen() {
         {/* ------------------------------------------------ cart */}
         <aside
           aria-labelledby="pos-cart-title"
-          className="flex w-full shrink-0 flex-col gap-(--ml-space-16) border-t border-(--ml-border-staff) bg-(--ml-bg-base) p-(--ml-space-20) lg:w-[360px] lg:border-t-0 lg:border-l xl:w-[440px]"
+          className="flex w-full shrink-0 flex-col gap-(--ml-space-16) border-t border-(--ml-border-staff) bg-(--ml-bg-base) px-(--ml-space-20) pt-(--ml-space-16) pb-(--ml-space-20) lg:w-[360px] lg:border-t-0 lg:border-l xl:w-[440px]"
         >
           <div className="flex items-start gap-(--ml-space-12)">
             <div className="min-w-0 flex-1">
@@ -505,7 +505,7 @@ export function PosScreen() {
                     </div>
                     <div
                       className={cx(
-                        "flex h-[32px] shrink-0 items-stretch overflow-hidden rounded-(--ml-radius-sm) border",
+                        "has-[input:focus-visible]:shadow-ml-focus flex h-[32px] shrink-0 items-stretch overflow-hidden rounded-(--ml-radius-sm) border",
                         invalid
                           ? "border-2 border-(--ml-status-critical-fg)"
                           : "border-(--ml-border-default)",
@@ -528,7 +528,7 @@ export function PosScreen() {
                         aria-describedby={invalid ? errId : undefined}
                         data-testid={`pos-qty-${c.variantId}`}
                         className={cx(
-                          "t-s-numeric w-[50px] border-x border-(--ml-border-default) text-center outline-none",
+                          "t-s-numeric w-[50px] border-x border-(--ml-border-default) text-center outline-none focus-visible:shadow-none!",
                           invalid ? "text-(--ml-status-critical-fg)" : "text-(--ml-text-primary)",
                         )}
                       />
@@ -555,19 +555,19 @@ export function PosScreen() {
             </ul>
           )}
 
-          <dl className="m-0 mt-(--ml-space-12) flex flex-col gap-(--ml-space-8) border-t border-(--ml-border-staff) pt-(--ml-space-16)">
+          <dl className="m-0 mt-(--ml-space-12) flex flex-col gap-[6px] border-t border-(--ml-border-staff) pt-(--ml-space-12)">
             <div className="flex items-center justify-between">
-              <dt className="t-s-label text-(--ml-text-secondary)">{t("ph.pos.subtotal")}</dt>
+              <dt className="t-s-table text-(--ml-text-secondary)">{t("ph.pos.subtotal")}</dt>
               <dd className="t-s-numeric m-0 text-(--ml-text-primary)">{money(totals.subtotal)}</dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="t-s-label flex items-center gap-(--ml-space-8) text-(--ml-text-secondary)">
+              <dt className="t-s-table flex items-center gap-(--ml-space-8) text-(--ml-text-secondary)">
                 {t("ph.pos.discount")}
                 <select
                   aria-label={t("ph.pos.discountLabel")}
                   value={discount}
                   onChange={(e) => setDiscount(Number(e.target.value))}
-                  className="t-s-caption h-[22px] rounded-(--ml-radius-xs) border border-(--ml-border-default) bg-(--ml-bg-base) px-[4px] text-(--ml-text-secondary)"
+                  className="t-s-caption h-[20px] cursor-pointer appearance-none rounded-(--ml-radius-xs) border border-(--ml-border-default) bg-(--ml-bg-base) px-[6px] text-(--ml-text-secondary)"
                 >
                   {DISCOUNTS.map((d) => (
                     <option key={d} value={d}>
@@ -601,32 +601,31 @@ export function PosScreen() {
               ]}
               className="flex w-full [&>*]:flex-1"
             />
-          </div>
-
-          {payment === "cash" && cart.length > 0 && (
-            <div className="grid grid-cols-2 gap-(--ml-space-8)">
-              <label className="flex flex-col rounded-(--ml-radius-sm) border border-(--ml-border-default) px-(--ml-space-12) py-[8px]">
-                <span className="t-s-caption text-(--ml-text-secondary)">{t("ph.pos.cashReceived")}</span>
-                <span className="t-s-numeric flex items-center text-(--ml-text-primary)">
-                  ৳
-                  <input
-                    inputMode="decimal"
-                    value={cashDraft ?? String(autoCash / 100)}
-                    onChange={(e) => setCashDraft(e.target.value.replace(/[^\d.]/g, ""))}
-                    aria-invalid={cashShort || undefined}
-                    className="t-s-numeric w-full min-w-0 bg-transparent outline-none"
-                    data-testid="pos-cash"
-                  />
-                </span>
-              </label>
-              <div className="flex flex-col rounded-(--ml-radius-sm) bg-(--ml-bg-staff) px-(--ml-space-12) py-[8px]">
-                <span className="t-s-caption text-(--ml-text-secondary)">{t("ph.pos.change")}</span>
-                <span className="t-s-numeric text-(--ml-text-primary)">
-                  {money(Math.max(0, cashPaisa - totals.total))}
-                </span>
+            {payment === "cash" && cart.length > 0 && !bad && (
+              <div className="grid grid-cols-2 gap-(--ml-space-8)">
+                <label className="has-[input:focus-visible]:shadow-ml-focus flex flex-col rounded-(--ml-radius-sm) border border-(--ml-border-default) px-(--ml-space-12) py-[8px]">
+                  <span className="t-s-caption text-(--ml-text-secondary)">{t("ph.pos.cashReceived")}</span>
+                  <span className="t-s-numeric flex items-center text-(--ml-text-primary)">
+                    ৳
+                    <input
+                      inputMode="decimal"
+                      value={cashDraft ?? String(autoCash / 100)}
+                      onChange={(e) => setCashDraft(e.target.value.replace(/[^\d.]/g, ""))}
+                      aria-invalid={cashShort || undefined}
+                      className="t-s-numeric w-full min-w-0 bg-transparent outline-none focus-visible:shadow-none!"
+                      data-testid="pos-cash"
+                    />
+                  </span>
+                </label>
+                <div className="flex flex-col rounded-(--ml-radius-sm) bg-(--ml-bg-staff) px-(--ml-space-12) py-[8px]">
+                  <span className="t-s-caption text-(--ml-text-secondary)">{t("ph.pos.change")}</span>
+                  <span className="t-s-numeric text-(--ml-text-primary)">
+                    {money(Math.max(0, cashPaisa - totals.total))}
+                  </span>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           {hasRx && (
             <Checkbox
@@ -692,7 +691,7 @@ export function PosScreen() {
         </aside>
       </div>
 
-      <footer className="t-s-caption flex flex-wrap items-center gap-x-(--ml-space-16) gap-y-(--ml-space-4) border-t border-(--ml-border-staff) bg-(--ml-bg-base) px-(--ml-space-20) py-[6px] text-(--ml-text-secondary) max-lg:hidden">
+      <footer className="t-s-caption flex flex-wrap items-center gap-x-(--ml-space-16) gap-y-(--ml-space-4) border-t border-(--ml-border-staff) bg-(--ml-bg-base) px-(--ml-space-20) py-[4px] text-(--ml-text-secondary) max-lg:hidden">
         <span>{t("ph.pos.keyboard")}</span>
         <span className="flex items-center gap-[6px]">
           <Kbd>F2</Kbd> {t("ph.pos.kSearch")}
@@ -800,7 +799,7 @@ function ReceiptDialog({
         </div>
         <section className="flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-sm) border border-dashed border-(--ml-border-default) bg-(--ml-bg-staff) p-(--ml-space-16)">
           <div className="flex flex-col items-center gap-[2px] text-center">
-            <Brand variant="lockup" height={18} />
+            <Brand variant="lockup" height={22} />
             <p className="t-s-caption m-0 mt-(--ml-space-4) text-(--ml-text-secondary)">
               {t("ph.rcpt.header", { pharmacy: pharmacyName, area })}
             </p>
@@ -808,20 +807,20 @@ function ReceiptDialog({
               {t("ph.rcpt.meta", { id: sale.id, date: when })}
             </p>
           </div>
-          <table className="w-full border-collapse">
+          <table className="w-full border-collapse border-t border-(--ml-border-staff)">
             <tbody>
               {sale.lines.map((l) => (
-                <tr key={l.variantId} className="border-t border-(--ml-border-staff) first:border-t-0">
+                <tr key={l.variantId}>
                   <th
                     scope="row"
-                    className="t-s-table py-[5px] text-left font-[inherit] text-(--ml-text-primary)"
+                    className="t-s-table pt-[6px] pb-[2px] text-left font-[inherit] text-(--ml-text-primary)"
                   >
                     {medicineName(variant(l.variantId), locale)}
                   </th>
-                  <td className="t-s-numeric py-[5px] text-right whitespace-nowrap text-(--ml-text-secondary)">
+                  <td className="t-s-numeric pt-[6px] pb-[2px] text-right whitespace-nowrap text-(--ml-text-secondary)">
                     {num(l.qty)} × {money(l.unitPrice)}
                   </td>
-                  <td className="t-s-numeric w-[64px] py-[5px] text-right text-(--ml-text-primary)">
+                  <td className="t-s-numeric w-[72px] pt-[6px] pb-[2px] text-right text-(--ml-text-primary)">
                     {money(l.unitPrice * l.qty)}
                   </td>
                 </tr>
