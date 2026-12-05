@@ -230,7 +230,7 @@ test.describe("P04 online orders", () => {
     await page.goto(`/pharmacy/orders/?id=${ORDER}`);
     await page.getByRole("button", { name: "Reject…" }).click();
     const dialog = page.getByRole("alertdialog", { name: `Reject ${ORDER}?` });
-    await expect(dialog).toContainText("The 20 tablets held are released immediately");
+    await expect(dialog).toContainText("The 20 held tablets are released immediately");
     await expect(dialog.getByRole("button", { name: "Keep order" })).toBeFocused();
     await shot(page, "p04-reject");
     await dialog.getByRole("radio", { name: "Other" }).check();
