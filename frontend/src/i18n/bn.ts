@@ -1,5 +1,6 @@
 import type { Messages } from "./en";
 import { pharmacyOpsBn } from "./messages/pharmacyOps";
+import { bloodBn } from "./messages/blood";
 import { pharmacyInvBn } from "./messages/pharmacyInv";
 
 /**
@@ -707,5 +708,6 @@ export const bn: Messages = {
   "screen.inProgressTitle": "স্ক্রিনটি তৈরি হচ্ছে",
   "screen.inProgressBody": "এই স্ক্রিনটি প্রস্তুত করা হচ্ছে। ডেমোর বাকি অংশ দেখতে নেভিগেশন ব্যবহার করুন।",
   ...pharmacyOpsBn,
+  ...bloodBn,
   ...pharmacyInvBn,
 };
