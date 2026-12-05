@@ -156,3 +156,20 @@ export function areaShortLabel(area: string, locale: Locale): string {
 export function localMoney(formatted: string, locale: Locale): string {
   return localizeDigits(formatted, locale);
 }
+
+/** "Paracetamol 500 mg · Tablet"; the form is dropped when the name already says it ("ORS sachet"). */
+export function variantTitle(v: Pick<MedicineVariant, "name" | "generic" | "form">, locale: Locale): string {
+  const name = medicineName(v, locale);
+  const form = formLabel(v.form, locale);
+  return name.toLowerCase().includes(form.toLowerCase()) ? name : `${name} · ${form}`;
+}
+
+/** "Riverside Pharmacy" → "Riverside" (map pins, compact hints). */
+export const shortPharmacyName = (name: string) => name.replace(/\s+Pharmacy$/i, "");
+
+/** Courier ETA from the seed ("Today, 2–4 h"); `lower` gives "today, 2–4 h" for running text. */
+export function etaLabel(eta: string, locale: Locale, lower = false): string {
+  if (locale === "bn")
+    return localizeDigits(eta.replace(/^Today,?\s*/i, "আজ, ").replace(/\bh\b/, "ঘণ্টা"), "bn");
+  return lower ? eta.charAt(0).toLowerCase() + eta.slice(1) : eta;
+}

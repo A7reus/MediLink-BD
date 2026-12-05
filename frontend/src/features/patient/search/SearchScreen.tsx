@@ -28,6 +28,7 @@ import {
   medicineName,
   quantityLabel,
   unitLabel,
+  variantTitle,
 } from "@/i18n/medicine";
 import { cx } from "@/lib/cx";
 import { useNow } from "@/store/DemoProvider";
@@ -756,13 +757,6 @@ export function SearchScreen() {
 }
 
 const activeRing = "outline-2 -outline-offset-2 outline-(--ml-border-focus)";
-
-/** "Paracetamol 500 mg · Tablet"; the form is dropped when the name already says it ("ORS sachet"). */
-function variantTitle(v: MedicineVariant, locale: Locale) {
-  const name = medicineName(v, locale);
-  const form = formLabel(v.form, locale);
-  return name.toLowerCase().includes(form.toLowerCase()) ? name : `${name} · ${form}`;
-}
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
