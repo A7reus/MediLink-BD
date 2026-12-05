@@ -55,7 +55,7 @@ test.describe("U01 home", () => {
         useInnerText: true,
       });
       await expect(page.getByTestId("sync-ph-greenfield")).toHaveText("Stock synced 2 min ago (demo)");
-      await expect(page.getByTestId("sync-ph-central")).toHaveText("Stock last synced 26 h ago");
+      await expect(page.getByTestId("sync-ph-campus")).toHaveText("Stock last synced 26 h ago");
       await expect(home.getByRole("heading", { name: "In stock near Savar" })).toBeVisible();
       await expect(home.getByRole("link", { name: /Request blood/ })).toHaveAttribute(
         "href",
@@ -71,12 +71,10 @@ test.describe("U01 home", () => {
         { useInnerText: true },
       );
       await expect(page.getByTestId("sync-web-ph-greenfield")).toHaveText("Stock synced 2 min ago (demo)");
-      await expect(page.getByTestId("sync-web-ph-central")).toHaveText(
+      await expect(page.getByTestId("sync-web-ph-campus")).toHaveText(
         "Last synced 26 h ago — may be outdated",
       );
-      await expect(page.getByTestId("sync-web-ph-riverside")).toHaveText(
-        "Synced 5 min ago · courier eligible",
-      );
+      await expect(page.getByTestId("sync-web-ph-prantik")).toHaveText("Synced 4 min ago · courier eligible");
       await expect(home.getByRole("heading", { name: "Nearby pharmacies in Savar" })).toBeVisible();
       await expect(home.getByRole("heading", { name: "Shortcuts — in stock near Savar" })).toBeVisible();
       await expect(home.getByRole("link", { name: "Request blood", exact: true })).toHaveAttribute(
@@ -85,7 +83,7 @@ test.describe("U01 home", () => {
       );
     }
     const ors = home.getByRole("link", { name: /ORS sachet/ });
-    await expect(ors).toContainText("6 pharmacies");
+    await expect(ors).toContainText("20 pharmacies");
     await expect(home.getByRole("link", { name: /Amlodipine 5 mg/ })).toContainText("prescription");
     expect(errors).toEqual([]);
   });
@@ -169,15 +167,15 @@ test.describe("U01 home", () => {
     context,
   }) => {
     await page.goto("/patient/");
-    const sync = page.getByTestId(isMobile(page) ? "sync-ph-central" : "sync-web-ph-central");
+    const sync = page.getByTestId(isMobile(page) ? "sync-ph-campus" : "sync-web-ph-campus");
     await expect(sync).toContainText("26 h ago");
 
-    // Pharmacy portal (second tab) saves a stock count for Central Care.
+    // Pharmacy portal (second tab) saves a stock count for Campus Corner.
     const pharmacy = await context.newPage();
     await pharmacy.goto("/pharmacy/inventory/");
     await pharmacy.evaluate((key) => {
       const env = JSON.parse(localStorage.getItem(key)!);
-      const batch = env.state.batches.find((b: { pharmacyId: string }) => b.pharmacyId === "ph-central");
+      const batch = env.state.batches.find((b: { pharmacyId: string }) => b.pharmacyId === "ph-campus");
       batch.updatedAt = Date.now();
       localStorage.setItem(key, JSON.stringify(env));
     }, STORE);
@@ -222,7 +220,7 @@ test.describe("U02 search", () => {
         page.getByText("Paracetamol 500 mg · Tablet · 20 tablets · within 5 km of Savar"),
       ).toBeVisible();
       await expect(page.getByTestId("search-preview")).toHaveText(
-        "Preview near Savar: 1 pharmacy has all 20 within 20 km; 1 partial within 5 km.",
+        "Preview near Savar: 2 pharmacies have all 20 within 20 km; 3 partial within 5 km.",
       );
     }
     await expect(cta(page)).toBeEnabled();

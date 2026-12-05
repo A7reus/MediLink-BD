@@ -4,6 +4,7 @@ import { pharmacyOpsBn } from "./messages/pharmacyOps";
 import { donorBn } from "./messages/donor";
 import { bloodBn } from "./messages/blood";
 import { pharmacyInvBn } from "./messages/pharmacyInv";
+import { geoMapBn } from "./messages/geoMap";
 
 /**
  * Bangla UI strings. Typed as `Messages`, so a missing or unknown key is a compile error.
@@ -89,6 +90,7 @@ export const bn: Messages = {
 
   // ---------------------------------------------------------------- shared formatting
   "fmt.km": "{n} কিমি",
+  "fmt.kmAerial": "≈ {n} কিমি (সরলরেখায়)",
   "fmt.minAgo": "{n} মিনিট আগে",
   "fmt.hAgo": "{n} ঘণ্টা আগে",
   "fmt.justNow": "এইমাত্র",
@@ -714,4 +716,5 @@ export const bn: Messages = {
   ...donorBn,
   ...bloodBn,
   ...pharmacyInvBn,
+  ...geoMapBn,
 };

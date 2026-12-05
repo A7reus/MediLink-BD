@@ -57,6 +57,7 @@ import { TotalsRow } from "@/components/ui/TotalsRow";
 import { UnitsProgress } from "@/components/ui/UnitsProgress";
 import { Upload } from "@/components/ui/Upload";
 import { WebHeader } from "@/components/ui/WebHeader";
+import { LiveMapShowcase } from "./LiveMapShowcase";
 
 /* ---------------------------------------------------------------- layout helpers */
 
@@ -166,6 +167,7 @@ export function Showcase() {
             ["inputs", "Inputs"],
             ["navigation", "Navigation"],
             ["discovery", "Discovery & commerce"],
+            ["live-map", "Live map"],
             ["blood", "Blood network"],
             ["staff-data", "Staff data"],
             ["feedback", "System & feedback"],
@@ -519,6 +521,11 @@ export function Showcase() {
             ]}
           />
         </Group>
+      </Section>
+
+      {/* ------------------------------------------------------------ U2 live map engine */}
+      <Section id="live-map" title="Live map">
+        <LiveMapShowcase />
       </Section>
 
       {/* ------------------------------------------------------------ 17:* Blood */}

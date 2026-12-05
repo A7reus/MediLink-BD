@@ -1,0 +1,45 @@
+/* Live map engine (src/components/map). Loaded with the lazy map chunk, after leaflet.css. */
+
+.ml-geo-map.leaflet-container {
+  background: var(--ml-bg-muted);
+  font: inherit;
+  outline-offset: -3px;
+}
+.ml-geo-map.leaflet-container:focus-visible {
+  outline: 3px solid var(--ml-border-brand);
+}
+
+/* React-rendered pins/clusters/labels live in their own pane; items are absolutely positioned
+   at layer points and hidden during zoom animations (.leaflet-zoom-hide). */
+.ml-geo-pins {
+  pointer-events: none;
+}
+.ml-geo-item {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.ml-geo-item > * {
+  pointer-events: auto;
+}
+.ml-geo-item.ml-geo-label > * {
+  pointer-events: none;
+}
+
+/* Radius ring (Figma 16:1228): dashed brand stroke, 6% brand fill. */
+.leaflet-overlay-pane path.ml-geo-ring {
+  stroke: var(--ml-border-brand);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+  fill: var(--ml-bg-brand);
+  fill-opacity: 0.06;
+}
+/* Donor zone (Figma 16:1224): aggregate, approximate area. */
+.leaflet-overlay-pane path.ml-geo-zone {
+  stroke: var(--ml-status-critical-fg);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  fill: var(--ml-status-critical-fg);
+  fill-opacity: 0.1;
+}

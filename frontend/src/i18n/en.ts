@@ -11,6 +11,7 @@ import { pharmacyInvEn } from "./messages/pharmacyInv";
 import { institutionEn } from "./messages/institution";
 import { donorEn } from "./messages/donor";
 import { bloodEn } from "./messages/blood";
+import { geoMapEn } from "./messages/geoMap";
 
 export const en = {
   // ---------------------------------------------------------------- shell
@@ -92,6 +93,7 @@ export const en = {
 
   // ---------------------------------------------------------------- shared formatting
   "fmt.km": "{n} km",
+  "fmt.kmAerial": "≈ {n} km aerial",
   "fmt.minAgo": "{n} min ago",
   "fmt.hAgo": "{n} h ago",
   "fmt.justNow": "just now",
@@ -728,6 +730,7 @@ export const en = {
   ...donorEn,
   ...bloodEn,
   ...pharmacyInvEn,
+  ...geoMapEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
