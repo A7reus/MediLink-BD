@@ -581,7 +581,11 @@ export function CheckoutScreen() {
           className="flex w-full items-center gap-(--ml-space-12) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-16) outline-none"
         >
           <span className="flex size-[40px] shrink-0 items-center justify-center rounded-(--ml-radius-md) border border-(--ml-border-default) bg-(--ml-bg-base)">
-            <Icon name="refresh" size={20} className="animate-spin text-(--ml-icon-brand) motion-reduce:animate-none" />
+            <Icon
+              name="refresh"
+              size={20}
+              className="animate-spin text-(--ml-icon-brand) motion-reduce:animate-none"
+            />
           </span>
           <span className="t-m-label min-w-0 flex-1 text-(--ml-text-primary)">
             {t("checkout.rxUploading", { file: upload.file })}
