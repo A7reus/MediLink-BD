@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
+import { useT } from "@/i18n";
 import { cx } from "@/lib/cx";
 import { Avatar } from "./Avatar";
-import { DemoRoleSwitcher, type DemoRole } from "./DemoRoleSwitcher";
+import { DemoRoleSwitcher, type DemoRole, type DemoRoleHrefs } from "./DemoRoleSwitcher";
 import { DemoTag } from "./DemoTag";
 import { IconButton } from "./IconButton";
 
@@ -15,6 +16,8 @@ import { IconButton } from "./IconButton";
  */
 export type StaffTopBarProps = {
   portal: "Pharmacy" | "Institution";
+  /** Translated portal caption; defaults to the localised role name. */
+  portalLabel?: string;
   title: string;
   /** Optional breadcrumb node replacing the portal caption. */
   caption?: ReactNode;
@@ -24,21 +27,28 @@ export type StaffTopBarProps = {
   onNotifications?: () => void;
   onMenu?: () => void;
   menuExpanded?: boolean;
+  /** Per-role targets for the demo role chip (last visited routes). */
+  roleHrefs?: DemoRoleHrefs;
   className?: string;
 };
 
 export function StaffTopBar({
   portal,
+  portalLabel,
   title,
   caption,
-  searchPlaceholder = portal === "Pharmacy" ? "Search medicine, batch, order ID" : "Search request ID, group",
+  searchPlaceholder,
   onSearch,
   user,
   onNotifications,
   onMenu,
   menuExpanded,
+  roleHrefs,
   className,
 }: StaffTopBarProps) {
+  const t = useT();
+  const placeholder =
+    searchPlaceholder ?? t(portal === "Pharmacy" ? "staff.searchPharmacy" : "staff.searchInstitution");
   const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -62,7 +72,7 @@ export function StaffTopBar({
       {onMenu && (
         <IconButton
           icon="menu"
-          label="Open navigation"
+          label={t("shell.openNavigation")}
           variant="ghost"
           size="compact"
           aria-expanded={menuExpanded}
@@ -72,7 +82,9 @@ export function StaffTopBar({
         />
       )}
       <div className="flex min-w-0 flex-col whitespace-nowrap">
-        <span className="t-s-caption text-(--ml-text-secondary)">{caption ?? portal}</span>
+        <span className="t-s-caption text-(--ml-text-secondary)">
+          {caption ?? portalLabel ?? t(portal === "Pharmacy" ? "role.pharmacy" : "role.institution")}
+        </span>
         <h1 className="t-s-page-title m-0 truncate text-(--ml-text-primary)">{title}</h1>
       </div>
       <span className="min-w-0 flex-1" />
@@ -88,20 +100,20 @@ export function StaffTopBar({
         <input
           ref={searchRef}
           type="search"
-          aria-label={searchPlaceholder}
+          aria-label={placeholder}
           aria-keyshortcuts="/"
-          placeholder={searchPlaceholder}
+          placeholder={placeholder}
           className="t-s-table min-w-0 flex-1 bg-transparent text-(--ml-text-primary) outline-none placeholder:text-(--ml-text-tertiary) focus-visible:shadow-none [&::-webkit-search-cancel-button]:hidden"
         />
         <kbd className="t-s-label rounded-(--ml-radius-xs) border border-(--ml-border-staff) px-[5px] py-px font-sans text-(--ml-text-secondary)">
           /
         </kbd>
       </form>
-      <DemoRoleSwitcher role={role} size="mini" className="hidden sm:inline-flex" />
+      <DemoRoleSwitcher role={role} size="mini" hrefs={roleHrefs} className="hidden sm:inline-flex" />
       <DemoTag className="hidden sm:inline-flex" />
       <IconButton
         icon="notification"
-        label="Notifications"
+        label={t("shell.notifications")}
         variant="ghost"
         size="compact"
         onClick={onNotifications}

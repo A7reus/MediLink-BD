@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/icons/Icon";
+import { translate } from "@/i18n/core";
 import { cx } from "@/lib/cx";
 
 /** Figma 12:385 "Language Switch" — EN / বাং, the active locale is primary ink. */
@@ -18,7 +19,7 @@ export function LanguageSwitch({ lang, onChange, className }: LanguageSwitchProp
     <button
       type="button"
       onClick={() => onChange?.(next)}
-      aria-label={lang === "en" ? "Language: English. Switch to Bangla" : "ভাষা: বাংলা। Switch to English"}
+      aria-label={translate(lang, "shell.languageSwitch")}
       className={cx(
         "inline-flex h-[36px] shrink-0 cursor-pointer items-center gap-[6px] rounded-(--ml-radius-sm) border border-(--ml-border-default) px-[10px] hover:bg-(--ml-bg-subtle)",
         className,
@@ -26,6 +27,7 @@ export function LanguageSwitch({ lang, onChange, className }: LanguageSwitchProp
     >
       <Icon name="language" size={16} className="text-(--ml-icon-secondary)" />
       <span
+        lang="en"
         className={cx(
           "t-m-label-strong",
           lang === "en" ? "text-(--ml-text-primary)" : "text-(--ml-text-tertiary)",
