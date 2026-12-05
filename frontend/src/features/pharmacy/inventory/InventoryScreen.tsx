@@ -132,7 +132,7 @@ export function InventoryScreen() {
     };
 
   return (
-    <StaffPage>
+    <StaffPage className="sm:px-(--ml-space-20) sm:py-(--ml-space-16)">
       <section data-testid="screen-pharmacy-inventory" className="flex flex-col gap-(--ml-space-12)">
         <h2 className="sr-only">{t("staff.inventory")}</h2>
         {hydrated && showSale && saleBanner(showSale, () => setDismissedSale(showSale.id))}
@@ -145,7 +145,7 @@ export function InventoryScreen() {
             placeholder={t("inv.searchPlaceholder")}
             value={q}
             onChange={(e) => resetPage(setQ)(e.target.value)}
-            className="w-full sm:w-[320px] xl:min-w-[200px] xl:shrink [&_input]:text-[14px] [&>div]:h-[36px]"
+            className="w-full sm:w-[320px] xl:min-w-[200px] xl:shrink [&_input]:text-[14px]! [&>div]:h-[36px]"
           />
           <FilterSelect
             label={t("inv.statusLabel")}
@@ -173,7 +173,7 @@ export function InventoryScreen() {
             onChange={setSort}
           />
           <span className="hidden flex-1 xl:block" />
-          <div className="flex shrink-0 flex-wrap gap-(--ml-space-8) xl:flex-nowrap">
+          <div className="flex min-w-0 flex-wrap gap-(--ml-space-8) xl:shrink-0 xl:flex-nowrap">
             <Button variant="secondary" size="compact" icon="export" onClick={exportCsv}>
               {t("inv.exportCsv")}
             </Button>
@@ -218,20 +218,28 @@ export function InventoryScreen() {
           <p className="t-s-caption m-0 text-(--ml-text-secondary)">{t("inv.note")}</p>
         </div>
 
-        <div className="overflow-hidden rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)">
+        <div className="relative overflow-hidden rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)">
           <Table caption={t("inv.tableCaption", { pharmacy: pharmacy?.name ?? "" })}>
             <thead>
               <tr>
                 <TableHeaderCell>{t("inv.col.product")}</TableHeaderCell>
-                <TableHeaderCell>{t("inv.col.unit")}</TableHeaderCell>
-                <TableHeaderCell>{t("inv.col.batch")}</TableHeaderCell>
-                <TableHeaderCell align="right">{t("inv.col.onHand")}</TableHeaderCell>
-                <TableHeaderCell align="right">{t("inv.col.reserved")}</TableHeaderCell>
-                <TableHeaderCell align="right">{t("inv.col.available")}</TableHeaderCell>
-                <TableHeaderCell align="right">{t("inv.col.price")}</TableHeaderCell>
-                <TableHeaderCell>{t("inv.col.expiry")}</TableHeaderCell>
-                <TableHeaderCell>{t("inv.col.status")}</TableHeaderCell>
-                <TableHeaderCell>{t("inv.col.sync")}</TableHeaderCell>
+                <TableHeaderCell className="w-[70px]">{t("inv.col.unit")}</TableHeaderCell>
+                <TableHeaderCell className="w-[90px]">{t("inv.col.batch")}</TableHeaderCell>
+                <TableHeaderCell align="right" className="w-[71px]">
+                  {t("inv.col.onHand")}
+                </TableHeaderCell>
+                <TableHeaderCell align="right" className="w-[84px]">
+                  {t("inv.col.reserved")}
+                </TableHeaderCell>
+                <TableHeaderCell align="right" className="w-[92px]">
+                  {t("inv.col.available")}
+                </TableHeaderCell>
+                <TableHeaderCell align="right" className="w-[70px]">
+                  {t("inv.col.price")}
+                </TableHeaderCell>
+                <TableHeaderCell className="w-[100px]">{t("inv.col.expiry")}</TableHeaderCell>
+                <TableHeaderCell className="w-[120px]">{t("inv.col.status")}</TableHeaderCell>
+                <TableHeaderCell className="w-[100px]">{t("inv.col.sync")}</TableHeaderCell>
                 <TableHeaderCell>
                   <span className="sr-only">{t("inv.col.actions")}</span>
                 </TableHeaderCell>
@@ -296,6 +304,7 @@ export function InventoryScreen() {
               ? t("inv.showing", { from: 1, to: Math.min(visible.length, PAGE_SIZE), total })
               : undefined
           }
+          className="max-sm:h-auto max-sm:flex-wrap max-sm:gap-y-(--ml-space-4) max-sm:py-(--ml-space-8)"
         />
       </section>
       {selected && (
@@ -445,7 +454,7 @@ function InventoryTableRow({
   const expired = r.status === "expired";
   return (
     <tr data-testid={`inv-row-${r.batch.batchNo}`} className={cx(highlight && "bg-(--ml-bg-brand-faint)")}>
-      <TableCell rowHeader className="py-[5px]">
+      <TableCell rowHeader className="py-[4px]">
         <span className="t-s-table-strong block text-(--ml-text-primary)">{medicineName(v, locale)}</span>
         <span className="t-s-caption block text-(--ml-text-secondary)">{sub}</span>
       </TableCell>
@@ -457,7 +466,7 @@ function InventoryTableRow({
       <TableCell
         kind="numeric"
         data-testid="cell-reserved"
-        className="font-normal text-(--ml-text-secondary)"
+        className={cx(r.reserved === 0 && "font-normal text-(--ml-text-secondary)")}
       >
         {n(r.reserved)}
       </TableCell>
@@ -482,14 +491,16 @@ function InventoryTableRow({
       </TableCell>
       <TableCell kind="muted">
         {tone ? (
-          <Badge tone={tone} showIcon={false} className="t-s-table font-normal">
+          <Badge tone={tone} showIcon={false} className="t-s-caption font-normal">
             {t(`inv.st.${r.status}` as MessageKey)}
           </Badge>
         ) : (
-          t(`inv.st.${r.status}` as MessageKey)
+          <span className="t-s-caption">{t(`inv.st.${r.status}` as MessageKey)}</span>
         )}
       </TableCell>
-      <TableCell kind="muted">{sync}</TableCell>
+      <TableCell kind="muted">
+        <span className="t-s-caption">{sync}</span>
+      </TableCell>
       <TableCell className="w-[48px] pr-(--ml-space-8)">
         <IconButton
           icon="more"
