@@ -1,3 +1,4 @@
+import { pharmacyOpsEn } from "./messages/pharmacyOps";
 /**
  * English UI strings — the source of truth for message keys.
  *
@@ -475,6 +476,7 @@ export const en = {
   "screen.inProgressTitle": "Screen in progress",
   "screen.inProgressBody":
     "This screen is being prepared. Use the navigation to explore the rest of the demo.",
+  ...pharmacyOpsEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
