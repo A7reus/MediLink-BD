@@ -8,6 +8,8 @@ import { pharmacyInvEn } from "./messages/pharmacyInv";
  * `t("key", { name })`. Copy must match the Figma frames exactly.
  */
 import { donorEn } from "./messages/donor";
+import { bloodEn } from "./messages/blood";
+
 export const en = {
   // ---------------------------------------------------------------- shell
   "shell.skipToMain": "Skip to main content",
@@ -720,6 +722,7 @@ export const en = {
   "screen.inProgressBody":
     "This screen is being prepared. Use the navigation to explore the rest of the demo.",
   ...donorEn,
+  ...bloodEn,
   ...pharmacyInvEn,
 } as const;
 

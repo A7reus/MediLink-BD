@@ -581,3 +581,21 @@ export function adjustBloodStock(state: DemoState, input: AdjustBloodInput, ctx:
     ],
   });
 }
+
+// ---------------------------------------------------------------- patient views (U07 / U08)
+
+/** The patient's own requests, newest first. */
+export function myRequests(state: DemoState): BloodRequest[] {
+  return state.requests.filter((r) => r.mine).sort((a, b) => b.createdAt - a.createdAt);
+}
+
+/** Next wider radius stop for "Expand to … km", or null at the widest stop. */
+export function nextRadius(km: number): number | null {
+  return RADIUS_OPTIONS.find((r) => r > km) ?? null;
+}
+
+/** Approximate 2 km distance band shown on masked volunteer cards (never the exact distance). */
+export function distanceBand(km: number): { from: number; to: number } {
+  const from = Math.max(0, Math.floor(km / 2) * 2);
+  return { from, to: from + 2 };
+}
