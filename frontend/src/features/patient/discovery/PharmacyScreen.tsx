@@ -245,7 +245,7 @@ export function PharmacyScreen() {
 
   const errorId = `${ids}-qty-error`;
   const insufficient = !!result && !enough && variant && (
-    <div className="flex flex-col gap-(--ml-space-12)" data-testid="insufficient">
+    <div className="flex flex-col gap-(--ml-space-8)" data-testid="insufficient">
       <p id={errorId} className="t-m-caption m-0 text-(--ml-status-critical-fg)">
         {available > 0
           ? t("pharmacy.cantFill", { name: shortName, qty: qtyText, n: formatNumber(available, locale) })
