@@ -24,6 +24,16 @@ export const staffUxEn = {
   "inst.adj.sumExpiry": "Expiry",
   "inst.adj.confirm": "Confirm adjustment",
   "inst.adj.edit": "Edit",
+
+  // ---------------------------------------------------------------- P02 POS keyboard + scan
+  "ph.pos.scanExpired": "Batch {batch} of {name} is expired and can’t be sold.",
+  "ph.pos.scanUnlisted": "Batch {batch} of {name} is not listed for sale.",
+  "ph.pos.scanReserved": "{name}: all sellable stock is reserved for online orders.",
+  "ph.pos.scanOut": "{name} is out of stock.",
+  "ph.pos.kAdd": "Add highlighted",
+  "ph.pos.kPick": "Pick result",
+  "ph.pos.resultsHint": "{count} matches · ↑/↓ to pick, Enter to add",
+  "ph.an.chartHint": "Use ← and → to read each day’s sales.",
 };
 
 export const staffUxBn: Record<keyof typeof staffUxEn, string> = {
@@ -48,4 +58,13 @@ export const staffUxBn: Record<keyof typeof staffUxEn, string> = {
   "inst.adj.sumExpiry": "মেয়াদ",
   "inst.adj.confirm": "সমন্বয় নিশ্চিত করুন",
   "inst.adj.edit": "সম্পাদনা",
+
+  "ph.pos.scanExpired": "{name}-এর ব্যাচ {batch} মেয়াদোত্তীর্ণ, বিক্রি করা যাবে না।",
+  "ph.pos.scanUnlisted": "{name}-এর ব্যাচ {batch} বিক্রির জন্য তালিকাভুক্ত নয়।",
+  "ph.pos.scanReserved": "{name}: বিক্রয়যোগ্য সব স্টক অনলাইন অর্ডারের জন্য সংরক্ষিত।",
+  "ph.pos.scanOut": "{name} স্টকে নেই।",
+  "ph.pos.kAdd": "হাইলাইট করা যোগ করুন",
+  "ph.pos.kPick": "ফলাফল বাছুন",
+  "ph.pos.resultsHint": "{count}টি মিল · ↑/↓ দিয়ে বাছুন, Enter দিয়ে যোগ করুন",
+  "ph.an.chartHint": "প্রতিদিনের বিক্রি দেখতে ← এবং → ব্যবহার করুন।",
 };

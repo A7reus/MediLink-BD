@@ -9,13 +9,14 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { ConfirmDialog } from "@/components/ui/Dialog";
 import { DemoTag } from "@/components/ui/DemoTag";
 import { IconButton } from "@/components/ui/IconButton";
+import { AnimatedNumber, useListPresence } from "@/components/ui/motion";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Tabs } from "@/components/ui/Tabs";
 import { useModal } from "@/components/ui/useModal";
 import { pad } from "@/domain/core";
 import { checkCart, saleTotals, type CartLine } from "@/domain/medicine/pharmacy-ops";
 import { FAST_MOVING, stockRows, type StockRow } from "@/domain/medicine/pharmacy-insights";
-import { stockLevel } from "@/domain/medicine/stock";
+import { isSellable, stockLevel } from "@/domain/medicine/stock";
 import type { Sale } from "@/domain/types";
 import { useLocale, useT } from "@/i18n";
 import { descriptorLabel, formLabel, medicineName, unitLabel } from "@/i18n/medicine";
@@ -62,6 +63,10 @@ export function PosScreen() {
   const [notice, setNotice] = useState("");
   const [confirmClear, setConfirmClear] = useState(false);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [hi, setHi] = useState(0);
+  const [scanError, setScanError] = useState<string | null>(null);
+  // Synchronous guard: F9 / Ctrl+Enter / click in the same frame can't start a second sale.
+  const busyRef = useRef(false);
 
   useEffect(() => {
     tokenRef.current = newToken();
@@ -84,6 +89,9 @@ export function PosScreen() {
     low: (r) => r.low || r.out,
   };
   const visible = rows.filter(filters[tab]);
+  // Keyboard picks: sellable search hits in table order; ↑/↓ move, Enter adds.
+  const picks = q ? visible.filter((r) => matches(r) && !r.out) : [];
+  const picked = picks[Math.min(hi, picks.length - 1)] ?? null;
 
   const lines: CartLine[] = cart.map((c) => ({ variantId: c.variantId, qty: parseQty(c.draft) }));
   const checks = checkCart(state, MY_PHARMACY_ID, lines, now);
@@ -114,17 +122,56 @@ export function PosScreen() {
       return [...c, { variantId, draft: "1" }];
     });
     setError(null);
+    setScanError(null);
     setNotice(t(msgKey, { name: medicineName(row.variant, locale) }));
+  };
+
+  /** Barcode simulation: a seeded batch number adds its medicine, or explains why it can't be sold. */
+  const scan = (raw: string): boolean => {
+    const code = raw.trim().toLowerCase();
+    if (!code || code === "—") return false;
+    const batch = state.batches.find(
+      (b) => b.pharmacyId === MY_PHARMACY_ID && b.batchNo.toLowerCase() === code,
+    );
+    const row = batch && byId.get(batch.variantId);
+    if (!batch || !row) return false;
+    const name = medicineName(row.variant, locale);
+    let problem: string | null = null;
+    if (!isSellable(batch, now))
+      problem = t(batch.listed ? "ph.pos.scanExpired" : "ph.pos.scanUnlisted", {
+        batch: batch.batchNo,
+        name,
+      });
+    else if (row.out)
+      problem = t(row.level.reserved > 0 ? "ph.pos.scanReserved" : "ph.pos.scanOut", { name });
+    if (problem) {
+      setScanError(problem);
+      setNotice(problem);
+    } else add(batch.variantId, "ph.pos.scanned");
+    return true;
   };
 
   const submitSearch = () => {
     if (!q) return;
-    const hit =
-      rows.find((r) => r.batch?.batchNo.toLowerCase() === q) ?? rows.find((r) => matches(r) && !r.out);
-    if (hit) {
-      add(hit.variant.id);
+    if (scan(query)) {
       setQuery("");
+      return;
+    }
+    if (picked) {
+      add(picked.variant.id);
+      setQuery("");
+      setHi(0);
     } else setNotice(t("ph.pos.noMatch", { query }));
+  };
+
+  const demoScan = () => {
+    if (q && scan(query)) {
+      setQuery("");
+      return;
+    }
+    const code = byId.get("paracetamol-500")?.batch?.batchNo;
+    if (!code || !scan(code)) add("paracetamol-500", "ph.pos.scanned");
+    searchRef.current?.focus();
   };
 
   const resetSale = () => {
@@ -138,7 +185,8 @@ export function PosScreen() {
   };
 
   const complete = async () => {
-    if (!canComplete) return;
+    if (!canComplete || busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     const before: Receipt["before"] = {};
@@ -156,6 +204,7 @@ export function PosScreen() {
       cashReceived: payment === "cash" ? cashPaisa : undefined,
       rxChecked,
     });
+    busyRef.current = false;
     setBusy(false);
     if (!res.ok) {
       setError(res.error.message);
@@ -175,14 +224,17 @@ export function PosScreen() {
     window.setTimeout(() => searchRef.current?.focus(), 0);
   };
 
-  // Keyboard handoff: F2 search, F9 complete, Esc clear (confirm).
+  // Keyboard handoff: F2 or / search, F9 or Ctrl+Enter complete, Esc clear (confirm).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (receipt || confirmClear) return;
-      if (e.key === "F2") {
+      const el = e.target as HTMLElement | null;
+      const typing = !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+      if (e.key === "F2" || (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey)) {
         e.preventDefault();
         searchRef.current?.focus();
-      } else if (e.key === "F9") {
+        searchRef.current?.select();
+      } else if (e.key === "F9" || (e.key === "Enter" && (e.ctrlKey || e.metaKey))) {
         e.preventDefault();
         void completeRef.current();
       } else if (e.key === "Escape" && cart.length && !e.defaultPrevented) {
@@ -203,6 +255,24 @@ export function PosScreen() {
         return n <= 0 ? [] : [{ ...x, draft: String(n) }];
       }),
     );
+
+  /** + / − or ↑ / ↓ anywhere on a focused cart line changes its quantity. */
+  const lineKeys = (variantId: string) => (e: React.KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const d =
+      e.key === "+" || e.key === "=" || e.key === "ArrowUp"
+        ? 1
+        : e.key === "-" || e.key === "−" || e.key === "ArrowDown"
+          ? -1
+          : 0;
+    if (!d) return;
+    e.preventDefault();
+    const current = parseQty(cart.find((c) => c.variantId === variantId)?.draft ?? "") || 0;
+    step(variantId, d);
+    if (current + d <= 0) searchRef.current?.focus();
+  };
+  const checkOf = new Map(checks.map((c) => [c.variantId, c]));
+  const cartRows = useListPresence(cart, (c) => c.variantId, { enabled: hydrated });
 
   const badName = bad ? medicineName(byId.get(bad.variantId)!.variant, locale) : "";
   const unitWord = (r: StockRow, n: number) => unitLabel(r.variant.unit, n, locale);
@@ -230,12 +300,30 @@ export function PosScreen() {
                 ref={searchRef}
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setHi(0);
+                  setScanError(null);
+                }}
+                onKeyDown={(e) => {
+                  if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || picks.length === 0) return;
+                  e.preventDefault();
+                  const cur = Math.min(hi, picks.length - 1);
+                  const next = (cur + (e.key === "ArrowDown" ? 1 : -1) + picks.length) % picks.length;
+                  setHi(next);
+                  setNotice(medicineName(picks[next].variant, locale));
+                  document
+                    .querySelector(`[data-testid="pos-row-${picks[next].variant.id}"]`)
+                    ?.scrollIntoView({ block: "nearest" });
+                }}
                 aria-label={t("ph.pos.searchLabel")}
+                aria-invalid={scanError ? true : undefined}
+                aria-describedby={scanError ? "pos-scan-error" : picks.length ? "pos-picks-hint" : undefined}
                 placeholder={t("ph.pos.searchPlaceholder")}
                 className="t-s-table min-w-0 flex-1 bg-transparent text-(--ml-text-primary) outline-none placeholder:text-(--ml-text-secondary) focus-visible:shadow-none!"
                 data-testid="pos-search"
               />
+              <Kbd>/</Kbd>
               <Kbd>F2</Kbd>
             </form>
             <Button
@@ -243,7 +331,7 @@ export function PosScreen() {
               size="compact"
               icon="barcode"
               className="h-[34px] self-center max-xl:hidden"
-              onClick={() => add("paracetamol-500", "ph.pos.scanned")}
+              onClick={demoScan}
             >
               {t("ph.pos.demoScan")}
             </Button>
@@ -253,12 +341,29 @@ export function PosScreen() {
               variant="outline"
               size="compact"
               className="self-center xl:hidden"
-              onClick={() => add("paracetamol-500", "ph.pos.scanned")}
+              onClick={demoScan}
             />
           </div>
           <p role="status" aria-live="polite" className="sr-only">
             {notice}
           </p>
+          {scanError ? (
+            <p
+              id="pos-scan-error"
+              role="alert"
+              data-testid="pos-scan-error"
+              className="t-s-label m-0 flex items-start gap-(--ml-space-8) rounded-(--ml-radius-sm) bg-(--ml-status-critical-bg) px-(--ml-space-12) py-[8px] text-(--ml-status-critical-fg)"
+            >
+              <Icon name="alert" size={16} className="mt-[1px] shrink-0" />
+              {scanError}
+            </p>
+          ) : (
+            picks.length > 0 && (
+              <p id="pos-picks-hint" className="t-s-caption m-0 text-(--ml-text-secondary)">
+                {t("ph.pos.resultsHint", { count: picks.length })}
+              </p>
+            )
+          )}
           <Tabs
             items={(["all", "fast", "rx", "low"] as Tab[]).map((v) => ({
               value: v,
@@ -306,14 +411,18 @@ export function PosScreen() {
                   visible.map((r) => {
                     const name = medicineName(r.variant, locale);
                     const hit = matches(r);
+                    const isPicked = picked?.variant.id === r.variant.id;
                     const dim = r.out;
                     return (
                       <tr
                         key={r.variant.id}
                         data-testid={`pos-row-${r.variant.id}`}
+                        data-picked={isPicked || undefined}
+                        aria-current={isPicked || undefined}
                         className={cx(
                           "h-[53px] border-t border-(--ml-border-staff)",
                           hit && "bg-(--ml-bg-brand-faint)",
+                          isPicked && "shadow-[inset_3px_0_0_var(--ml-border-focus)]",
                         )}
                       >
                         <th scope="row" className="px-(--ml-space-12) py-[6px] text-left font-[inherit]">
@@ -476,16 +585,19 @@ export function PosScreen() {
             </div>
           ) : (
             <ul className="m-0 list-none p-0" data-testid="pos-cart">
-              {cart.map((c, i) => {
+              {cartRows.map(({ key, item: c, props }) => {
                 const r = byId.get(c.variantId)!;
-                const check = checks[i];
+                const check = checkOf.get(c.variantId) ?? { ok: true as const, available: 0 };
                 const qty = parseQty(c.draft);
                 const name = medicineName(r.variant, locale);
                 const errId = `pos-err-${c.variantId}`;
                 const invalid = !check.ok;
                 return (
                   <li
-                    key={c.variantId}
+                    key={key}
+                    {...props}
+                    data-testid={`pos-line-${c.variantId}`}
+                    onKeyDown={lineKeys(c.variantId)}
                     className="flex items-start gap-(--ml-space-12) border-b border-(--ml-border-staff) py-[10px]"
                   >
                     <div className="min-w-0 flex-1">
@@ -546,7 +658,11 @@ export function PosScreen() {
                     </div>
                     <div className="w-[60px] shrink-0 text-right">
                       <p className="t-s-numeric m-0 text-(--ml-text-primary)">
-                        {money((r.level.price ?? 0) * (Number.isFinite(qty) ? qty : 0))}
+                        <AnimatedNumber
+                          value={(r.level.price ?? 0) * (Number.isFinite(qty) ? qty : 0)}
+                          format={money}
+                          enabled={hydrated}
+                        />
                       </p>
                       <p className="t-s-caption m-0 text-(--ml-text-secondary)">
                         {unitWord(r, Number.isFinite(qty) ? qty : 2)}
@@ -561,7 +677,9 @@ export function PosScreen() {
           <dl className="m-0 mt-(--ml-space-12) flex flex-col gap-[6px] border-t border-(--ml-border-staff) pt-(--ml-space-12)">
             <div className="flex items-center justify-between">
               <dt className="t-s-table text-(--ml-text-secondary)">{t("ph.pos.subtotal")}</dt>
-              <dd className="t-s-numeric m-0 text-(--ml-text-primary)">{money(totals.subtotal)}</dd>
+              <dd className="t-s-numeric m-0 text-(--ml-text-primary)">
+                <AnimatedNumber value={totals.subtotal} format={money} enabled={hydrated} />
+              </dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="t-s-table flex items-center gap-(--ml-space-8) text-(--ml-text-secondary)">
@@ -586,7 +704,7 @@ export function PosScreen() {
             <div className="flex items-center justify-between">
               <dt className="t-s-section text-(--ml-text-primary)">{t("ph.pos.total")}</dt>
               <dd className="t-s-numeric-large m-0 text-(--ml-text-primary)" data-testid="pos-total">
-                {money(totals.total)}
+                <AnimatedNumber value={totals.total} format={money} enabled={hydrated} />
               </dd>
             </div>
           </dl>
@@ -697,13 +815,21 @@ export function PosScreen() {
       <footer className="t-s-caption flex flex-wrap items-center gap-x-(--ml-space-16) gap-y-(--ml-space-4) border-t border-(--ml-border-staff) bg-(--ml-bg-base) px-(--ml-space-20) py-[4px] text-(--ml-text-secondary) max-lg:hidden">
         <span>{t("ph.pos.keyboard")}</span>
         <span className="flex items-center gap-[6px]">
+          <Kbd>/</Kbd>
           <Kbd>F2</Kbd> {t("ph.pos.kSearch")}
+        </span>
+        <span className="flex items-center gap-[6px]">
+          <Kbd>↑ / ↓</Kbd> {t("ph.pos.kPick")}
+        </span>
+        <span className="flex items-center gap-[6px]">
+          <Kbd>Enter</Kbd> {t("ph.pos.kAdd")}
         </span>
         <span className="flex items-center gap-[6px]">
           <Kbd>+ / −</Kbd> {t("ph.pos.kQty")}
         </span>
         <span className="flex items-center gap-[6px]">
-          <Kbd>F9</Kbd> {t("ph.pos.kComplete")}
+          <Kbd>F9</Kbd>
+          <Kbd>Ctrl+Enter</Kbd> {t("ph.pos.kComplete")}
         </span>
         <span className="flex items-center gap-[6px]">
           <Kbd>Esc</Kbd> {t("ph.pos.kClear")}
@@ -777,7 +903,12 @@ function ReceiptDialog({
       id="pos-receipt-root"
     >
       <style>{`@media print { body > *:not(#pos-receipt-root) { display: none !important; } #pos-receipt-root { position: static !important; } #pos-receipt-root [data-print-hide] { display: none !important; } #pos-receipt-root .shadow-ml-2 { box-shadow: none !important; } }`}</style>
-      <div className="absolute inset-0 bg-(--ml-bg-inverse)/40" aria-hidden data-print-hide />
+      <div
+        className="absolute inset-0 bg-(--ml-bg-inverse)/40"
+        aria-hidden
+        data-print-hide
+        data-motion="scrim"
+      />
       <div
         ref={ref}
         role="dialog"
@@ -785,6 +916,7 @@ function ReceiptDialog({
         aria-labelledby={`${id}-t`}
         tabIndex={-1}
         data-testid="pos-receipt"
+        data-motion="dialog"
         className="shadow-ml-2 relative flex max-h-full w-[420px] max-w-full flex-col gap-(--ml-space-16) overflow-y-auto rounded-(--ml-radius-lg) bg-(--ml-bg-base) p-(--ml-space-24) outline-none"
       >
         <div className="flex items-start gap-(--ml-space-12)" data-print-hide>
