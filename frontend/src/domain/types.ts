@@ -106,6 +106,14 @@ export interface OrderItem {
   unitPrice: Money;
 }
 
+export interface OrderAddress {
+  recipient: string;
+  phone: string;
+  line: string;
+  /** Demo area label ("Savar, Dhaka"); optional for older payloads. */
+  area?: string;
+}
+
 export interface Order {
   id: Id; // "ML-ORD-1042"
   /** "me" for the demo patient; other customers are masked. */
@@ -116,7 +124,7 @@ export interface Order {
   courierFee: Money;
   serviceFee: Money;
   payment: PaymentMethod;
-  address?: { recipient: string; phone: string; line: string };
+  address?: OrderAddress;
   rx: { required: boolean; status: "not_required" | "pending" | "approved" | "rejected"; document?: string };
   status: OrderStatus;
   timeline: OrderEvent[];
@@ -124,6 +132,8 @@ export interface Order {
   courierRef?: string;
   placedAt: Timestamp;
   holdExpiresAt?: Timestamp;
+  /** Idempotency key of the checkout that created it (lets a repeated submit find the order). */
+  clientToken?: string;
 }
 
 export interface SaleLine {

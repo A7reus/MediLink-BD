@@ -437,7 +437,7 @@ function seededOrders(now: number): { orders: Order[]; reservations: Reservation
       timeline: [ev("reserved", 5 * HOUR, "patient"), ev("cancelled", 290 * MIN, "patient")],
       placedAt: now - 5 * HOUR,
     },
-    // The demo patient's history (U06 "Earlier")
+    // The demo patient's history (U06 "Earlier" / Completed tab: 28:4569, 28:5424)
     {
       id: "ML-ORD-0987",
       customer: "me",
@@ -458,9 +458,10 @@ function seededOrders(now: number): { orders: Order[]; reservations: Reservation
       placedAt: now - 9 * DAY,
     },
     {
-      id: "ML-ORD-0921",
+      // Figma 28:5424 lists it as "ML-ORD-0941 · Central Care · Cetirizine 10 mg × 10 · pickup".
+      id: "ML-ORD-0941",
       customer: "me",
-      pharmacyId: "ph-greenfield",
+      pharmacyId: "ph-central",
       items: [{ variantId: "cetirizine-10", qty: 10, unitPrice: taka(3) }],
       fulfilment: "pickup",
       courierFee: 0,
