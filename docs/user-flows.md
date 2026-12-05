@@ -1,6 +1,6 @@
 # User flows
 
-The interactive Figma prototype demonstrates these flows. All services in the prototype are simulations.
+The [deployed frontend prototype](https://medilink.cseju.cloud/) demonstrates these flows; the Figma file is kept as a secondary design reference. All services in the prototype are simulations.
 
 ## 1. Medicine: search and reserve
 

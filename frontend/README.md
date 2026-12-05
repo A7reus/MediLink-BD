@@ -1,6 +1,8 @@
 # MediLink BD — frontend prototype
 
-A working, fully client-side prototype of MediLink BD built 1:1 from the Figma file: a **patient app** (medicine discovery, checkout and orders, blood requests, donor mode, profile), a **pharmacy portal** (dashboard, POS, inventory, online orders, procurement, analytics and plan) and an **institution portal** (blood bank dashboard, blood inventory, request verification and donation confirmation).
+A working, fully client-side prototype of MediLink BD built against the Figma design reference: a **patient app** (medicine discovery, checkout and orders, blood requests, donor mode, profile), a **pharmacy portal** (dashboard, POS, inventory, online orders, procurement, analytics and plan) and an **institution portal** (blood bank dashboard, blood inventory, request verification and donation confirmation). This deployed frontend is the primary prototype; the Figma file is kept as a secondary design reference.
+
+**Live demo:** https://medilink.cseju.cloud/ · **Source:** https://github.com/A7reus/MediLink-BD
 
 There is **no backend**. All three portals share one persistent demo state in the browser, so an action in one portal shows up in the others — even across tabs.
 
