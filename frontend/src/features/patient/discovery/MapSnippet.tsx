@@ -43,7 +43,7 @@ export function MapSnippet({
   const frame = useCallback((h: GeoMapHandle) => h.fitBounds([position, DEMO_ORIGIN], 40), [position]);
   return (
     <div className="flex flex-col gap-(--ml-space-4)" data-testid="map-snippet">
-      <div className={cx("relative overflow-hidden", className)}>
+      <div className={cx("relative isolate overflow-hidden", className)}>
         <div className="absolute inset-0">
           <GeoMap
             label={label}
