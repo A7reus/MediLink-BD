@@ -14,11 +14,13 @@ Category: **Medical and Healthcare** · UN SDG **3, Target 3.8**
 
 ## Links
 
-| Item                           | Link                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------- |
-| Interactive prototype (Figma)  | https://www.figma.com/proto/IIBuN9buLWRTCKatPywJUd/medilink?node-id=42-21803&t=ssLRceMInliNpQCS-1 |
-| Lean Canvas / Pitch Deck (PDF) | `[Google Drive link]`                                                                             |
-| Video pitch (YouTube)          | `[YouTube link]`                                                                                  |
+| Item                                         | Link                                                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Deployed frontend prototype (primary)        | https://medilink.cseju.cloud/                                                                     |
+| Public GitHub repository                     | https://github.com/A7reus/MediLink-BD                                                             |
+| Proposal doc / Lean Canvas (PDF)             | https://drive.google.com/file/d/19YSvjW8BOTtdCGUEXxBk6L7-CWYGSeKM/view?usp=sharing                |
+| Video pitch (YouTube)                        | https://youtu.be/YuZxkC220DM                                                                      |
+| Figma prototype (secondary design reference) | https://www.figma.com/proto/IIBuN9buLWRTCKatPywJUd/medilink?node-id=42-21803&t=ssLRceMInliNpQCS-1 |
 
 ## The problem
 
@@ -43,7 +45,7 @@ More detail is in [`docs/`](docs/):
 
 ## Repository status
 
-This repository contains the **complete, working front-end prototype** of MediLink BD in [`frontend/`](frontend/), built 1:1 from the Figma design:
+This repository contains the **complete, working front-end prototype** of MediLink BD in [`frontend/`](frontend/). The deployed frontend is the primary prototype; the Figma file is kept as a secondary design reference:
 
 - **Patient app:** medicine search, pharmacy results with map, pharmacy details, checkout, order tracking, blood request, live donor matching, donor mode and profile.
 - **Pharmacy portal:** dashboard, point of sale, inventory, online orders, procurement, and analytics with plan upgrade.
@@ -55,11 +57,24 @@ All three portals share one persistent demo state in the browser, so an action i
 
 Per rulebook Section 7.2, tools used are listed here and will be kept up to date.
 
-- The pitch deck and the documentation in this repository were drafted with help from Claude (Anthropic) and reviewed by the team.
-- `[Add any other AI tools, outside APIs or open-source tools the team uses, and what they were used for.]`
+**AI tools**
 
-No image or video in this repository is fully AI-generated.
-`[Edit this line if that changes. Fully AI-made images or videos must carry a clear label.]`
+- **Claude (Anthropic)** — drafting the pitch deck and documentation, code assistance and demo data preparation, including design-context extraction through the Figma MCP server. All output was reviewed and tested by the team.
+- **OpenCode (DeepSeek V4.1 Flash)** — documentation updates and repository review for this submission.
+
+**Third-party design tools**
+
+- **Figma** — design source and secondary prototype reference.
+
+**Outside APIs and services**
+
+- **OpenStreetMap tile service** (`tile.openstreetmap.org`) — live map tiles with visible attribution. No other outside APIs are used; payments, courier tracking and donor responses are simulated.
+
+**Open-source tools and libraries**
+
+- Next.js 16, React 19, TypeScript, Tailwind CSS v4, Zustand, Leaflet, supercluster, Fontsource (Inter, Noto Sans Bengali, IBM Plex Mono), Vitest, Testing Library, Playwright, axe-core, ESLint, Prettier and `serve` (static preview).
+
+The Round 1 prototype does not call an AI API at runtime; the AI features described above are planned for the build phase. No image or video in this repository is fully AI-generated.
 
 ## License
 

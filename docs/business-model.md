@@ -1,4 +1,4 @@
-# addBusiness model
+# Business model
 
 **Free infrastructure first, paid services second.**
 
