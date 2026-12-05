@@ -43,7 +43,13 @@ More detail is in [`docs/`](docs/):
 
 ## Repository status
 
-This repository was created on or after November 25, 2026 and currently contains **documentation only**, as required before the December 11, 2026, 12:00 PM build-phase start. The interactive front-end prototype is submitted separately as the Figma link above. All backend, database and AI code will be written and committed during the December 11–20 build window.
+This repository contains the **complete, working front-end prototype** of MediLink BD in [`frontend/`](frontend/), built 1:1 from the Figma design:
+
+- **Patient app:** medicine search, pharmacy results with map, pharmacy details, checkout, order tracking, blood request, live donor matching, donor mode and profile.
+- **Pharmacy portal:** dashboard, point of sale, inventory, online orders, procurement, and analytics with plan upgrade.
+- **Institution portal:** blood bank dashboard, blood inventory, request verification and donation confirmation.
+
+All three portals share one persistent demo state in the browser, so an action in one portal (an order, a stock change, a blood request) appears live in the others. The prototype supports English and Bangla, is an installable offline-capable PWA, and is covered by unit and end-to-end tests. It uses demo data only; the backend, database and AI services are planned for the December 11–20 build window. See [`frontend/README.md`](frontend/README.md) to run it.
 
 ## AI and third-party tools
 
