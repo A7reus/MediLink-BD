@@ -170,8 +170,9 @@
   --shadow-ml-2: var(--ml-elevation-2);
   --shadow-ml-3: var(--ml-elevation-3);
   --shadow-ml-focus: var(--ml-focus-ring);
-  /* Breakpoints derived from the Figma frames: 360/390 mobile, 768 tablet,
-     1024 compact desktop, 1440 web/staff. */
+  /* Breakpoints from the Figma handoff (43:14034): <600 mobile, 600–1023 tablet,
+     ≥1024 web / staff rail, ≥1280 full staff sidebar, 1440 reference. */
+  --breakpoint-sm: 600px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
   --breakpoint-xl: 1280px;
