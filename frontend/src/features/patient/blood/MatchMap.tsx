@@ -1,169 +1,143 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- bundled OSM reference image, cropped in CSS */
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { DonorZone, MapAttribution, MapControls, RadiusRing } from "@/components/ui/MapOverlays";
-import { MapPin } from "@/components/ui/MapPin";
-import type { Donor } from "@/domain/types";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import {
+  GeoMap,
+  type GeoCircle,
+  type GeoMapHandle,
+  type GeoMarker,
+  type GeoZone,
+  type Insets,
+  type LatLng,
+} from "@/components/map";
+import type { DonorAreaCluster } from "@/domain/blood/blood";
+import { radiusBounds } from "@/domain/geo";
 import { cx } from "@/lib/cx";
-import { centerOn, MAP_SRC, PX_PER_KM, toScreen, type Point, type Size } from "../discovery/map-geo";
+import { zoneRadiusM } from "./match-demo";
+
+const FACILITY_ID = "facility";
+
+/** Ring corners for `fitBounds`, so the whole search area is in view. */
+function ringPoints(center: LatLng, km: number): LatLng[] {
+  const b = radiusBounds(center, km);
+  return [
+    { lat: b.south, lng: b.west },
+    { lat: b.north, lng: b.east },
+  ];
+}
 
 /**
- * Approximate zone centres around the facility, in source-image px, measured from the Figma
- * crops (mobile 22:841 at 0.75, web 23:749 at 0.9 — the two layouts place the zones slightly
- * differently). Zones are aggregate areas — never individual donor positions.
+ * U08 live map (U5): the request's fictional facility with a hospital pin, the search radius as a
+ * `GeoCircle` centred on it, and donor aggregates as coarse `GeoZone` cells with a count label.
+ * Individual donors and routes are never drawn. The camera fits the ring when the radius
+ * changes (an intentional action); moves are instant under reduced motion (engine default).
  */
-export const ZONE_OFFSET_MOBILE: Record<Donor["zone"], Point> = {
-  north: { x: -113, y: -107 },
-  east: { x: 137, y: -49 },
-  south: { x: 48, y: 144 },
-  west: { x: -165, y: 45 },
-};
-export const ZONE_OFFSET_WEB: Record<Donor["zone"], Point> = {
-  north: { x: -122, y: -134 },
-  east: { x: 156, y: -68 },
-  south: { x: 44, y: 177 },
-  west: { x: -165, y: 45 },
-};
-const zoneSize = (n: number) => Math.min(150, 93 + (n - 1) * 18);
-/** Figma pulse rings (Smart Animate; static here, as with reduced motion). */
-const PULSE = [400, 225];
-
 export function MatchMap({
-  center,
-  scale,
-  focusY,
-  ringKm,
+  facility,
+  facilityName,
+  facilityLabel,
+  radiusKm,
   ringLabel,
+  showRing,
   pulse,
+  meet,
+  meetLabel,
   zones,
   zoneLabel,
-  zoneOffsets = ZONE_OFFSET_MOBILE,
   dimmed = false,
   label,
-  pinLabel,
-  controlLabels,
+  padding,
   className,
-  controlsClassName,
-  attributionClassName,
   children,
 }: {
-  center: Point;
-  /** Display scale (Figma: 0.75 mobile, 0.9 web). */
-  scale: number;
-  /** Vertical position of the facility pin as a fraction of the map height. */
-  focusY: number;
-  ringKm: number | null;
-  ringLabel?: string;
+  facility: LatLng;
+  facilityName: string;
+  /** Pin accessible name. */
+  facilityLabel: string;
+  radiusKm: number;
+  /** Localised ring label, e.g. "5 km" / "৫ কিমি". */
+  ringLabel: string;
+  showRing: boolean;
+  /** Calm expanding pulse inside the ring while searching. */
   pulse: boolean;
-  zones: Record<Donor["zone"], number> | null;
+  /** Matching succeeded: highlight the meeting facility. */
+  meet: boolean;
+  meetLabel: string;
+  zones: DonorAreaCluster[] | null;
   zoneLabel: (n: number) => string;
-  /** Zone centres relative to the facility (source px). */
-  zoneOffsets?: Record<Donor["zone"], Point>;
-  /** Washes the map out once the request is closed (web 23:1444). */
   dimmed?: boolean;
   label: string;
-  pinLabel: string;
-  controlLabels: { group: string; zoomIn: string; zoomOut: string; recenter: string };
+  padding?: Partial<Insets>;
   className?: string;
-  controlsClassName?: string;
-  attributionClassName?: string;
   children?: ReactNode;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<Size | null>(null);
-  const [zoom, setZoom] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => {
-      const r = el.getBoundingClientRect();
-      setSize((s) => (s && s.w === r.width && s.h === r.height ? s : { w: r.width, h: r.height }));
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const ref = useRef<GeoMapHandle>(null);
+  const markers = useMemo<GeoMarker[]>(
+    () => [
+      {
+        id: FACILITY_ID,
+        position: facility,
+        pin: "hospital",
+        selectedLabel: `${meetLabel} · ${facilityName}`,
+        accessibleName: facilityLabel,
+        clusterable: false,
+      },
+    ],
+    [facility, facilityName, facilityLabel, meetLabel],
+  );
+  const circles = useMemo<GeoCircle[]>(
+    () =>
+      showRing ? [{ id: "search", center: facility, radiusM: radiusKm * 1000, label: ringLabel, pulse }] : [],
+    [showRing, facility, radiusKm, ringLabel, pulse],
+  );
+  const geoZones = useMemo<GeoZone[]>(
+    () =>
+      (zones ?? []).map((z) => ({
+        id: z.areaId,
+        label: zoneLabel(z.count),
+        center: z.geo,
+        radiusM: zoneRadiusM(z.count, radiusKm),
+      })),
+    [zones, zoneLabel, radiusKm],
+  );
 
-  const s = scale * Math.pow(1.25, zoom);
-  const view = size && size.w > 0 ? centerOn(center, s, size, { x: size.w / 2, y: size.h * focusY }) : null;
-  const at = (p: Point) => (view ? toScreen(p, view) : { x: 0, y: 0 });
-  const place = (p: Point) => {
-    const q = at(p);
-    return { left: q.x, top: q.y, transform: "translate(-50%, -50%)" } as const;
-  };
-  const pin = at(center);
+  // Fit the ring when the radius changes (intentional). The first fit happens in onReady.
+  const fitted = useRef<number | null>(null);
+  useEffect(() => {
+    if (fitted.current === radiusKm) return;
+    const first = fitted.current === null;
+    fitted.current = radiusKm;
+    if (!first) ref.current?.fitBounds(ringPoints(facility, radiusKm));
+  }, [radiusKm, facility]);
 
   return (
     <div
-      ref={ref}
-      role="region"
-      aria-label={label}
       data-testid="match-map"
+      data-radius={radiusKm}
+      data-scanning={pulse ? "true" : "false"}
+      data-meet={meet ? "true" : "false"}
       className={cx("relative overflow-hidden bg-(--ml-bg-subtle)", className)}
     >
-      {view && (
-        <>
-          <img
-            src={MAP_SRC}
-            alt=""
-            draggable={false}
-            className="pointer-events-none absolute top-0 left-0 max-w-none"
-            style={{
-              width: 1536 * view.scale,
-              height: 1536 * view.scale,
-              transform: `translate(${view.x}px, ${view.y}px)`,
-            }}
-          />
-          {dimmed && (
-            <span aria-hidden className="pointer-events-none absolute inset-0 bg-(--ml-bg-base)/45" />
-          )}
-          {ringKm !== null && (
-            <div className="pointer-events-none absolute" style={place(center)} data-testid="match-ring">
-              <RadiusRing label={ringLabel ?? `${ringKm} km`} size={2 * ringKm * PX_PER_KM * view.scale} />
-            </div>
-          )}
-          {pulse &&
-            PULSE.map((d) => (
-              <span
-                key={d}
-                aria-hidden
-                className="pointer-events-none absolute rounded-(--ml-radius-full) bg-(--ml-bg-brand)/12"
-                style={{ ...place(center), width: d * view.scale, height: d * view.scale }}
-              />
-            ))}
-          {zones &&
-            (Object.keys(zoneOffsets) as Donor["zone"][]).map((z) =>
-              zones[z] > 0 ? (
-                <div
-                  key={z}
-                  data-testid={`zone-${z}`}
-                  className="absolute"
-                  style={place({ x: center.x + zoneOffsets[z].x, y: center.y + zoneOffsets[z].y })}
-                >
-                  <DonorZone label={zoneLabel(zones[z])} size={zoneSize(zones[z]) * view.scale} />
-                </div>
-              ) : null,
-            )}
-          <MapPin
-            type="hospital"
-            accessibleName={pinLabel}
-            className="absolute"
-            style={{ left: pin.x, top: pin.y, transform: "translate(-50%, -50%)" }}
-          />
-        </>
+      <GeoMap
+        ref={ref}
+        label={label}
+        className="absolute inset-0"
+        center={facility}
+        zoom={radiusKm <= 2 ? 14 : radiusKm <= 5 ? 13 : radiusKm <= 10 ? 12 : 11}
+        markers={markers}
+        selectedId={meet ? FACILITY_ID : null}
+        cluster={false}
+        circles={circles}
+        zones={geoZones}
+        padding={padding}
+        controls={{ zoom: true, fit: false, recenter: false, locate: false }}
+        showLocation={false}
+        onReady={(h) => h.fitBounds(ringPoints(facility, radiusKm))}
+      />
+      {dimmed && (
+        <span aria-hidden className="pointer-events-none absolute inset-0 z-[500] bg-(--ml-bg-base)/25" />
       )}
       {children}
-      <MapControls
-        labels={controlLabels}
-        onZoomIn={() => setZoom((z) => Math.min(3, z + 1))}
-        onZoomOut={() => setZoom((z) => Math.max(-2, z - 1))}
-        onRecenter={() => setZoom(0)}
-        className={cx("absolute", controlsClassName)}
-      />
-      <MapAttribution className={cx("absolute left-(--ml-space-8)", attributionClassName)} />
     </div>
   );
 }
