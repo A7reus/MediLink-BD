@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
@@ -462,21 +461,6 @@ function MapView({
     </button>
   );
 
-  const demoVerify = (
-    <Link
-      href={`/institution/requests/?id=${encodeURIComponent(req.id)}`}
-      data-testid="demo-verify-link"
-      className="t-m-caption flex min-h-[44px] items-center gap-(--ml-space-8) rounded-(--ml-radius-md) border border-dashed border-(--ml-border-strong) px-(--ml-space-12) text-(--ml-text-secondary) no-underline hover:bg-(--ml-bg-subtle)"
-    >
-      <Icon name="role" size={16} className="text-(--ml-icon-secondary)" />
-      <span className="min-w-0 flex-1">
-        <span className="lg:hidden">{t("blood.match.demoVerify")}</span>
-        <span className="hidden lg:inline">{t("blood.match.demoVerifyWeb")}</span>
-      </span>
-      <Icon name="arrow-right" size={16} className="text-(--ml-icon-secondary)" />
-    </Link>
-  );
-
   const tiles =
     stage === "searching" ? (
       <div className="flex items-start gap-(--ml-space-8)">
@@ -848,7 +832,15 @@ function MapView({
       onRadius={actions.expand}
     />
   );
-  const demo = <DemoControls req={req} inst={inst} state={state} onAnnounce={actions.setAnnounce} />;
+  const demo = (
+    <DemoControls
+      req={req}
+      inst={inst}
+      state={state}
+      onAnnounce={actions.setAnnounce}
+      portalHref={`/institution/requests/?id=${encodeURIComponent(req.id)}`}
+    />
+  );
   const directions =
     fulfilled || stage === "partial" ? (
       <section className="flex flex-col gap-(--ml-space-4)" data-testid="match-next-steps">
@@ -958,7 +950,6 @@ function MapView({
               {t("blood.match.voluntary")}
             </p>
           )}
-          {stage === "pending" && demoVerify}
           {actionRow(false)}
           {(stage === "no_match" || fulfilled || stage === "partial") && contactLink()}
           {demo}
@@ -997,7 +988,6 @@ function MapView({
           {cards}
           {directions}
           {!fulfilled && panel}
-          {stage === "pending" && demoVerify}
           {actionRow(true)}
           {contactLink("-my-(--ml-space-12)")}
           {!fulfilled && <EmergencyNote />}

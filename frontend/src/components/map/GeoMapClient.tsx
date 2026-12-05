@@ -386,9 +386,16 @@ export function GeoMapClient(props: GeoMapClientProps) {
         </div>,
       );
     }
+    // Ring labels sit on the ring's north edge; when that edge is hidden behind a top overlay
+    // (padding.top) or off-screen while the centre is visible, slide the label down to stay legible.
+    // The location chip occupies the first ~40 px below the inset when it is shown.
+    const minLabelY = normalizeInsets(props.padding).top + (props.showLocation !== false ? 56 : 20);
     for (const ring of props.circles ?? []) {
       if (!ring.label) continue;
-      const pt = at(offsetNorth(ring.center, ring.radiusM));
+      const north = map.latLngToContainerPoint(toLatLng(offsetNorth(ring.center, ring.radiusM)));
+      const centre = map.latLngToContainerPoint(toLatLng(ring.center));
+      if (north.y < minLabelY && centre.y > minLabelY + 24) north.y = minLabelY;
+      const pt = map.containerPointToLayerPoint(north);
       children.push(
         <div key={`ring-${ring.id}`} className="ml-geo-item ml-geo-label" style={place(pt, 2)}>
           <span

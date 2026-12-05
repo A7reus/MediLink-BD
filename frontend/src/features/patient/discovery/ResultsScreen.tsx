@@ -408,6 +408,10 @@ export function ResultsScreen() {
   }, [sheetSnap]);
   const [sheetH, setSheetH] = useState(SHEET_PEEK);
   const [mapBoxH, setMapBoxH] = useState(0);
+  // Mobile map: the back/summary/List-Map overlay hides the top of the map. Measure it so the
+  // camera, the location chip, the controls and ring labels all start below it (360 px wraps).
+  const [overlayH, setOverlayH] = useState(0);
+  const topInset = overlayH > 0 ? overlayH : SHEET_TOP_CLEARANCE - 12;
 
   // Selection sync: pin → reveal its row (inside the list only); row → reveal its pin if hidden.
   const pendingReveal = useRef<{ id: string; source: "pin" | "card" } | null>(null);
@@ -425,9 +429,9 @@ export function ResultsScreen() {
     const bounds = m?.getBounds();
     if (!m || !box || !mk || !bounds) return;
     const { width: w, height: h } = box.getBoundingClientRect();
-    const pad = { top: web ? 0 : SHEET_TOP_CLEARANCE - 12, right: 56, bottom: web ? 0 : sheetH, left: 0 };
+    const pad = { top: web ? 0 : topInset, right: 56, bottom: web ? 0 : sheetH, left: 0 };
     if (!isComfortablyVisible(mk.position, bounds, { w, h }, pad)) m.flyTo(mk.position);
-  }, [selectedId, markers, reduced, web, sheetH]);
+  }, [selectedId, markers, reduced, web, sheetH, topInset]);
 
   // Scroll memory: the list keeps its place across list ⇄ map and back from U04.
   const scrollKey = `${key}|${web ? "web" : "mobile"}`;
@@ -894,11 +898,12 @@ export function ResultsScreen() {
         <ResultsMap
           {...mapProps}
           className="min-h-[520px] flex-1"
-          padding={{ top: SHEET_TOP_CLEARANCE - 12, bottom: sheetH }}
+          padding={{ top: topInset, bottom: sheetH }}
           attributionOffset={sheetH}
         >
           <MeasureHeight onHeight={setMapBoxH} />
           <div className="pointer-events-none absolute inset-x-0 top-0 z-[1200] flex flex-col gap-(--ml-space-8) px-(--ml-space-12) pt-(--ml-space-24)">
+            <MeasureHeight onHeight={setOverlayH} />
             <div className="pointer-events-auto flex items-center gap-(--ml-space-8)">
               <IconButton
                 icon="back"
@@ -1137,47 +1142,49 @@ function QuerySummary({
   const label = "t-m-caption text-(--ml-text-secondary)";
   const value = "t-m-label-strong flex items-center gap-[6px] whitespace-nowrap text-(--ml-text-primary)";
   return (
-    <dl
+    <div
       className="m-0 flex items-center overflow-hidden rounded-[10px] border border-(--ml-border-strong) bg-(--ml-bg-base)"
       data-testid="query-summary"
     >
-      <div className={cell}>
-        <dt className={label}>{t("results.qMedicine")}</dt>
-        <dd className={cx(value, "m-0")}>
-          <Icon name="medicine" size={16} className="text-(--ml-icon-brand)" />
-          {medicine}
-        </dd>
-      </div>
-      <div className={cell}>
-        <dt className={label}>{t("results.qQuantity")}</dt>
-        <dd className={cx(value, "m-0")}>{qty}</dd>
-      </div>
-      <div className={cell}>
-        <dt className={label}>{t("results.qNear")}</dt>
-        <dd className={cx(value, "m-0")}>
-          <Icon name="location" size={16} className="text-(--ml-icon-brand)" />
-          {area}
-        </dd>
-      </div>
-      <div className={cell}>
-        <dt className={label}>{t("results.qRadius")}</dt>
-        <dd className="m-0">
-          <button
-            type="button"
-            onClick={onRadius}
-            aria-haspopup="dialog"
-            className={cx(value, "cursor-pointer rounded-(--ml-radius-xs) hover:underline")}
-          >
-            <Icon name="route" size={16} className="text-(--ml-icon-brand)" />
-            {radius}
-          </button>
-        </dd>
-      </div>
+      <dl className="m-0 flex items-center">
+        <div className={cell}>
+          <dt className={label}>{t("results.qMedicine")}</dt>
+          <dd className={cx(value, "m-0")}>
+            <Icon name="medicine" size={16} className="text-(--ml-icon-brand)" />
+            {medicine}
+          </dd>
+        </div>
+        <div className={cell}>
+          <dt className={label}>{t("results.qQuantity")}</dt>
+          <dd className={cx(value, "m-0")}>{qty}</dd>
+        </div>
+        <div className={cell}>
+          <dt className={label}>{t("results.qNear")}</dt>
+          <dd className={cx(value, "m-0")}>
+            <Icon name="location" size={16} className="text-(--ml-icon-brand)" />
+            {area}
+          </dd>
+        </div>
+        <div className={cell}>
+          <dt className={label}>{t("results.qRadius")}</dt>
+          <dd className="m-0">
+            <button
+              type="button"
+              onClick={onRadius}
+              aria-haspopup="dialog"
+              className={cx(value, "cursor-pointer rounded-(--ml-radius-xs) hover:underline")}
+            >
+              <Icon name="route" size={16} className="text-(--ml-icon-brand)" />
+              {radius}
+            </button>
+          </dd>
+        </div>
+      </dl>
       <div className="px-(--ml-space-8)">
         <Button variant="quiet" size="compact" icon="edit" onClick={onEdit}>
           {t("results.editSearch")}
         </Button>
       </div>
-    </dl>
+    </div>
   );
 }

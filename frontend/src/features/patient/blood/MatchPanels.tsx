@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useId, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -45,6 +46,10 @@ export function MatchMapPanel({
   const total = zones.reduce((n, z) => n + z.count, 0);
   const open = isOpen(req);
   const facility = placeName(inst.shortName, locale);
+  // Mobile: the area list (the map's text equivalent) sits behind a disclosure so the sheet stays
+  // short; from `lg` the aside scrolls and the list is always shown.
+  const [showZones, setShowZones] = useState(false);
+  const zoneListId = useId();
   return (
     <section
       data-testid="match-map-panel"
@@ -136,25 +141,54 @@ export function MatchMapPanel({
               {t("bloodMap.zonesNone", { km: formatNumber(req.radiusKm, locale) })}
             </p>
           ) : (
-            <ul data-testid="match-zone-list" className="m-0 flex list-none flex-col gap-(--ml-space-2) p-0">
-              {zones.map((z) => (
-                <li
-                  key={z.areaId}
-                  className="t-m-caption flex justify-between gap-(--ml-space-8) text-(--ml-text-secondary)"
-                >
-                  <span className="min-w-0 truncate">
-                    {placeName(z.name, locale)} · {aerialDistanceLabel(z.km, locale)}
-                  </span>
-                  <span className="t-m-caption-strong shrink-0 text-(--ml-text-primary)">
-                    <AnimatedNumber
-                      value={z.count}
-                      enabled={hydrated}
-                      format={(n) => t("bloodMap.radiusCount", { n: formatNumber(Math.round(n), locale) })}
-                    />
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <button
+                type="button"
+                data-testid="match-zone-toggle"
+                aria-expanded={showZones}
+                aria-controls={zoneListId}
+                onClick={() => setShowZones((v) => !v)}
+                className="t-m-label-strong flex min-h-[44px] cursor-pointer items-center gap-(--ml-space-8) self-start bg-transparent p-0 text-(--ml-text-brand) hover:underline lg:hidden"
+              >
+                {showZones
+                  ? t("bloodMap.zonesHide")
+                  : t("bloodMap.zonesShow", { n: formatNumber(zones.length, locale) })}
+                <Icon
+                  name="chevron-down"
+                  size={16}
+                  className={cx(
+                    "transition-transform duration-(--ml-dur-select) motion-reduce:transition-none",
+                    showZones && "rotate-180",
+                  )}
+                />
+              </button>
+              <ul
+                id={zoneListId}
+                data-testid="match-zone-list"
+                className={cx(
+                  "m-0 list-none flex-col gap-(--ml-space-2) p-0 lg:flex",
+                  showZones ? "flex" : "hidden",
+                )}
+              >
+                {zones.map((z) => (
+                  <li
+                    key={z.areaId}
+                    className="t-m-caption flex justify-between gap-(--ml-space-8) text-(--ml-text-secondary)"
+                  >
+                    <span className="min-w-0 truncate">
+                      {placeName(z.name, locale)} · {aerialDistanceLabel(z.km, locale)}
+                    </span>
+                    <span className="t-m-caption-strong shrink-0 text-(--ml-text-primary)">
+                      <AnimatedNumber
+                        value={z.count}
+                        enabled={hydrated}
+                        format={(n) => t("bloodMap.radiusCount", { n: formatNumber(Math.round(n), locale) })}
+                      />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
       )}
@@ -174,11 +208,14 @@ export function DemoControls({
   inst,
   state,
   onAnnounce,
+  portalHref,
 }: {
   req: BloodRequest;
   inst: Institution;
   state: DemoState;
   onAnnounce: (text: string) => void;
+  /** Cross-portal path: verify the same request from the institution portal instead. */
+  portalHref?: string;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -286,6 +323,16 @@ export function DemoControls({
               </Button>
             ))}
           </div>
+          {portalHref && req.status === "pending_verification" && (
+            <Link
+              href={portalHref}
+              data-testid="demo-verify-link"
+              className="t-m-caption flex min-h-[44px] items-center gap-(--ml-space-8) text-(--ml-text-brand) no-underline hover:underline md:min-h-[34px]"
+            >
+              <span className="min-w-0 flex-1">{t("bloodMap.demoPortal")}</span>
+              <Icon name="arrow-right" size={16} />
+            </Link>
+          )}
         </div>
       )}
     </section>
