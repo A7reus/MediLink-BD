@@ -14,7 +14,6 @@ import { createSeed } from "@/mock/seed";
 
 // F06 — checkout (U05) and orders (U06) rules on top of the order lifecycle.
 const NOW = Date.UTC(2026, 11, 5, 5, 31); // 11:31 am Dhaka
-const ctx = { now: NOW };
 const RS = "ph-riverside";
 const PARA = "paracetamol-500";
 const ID = "ML-ORD-1042";

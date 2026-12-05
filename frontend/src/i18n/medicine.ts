@@ -175,3 +175,49 @@ export function etaLabel(eta: string, locale: Locale, lower = false): string {
     return localizeDigits(eta.replace(/^Today,?\s*/i, "আজ, ").replace(/\bh\b/, "ঘণ্টা"), "bn");
   return lower ? eta.charAt(0).toLowerCase() + eta.slice(1) : eta;
 }
+
+/** Clock time of a timestamp in the device's zone: "11:31 am" (EN, Figma U06) / "সকাল ১১:৩১" (BN). */
+export function timeLabel(ts: number, locale: Locale): string {
+  const d = new Date(ts);
+  const h24 = d.getHours();
+  const h = h24 % 12 || 12;
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  if (locale === "en") return `${h}:${mm} ${h24 < 12 ? "am" : "pm"}`;
+  const part = h24 < 12 ? "সকাল" : h24 < 16 ? "দুপুর" : h24 < 18 ? "বিকাল" : h24 < 20 ? "সন্ধ্যা" : "রাত";
+  return `${part} ${localizeDigits(`${h}:${mm}`, "bn")}`;
+}
+
+const sameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+/** "Today 11:31 am", "Yesterday 4:10 pm" or "28 Nov, 11:31 am" relative to `now`. */
+export function dayTimeLabel(ts: number, now: number, locale: Locale): string {
+  const d = new Date(ts);
+  const time = timeLabel(ts, locale);
+  if (sameDay(d, new Date(now))) return translate(locale, "fmt.today", { time });
+  if (sameDay(d, new Date(now - 86_400_000))) return translate(locale, "fmt.yesterday", { time });
+  return translate(locale, "fmt.dateTime", { date: dateLabel(ts, locale), time });
+}
+
+const EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const BN_MONTHS = [
+  "জানু",
+  "ফেব্রু",
+  "মার্চ",
+  "এপ্রিল",
+  "মে",
+  "জুন",
+  "জুলাই",
+  "আগস্ট",
+  "সেপ্টে",
+  "অক্টো",
+  "নভে",
+  "ডিসে",
+];
+
+/** "28 Nov" / "২৮ নভে". */
+export function dateLabel(ts: number, locale: Locale): string {
+  const d = new Date(ts);
+  const month = (locale === "bn" ? BN_MONTHS : EN_MONTHS)[d.getMonth()];
+  return `${localizeDigits(d.getDate(), locale)} ${month}`;
+}
