@@ -169,7 +169,7 @@ const TRANSITIONS: Record<
   accept: { from: ["reserved"], to: "accepted", by: "pharmacy" },
   approve_rx: { from: ["rx_review"], to: "accepted", by: "pharmacy" },
   reject_rx: { from: ["rx_review"], to: "rejected", by: "pharmacy" },
-  reject: { from: ["reserved", "rx_review"], to: "rejected", by: "pharmacy" },
+  reject: { from: ["reserved", "rx_review", "accepted"], to: "rejected", by: "pharmacy" },
   ready: { from: ["accepted"], to: "ready", by: "pharmacy" },
   dispatch: { from: ["accepted"], to: "dispatched", by: "pharmacy" },
   complete: { from: ["ready", "dispatched"], to: "completed", by: "pharmacy" },
