@@ -98,7 +98,8 @@ export function RequestManagement() {
   }, [queue, tab, group, component, q, sort]);
 
   const selected = queue.find((r) => r.id === idParam) ?? null;
-  // Desktop opens the first queue item when nothing is selected (27:2); mobile shows the queue.
+  // Desktop opens the first queue item when nothing is selected (27:2); acting on it pins its id
+  // in the URL so it stays open after it changes tab (e.g. fulfilled). Mobile shows the queue.
   const shown = selected ?? rows[0] ?? null;
   const select = (id: string | null) =>
     router.replace(id ? `${pathname}?id=${encodeURIComponent(id)}` : pathname, { scroll: false });
@@ -203,8 +204,8 @@ export function RequestManagement() {
           className="border-b border-(--ml-border-staff)"
         />
         <TabPanel idBase="req" value={tab} className="outline-none">
-          <div className="overflow-hidden rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)">
-            <Table caption={t("inst.req.caption")}>
+          <div className="relative overflow-hidden rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)">
+            <Table caption={t("inst.req.caption")} className="relative">
               <thead>
                 <tr>
                   <TableHeaderCell>{t("inst.req.colRequest")}</TableHeaderCell>
@@ -263,7 +264,15 @@ export function RequestManagement() {
           </Button>
         )}
         {shown ? (
-          <RequestDetail key={shown.id} r={shown} now={now} onToast={toast.show} />
+          <RequestDetail
+            key={shown.id}
+            r={shown}
+            now={now}
+            onToast={toast.show}
+            onAct={() => {
+              if (!idParam) select(shown.id);
+            }}
+          />
         ) : (
           <p className="t-s-table m-0 text-(--ml-text-secondary)">{t("inst.req.selectPrompt")}</p>
         )}
@@ -392,7 +401,9 @@ function RequestDetail({
   r,
   now,
   onToast,
+  onAct,
 }: {
+  onAct: () => void;
   r: BloodRequest;
   now: number;
   onToast: (s: string, tone?: "success" | "info" | "critical") => void;
@@ -438,6 +449,7 @@ function RequestDetail({
     success: string,
   ) => {
     setBusy(key);
+    onAct();
     const res = await fn();
     setBusy(null);
     setDialog(null);

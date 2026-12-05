@@ -229,8 +229,8 @@ export function BloodInventory() {
             {t("inst.inv.note")}
           </p>
         </div>
-        <div className="overflow-hidden rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)">
-          <Table caption={t("inst.inv.caption")}>
+        <div className="relative overflow-hidden rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)">
+          <Table caption={t("inst.inv.caption")} className="relative">
             <thead>
               <tr>
                 <TableHeaderCell className="w-[70px]">{t("inst.inv.colGroup")}</TableHeaderCell>
