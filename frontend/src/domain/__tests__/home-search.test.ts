@@ -113,6 +113,28 @@ describe("recent searches", () => {
     s = must(applyAction(s, { type: "profile/clear-recent" }, ctx));
     expect(s.profile.recentSearches).toEqual([]);
   });
+
+  it("removes one term and its detail, case-insensitively; unknown terms change nothing", () => {
+    let s = createSeed(NOW);
+    s = must(
+      applyAction(
+        s,
+        {
+          type: "profile/recent-search",
+          term: "Amlodipine 5 mg",
+          detail: { variantId: "amlodipine-5", qty: 30, area: "Savar, Dhaka" },
+        },
+        ctx,
+      ),
+    );
+    const before = s.profile.recentSearches.length;
+    s = must(applyAction(s, { type: "profile/remove-recent", term: "AMLODIPINE 5 MG" }, ctx));
+    expect(s.profile.recentSearches).toHaveLength(before - 1);
+    expect(s.profile.recentSearches).not.toContain("Amlodipine 5 mg");
+    expect(s.profile.recentDetails?.["amlodipine 5 mg"]).toBeUndefined();
+    const same = must(applyAction(s, { type: "profile/remove-recent", term: "nope" }, ctx));
+    expect(same).toBe(s);
+  });
 });
 
 describe("donor entry (U01)", () => {

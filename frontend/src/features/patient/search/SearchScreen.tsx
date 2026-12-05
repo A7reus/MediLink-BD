@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { PatientPage, PatientPageHeader } from "@/components/shell/Page";
 import { useHideTabBar, usePatientShell } from "@/components/shell/PatientShell";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Chip } from "@/components/ui/Chip";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LocationPicker } from "@/components/ui/LocationPicker";
@@ -15,6 +16,7 @@ import { RADIUS_STOPS, RadiusSlider, type RadiusKm } from "@/components/ui/Radiu
 import { SearchBar } from "@/components/ui/SearchBar";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useListPresence } from "@/components/ui/motion";
 import { searchMedicines, stockPreview } from "@/domain/medicine/search";
 import type { Locale, MedicineVariant } from "@/domain/types";
 import { formatNumber, useLocale, useT, type TFunction } from "@/i18n";
@@ -105,12 +107,15 @@ export function SearchScreen() {
   const [active, setActive] = useState(-1);
   const [announce, setAnnounce] = useState("");
 
-  const result = useMemo(() => searchMedicines(variants, query), [variants, query]);
+  // The input shows every keystroke at once; the (heavier) suggestion filtering follows at a lower
+  // priority, so fast typing never waits on the list.
+  const deferredQuery = useDeferredValue(query);
+  const result = useMemo(() => searchMedicines(variants, deferredQuery), [variants, deferredQuery]);
   const matches = result.matches.slice(0, MAX_SUGGESTIONS);
   const corrected = result.correctedTo ? matches[0]?.correctedTo : undefined;
   const selected = variants.find((v) => v.id === selectedId) ?? null;
   const hasQuery = query.trim().length > 0;
-  const noMatch = hasQuery && matches.length === 0;
+  const noMatch = hasQuery && deferredQuery.trim().length > 0 && matches.length === 0;
   const showForm = hasQuery && matches.length > 0;
   const pack = selected?.pack;
   const effectiveMode: Mode = pack ? mode : "unit";
@@ -186,6 +191,9 @@ export function SearchScreen() {
       setOpen(true);
       const n = options.length;
       setActive((a) => (e.key === "ArrowDown" ? (a + 1) % n : a <= 0 ? n - 1 : a - 1));
+    } else if ((e.key === "Home" || e.key === "End") && listVisible && active >= 0) {
+      e.preventDefault();
+      setActive(e.key === "Home" ? 0 : options.length - 1);
     } else if (e.key === "Enter") {
       if (listVisible && active >= 0) {
         e.preventDefault();
@@ -196,8 +204,18 @@ export function SearchScreen() {
         e.preventDefault();
         setOpen(false);
         setActive(-1);
+      } else if (query) {
+        // Second Escape (list already closed) clears the field, as in native search inputs.
+        e.preventDefault();
+        clearQuery();
       }
     }
+  };
+
+  const clearQuery = () => {
+    changeQuery("");
+    setAnnounce(t("search.cleared"));
+    inputRef.current?.focus();
   };
 
   const onSubmit = () => {
@@ -313,6 +331,12 @@ export function SearchScreen() {
     return t("search.preview", { area: areaShort, details: parts.join("; ") });
   })();
 
+  // No-match recovery: a few common generics from the catalogue (never a substitute claim).
+  const browseTerms = useMemo(
+    () => [...new Set(variants.map((v) => v.generic))].slice(0, BROWSE_COUNT),
+    [variants],
+  );
+
   const ctaHint = !selected ? t("search.chooseProduct") : !qtyValid ? t("search.fixQty") : null;
   const summary = selected
     ? t("search.summary", { name: nameOf(selected), qty: qtyText, km: kmLabel(radius, locale) })
@@ -334,6 +358,18 @@ export function SearchScreen() {
       return { term, d, v };
     })
     .filter((r) => !(selected && r.v?.id === selected.id));
+  const removeRecent = (r: RecentRow) => {
+    dispatch({ type: "profile/remove-recent", term: r.term });
+    setAnnounce(t("search.recentRemoved", { term: r.v ? variantTitle(r.v, locale) : r.term }));
+  };
+  const clearRecent = () => {
+    dispatch({ type: "profile/clear-recent" });
+    setAnnounce(t("search.recentCleared"));
+  };
+  const browse = (term: string) => {
+    changeQuery(term);
+    inputRef.current?.focus();
+  };
   const openRecent = (r: RecentRow) => {
     changeQuery(r.v ? r.v.name : r.term);
     if (r.v) {
@@ -395,9 +431,15 @@ export function SearchScreen() {
         )}
       </div>
       {qtyValid ? (
-        <p id={helperId} className="t-m-caption m-0 text-(--ml-text-secondary)">
-          <span className="lg:hidden">{helper(false)}</span>
-          <span className="hidden lg:inline">{helper(true)}</span>
+        <p id={helperId} className="t-m-caption m-0 text-(--ml-text-secondary)" aria-live="polite">
+          {stepperValue >= QTY_MAX ? (
+            <span data-testid="qty-max">{t("search.qtyMax", { max: formatNumber(QTY_MAX, locale) })}</span>
+          ) : (
+            <>
+              <span className="lg:hidden">{helper(false)}</span>
+              <span className="hidden lg:inline">{helper(true)}</span>
+            </>
+          )}
         </p>
       ) : (
         <p
@@ -481,6 +523,8 @@ export function SearchScreen() {
                 onKeyDown={onKeyDown}
                 onSubmit={onSubmit}
                 onScan={scan}
+                onClear={clearQuery}
+                clearLabel={t("search.clearQuery")}
                 className={cx(hasQuery && "border-2! border-(--ml-border-focus)! px-[15px]!")}
                 scanLabel={t("search.scan")}
                 label={t("shell.searchMedicines")}
@@ -506,6 +550,7 @@ export function SearchScreen() {
                 <div
                   id={listId}
                   role="listbox"
+                  data-motion="card"
                   aria-label={t("search.suggestions")}
                   className="flex flex-col overflow-hidden rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base)"
                 >
@@ -576,7 +621,8 @@ export function SearchScreen() {
                     hydrated={hydrated}
                     rows={recentRows}
                     onOpen={openRecent}
-                    onClear={() => dispatch({ type: "profile/clear-recent" })}
+                    onRemove={removeRecent}
+                    onClear={clearRecent}
                   />
                   <SafetyNote t={t} />
                 </div>
@@ -625,6 +671,20 @@ export function SearchScreen() {
                     />
                   </div>
                 )}
+                <div className="flex flex-col gap-(--ml-space-8)" data-testid="search-browse">
+                  <h2 className="t-m-label-strong m-0 text-(--ml-text-secondary)">
+                    {t("search.browseTitle")}
+                  </h2>
+                  <ul className="m-0 flex list-none flex-wrap gap-(--ml-space-8) p-0">
+                    {browseTerms.map((g) => (
+                      <li key={g}>
+                        <Chip onClick={() => browse(g)} aria-pressed={undefined}>
+                          {capital(genericName(g, locale))}
+                        </Chip>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             )}
 
@@ -746,7 +806,8 @@ export function SearchScreen() {
               hydrated={hydrated}
               rows={recentRows}
               onOpen={openRecent}
-              onClear={() => dispatch({ type: "profile/clear-recent" })}
+              onRemove={removeRecent}
+              onClear={clearRecent}
             />
             <SafetyNote t={t} />
           </aside>
@@ -755,6 +816,10 @@ export function SearchScreen() {
     </PatientPage>
   );
 }
+
+const BROWSE_COUNT = 6;
+/** QuantityStepper's default upper bound. */
+const QTY_MAX = 999;
 
 const activeRing = "outline-2 -outline-offset-2 outline-(--ml-border-focus)";
 
@@ -788,6 +853,7 @@ function RecentPanel({
   hydrated,
   rows,
   onOpen,
+  onRemove,
   onClear,
 }: {
   t: TFunction;
@@ -795,8 +861,10 @@ function RecentPanel({
   hydrated: boolean;
   rows: RecentRow[];
   onOpen: (r: RecentRow) => void;
+  onRemove: (r: RecentRow) => void;
   onClear: () => void;
 }) {
+  const entries = useListPresence(rows, (r) => r.term, { enabled: hydrated });
   return (
     <section
       aria-labelledby="recent-searches-title"
@@ -823,12 +891,12 @@ function RecentPanel({
         </p>
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">
-          {rows.map((r) => (
-            <li key={r.term} className="border-t border-(--ml-border-default)">
+          {entries.map(({ key, item: r, props }) => (
+            <li key={key} {...props} className="flex items-center border-t border-(--ml-border-default)">
               <button
                 type="button"
                 onClick={() => onOpen(r)}
-                className="flex min-h-[44px] w-full cursor-pointer items-center gap-(--ml-space-12) py-(--ml-space-12) text-left hover:bg-(--ml-bg-subtle)"
+                className="flex min-h-[44px] min-w-0 flex-1 cursor-pointer items-center gap-(--ml-space-12) py-(--ml-space-12) text-left hover:bg-(--ml-bg-subtle)"
               >
                 <Icon name="clock" size={18} className="text-(--ml-icon-secondary)" />
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -845,6 +913,15 @@ function RecentPanel({
                   )}
                 </span>
                 <Icon name="chevron-right" size={16} className="text-(--ml-icon-secondary)" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onRemove(r)}
+                aria-label={t("search.removeRecent", { term: r.v ? variantTitle(r.v, locale) : r.term })}
+                title={t("search.removeRecent", { term: r.v ? variantTitle(r.v, locale) : r.term })}
+                className="ml-press -mr-(--ml-space-8) flex size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-(--ml-radius-sm) text-(--ml-icon-secondary) hover:bg-(--ml-bg-subtle) hover:text-(--ml-icon-primary)"
+              >
+                <Icon name="close" size={16} />
               </button>
             </li>
           ))}

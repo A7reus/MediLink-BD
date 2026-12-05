@@ -273,6 +273,14 @@ export const bn: Messages = {
   "search.didYouMean": "আপনি কি এটি খুঁজছেন",
   "search.spellingSuggestion": "বানানের পরামর্শ · পণ্যটি ফার্মাসিস্ট নিশ্চিত করবেন",
   "search.startTyping": "মিলে যাওয়া পণ্য দেখতে ব্র্যান্ড বা জেনেরিক নাম লিখুন।",
+  // U6 · search interaction polish
+  "search.clearQuery": "খোঁজ মুছুন",
+  "search.removeRecent": "সাম্প্রতিক খোঁজ থেকে “{term}” সরান",
+  "search.recentRemoved": "সাম্প্রতিক খোঁজ থেকে “{term}” সরানো হয়েছে",
+  "search.recentCleared": "সাম্প্রতিক খোঁজ মুছে ফেলা হয়েছে",
+  "search.cleared": "খোঁজ মুছে ফেলা হয়েছে",
+  "search.browseTitle": "সাধারণ ওষুধগুলো দেখুন",
+  "search.qtyMax": "এক খোঁজে সর্বোচ্চ {max}টি। বেশি লাগলে ফার্মেসিকে জিজ্ঞেস করুন।",
 
   // ---------------------------------------------------------------- U03 results (list + map)
   "results.title": "ফলাফল",

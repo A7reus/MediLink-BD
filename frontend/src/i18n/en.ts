@@ -277,6 +277,14 @@ export const en = {
   "search.didYouMean": "Did you mean",
   "search.spellingSuggestion": "Spelling suggestion · a pharmacist confirms the product",
   "search.startTyping": "Type a brand or generic name to see matching products.",
+  // U6 · search interaction polish
+  "search.clearQuery": "Clear search",
+  "search.removeRecent": "Remove “{term}” from recent searches",
+  "search.recentRemoved": "Removed “{term}” from recent searches",
+  "search.recentCleared": "Recent searches cleared",
+  "search.cleared": "Search cleared",
+  "search.browseTitle": "Browse common medicines",
+  "search.qtyMax": "Maximum {max} per search. Ask the pharmacy for larger orders.",
 
   // ---------------------------------------------------------------- U03 results (list + map)
   "results.title": "Results",
