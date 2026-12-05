@@ -197,4 +197,5 @@ Depends on: F10. Figma: I01 32:5656; I02 33:1466, 33:1586; I03 27:2, 27:1271, 27
 | F00 | `chore/prototype-foundation` | 3 | #1 | fmt · lint · types · unit · build · e2e 8/8 | ddc38b8 | branch deleted (local + remote) |
 | F02 | `feature/shared-demo-domain` | 4 | #2 | fmt · lint · types · unit 42 | 8a2ad7a | branch + worktree deleted |
 | F01 | `feature/design-foundations` | 10 | #3 | fmt · lint · types · unit 69 · build · e2e 8/8 · showcase visual audit | 08f799a | branch deleted (local + remote) |
-| F03 | `feature/portal-shells` | 7 | #4 | fmt · lint · types · unit 87 · build (23 pages) · e2e 65 (+3 viewport-pinned skips) · shell visual audit | pending | pending |
+| F03 | `feature/portal-shells` | 7 | #4 | fmt · lint · types · unit 87 · build (23 pages) · e2e 65 (+3 viewport-pinned skips) · shell visual audit | 9aa2af3 | branch deleted (local + remote) |
+| F04 | `feature/patient-home-search` | 8 | #5 | fmt · lint · types · unit 108 · build · e2e 89 (+3 skips) · U01/U02 visual audit | pending | pending |

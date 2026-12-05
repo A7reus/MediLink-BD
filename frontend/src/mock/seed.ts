@@ -235,7 +235,7 @@ export const PHARMACIES: Pharmacy[] = [
     address: "Dhamrai Bazar Road, Dhamrai",
     shortAddress: "Dhamrai Bazar",
     distanceKm: 12,
-    closesAt: "11:00 pm",
+    closesAt: "10:00 pm",
     openNow: true,
     rating: 4.6,
     verified: true,
