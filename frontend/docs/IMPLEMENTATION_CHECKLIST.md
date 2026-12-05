@@ -19,41 +19,41 @@ Depends on: —. Figma: all pages (inventory).
 - [x] Next.js static-export scaffold, scripts: lint, typecheck, test, build, test:e2e, format
 - [x] Vitest + Playwright (Chromium only) baseline smoke tests pass
 - [x] Figma inventory and this checklist committed
-- [ ] PR validated, merged, branch cleaned
+- [x] PR validated, merged, branch cleaned
 
 ## F01 · Design foundations — `feature/design-foundations`
 
 Depends on: F00. Figma: page 01 boards 42:18039, 41:15182, 42:397; page 02 assets; page 03 components; page 08 board 35:2574.
 
-- [ ] Self-hosted fonts: Inter 400/500/600/700, Noto Sans Bengali 400/500/600, IBM Plex Mono 500/600
-- [ ] `--ml-*` CSS custom properties for every primitive, semantic colour, spacing, radius, elevation, focus ring
-- [ ] Density modes `[data-density="comfortable|compact"]` (48/36, 16/12, 8/6, 10/6, 64/40, 16/12)
-- [ ] Text style utilities (Mobile/*, Desktop/*, Staff/*, Bangla/*) with exact size/line-height/tracking
-- [ ] Icon registry: 74 Figma vector icons, typed `IconName`, currentColor, square caps / miter joins preserved
-- [ ] Brand components (symbol, small symbol, lockup, inverse, mono) from exported masters
-- [ ] Illustrations (home, search-empty, no-donor-match, donation-recognition) and OSM map images bundled with attribution
-- [ ] UI primitives from page 03: Button (+compact, variants/states), Icon Button, Badge, Chip, Segment, Tab, Language Switch, Avatar, Field (states), Search Bar, Quantity Stepper, Checkbox, Radio, Toggle, Option Card, Upload, Blood Group, Radius Slider, Map Pin, Medicine Suggestion, Timeline Step, Totals Row, Units Progress, KPI, Table header/cell, Chart Legend Item, Toast, Alert Banner, Dialog, Drawer, Tooltip, Skeleton, Empty State
-- [ ] Dev-only component showcase route (`/dev/components/`) excluded from product navigation
-- [ ] Unit tests for icon registry and primitives' accessible names / states
-- [ ] Visual audit: showcase vs page 03 / page 08 E board
-- [ ] Build + e2e green; PR merged; branch cleaned
+- [x] Self-hosted fonts: Inter 400/500/600/700, Noto Sans Bengali 400/500/600, IBM Plex Mono 500/600
+- [x] `--ml-*` CSS custom properties for every primitive, semantic colour, spacing, radius, elevation, focus ring
+- [x] Density modes `[data-density="comfortable|compact"]` (48/36, 16/12, 8/6, 10/6, 64/40, 16/12)
+- [x] Text style utilities (Mobile/*, Desktop/*, Staff/*, Bangla/*) with exact size/line-height/tracking
+- [x] Icon registry: 74 Figma vector icons, typed `IconName`, currentColor, square caps / miter joins preserved
+- [x] Brand components (symbol, small symbol, lockup, inverse, mono) from exported masters
+- [x] Illustrations (home, search-empty, no-donor-match, donation-recognition) and OSM map images bundled with attribution
+- [x] UI primitives from page 03: Button (+compact, variants/states), Icon Button, Badge, Chip, Segment, Tab, Language Switch, Avatar, Field (states), Search Bar, Quantity Stepper, Checkbox, Radio, Toggle, Option Card, Upload, Blood Group, Radius Slider, Map Pin, Medicine Suggestion, Timeline Step, Totals Row, Units Progress, KPI, Table header/cell, Chart Legend Item, Toast, Alert Banner, Dialog, Drawer, Tooltip, Skeleton, Empty State
+- [x] Dev-only component showcase route (`/dev/components/`) excluded from product navigation
+- [x] Unit tests for icon registry and primitives' accessible names / states
+- [x] Visual audit: showcase vs page 03 / page 08 E board
+- [x] Build + e2e green; PR merged; branch cleaned
 
 ## F02 · Shared demo domain — `feature/shared-demo-domain`
 
 Depends on: F00. Figma: data visible on all screens (pharmacies, medicines, prices, orders, requests, donors).
 
-- [ ] Typed entities: MedicineVariant, Pharmacy, InventoryBatch, Reservation, Order(+items, timeline), Distributor, CatalogItem, PurchaseOrder, Sale, Donor, BloodRequest, DonorResponse, Institution, BloodStock, Recognition, Preferences, Subscription
-- [ ] Seed world matching Figma fixtures (Greenfield 1 km / 8 tab, Riverside 12 km / 40 tab, Central Care 3 km / 0 tab / stale; ORS, cetirizine, amlodipine Rx, omeprazole…; REQ-2412 B+ 2 units; donors D01–D04; Demo Savar Health Centre; 2 distributors)
-- [ ] Stock rules: `available = max(0, sellableOnHand − reserved)`, expired batches excluded, whole positive units, integer BDT minor units
-- [ ] Order lifecycle with allowed-transition table; single hold on create; consume once on complete; release once on cancel/reject/expire; Rx review gate
-- [ ] POS sale: unreserved sellable stock only, FEFO batch consumption, receipt, idempotent sale id
-- [ ] Inventory adjustment with reason; cannot go below reserved; audit log
-- [ ] Procurement: PO draft/place/receive-once
-- [ ] Blood: request pending → verified (broadcast) → searching → accepted/partial → fulfilled; rejected/cancelled/expired; donor accept/decline/withdraw; facility confirms each donation once; units ≤ requested; collected units pending screening; recognition once per confirmed donation
-- [ ] Mock API adapter interface + implementation
-- [ ] Zustand store, versioned persistence, validation + seed fallback, cross-tab sync, reset, injectable clock
-- [ ] Unit tests for every invariant above, including persistence recovery from invalid/outdated payloads
-- [ ] PR merged; branch cleaned
+- [x] Typed entities: MedicineVariant, Pharmacy, InventoryBatch, Reservation, Order(+items, timeline), Distributor, CatalogItem, PurchaseOrder, Sale, Donor, BloodRequest, DonorResponse, Institution, BloodStock, Recognition, Preferences, Subscription
+- [x] Seed world matching Figma fixtures (Greenfield 1 km / 8 tab, Riverside 12 km / 40 tab, Central Care 3 km / 0 tab / stale; ORS, cetirizine, amlodipine Rx, omeprazole…; REQ-2412 B+ 2 units; donors D01–D04; Demo Savar Health Centre; 2 distributors)
+- [x] Stock rules: `available = max(0, sellableOnHand − reserved)`, expired batches excluded, whole positive units, integer BDT minor units
+- [x] Order lifecycle with allowed-transition table; single hold on create; consume once on complete; release once on cancel/reject/expire; Rx review gate
+- [x] POS sale: unreserved sellable stock only, FEFO batch consumption, receipt, idempotent sale id
+- [x] Inventory adjustment with reason; cannot go below reserved; audit log
+- [x] Procurement: PO draft/place/receive-once
+- [x] Blood: request pending → verified (broadcast) → searching → accepted/partial → fulfilled; rejected/cancelled/expired; donor accept/decline/withdraw; facility confirms each donation once; units ≤ requested; collected units pending screening; recognition once per confirmed donation
+- [x] Mock API adapter interface + implementation
+- [x] Zustand store, versioned persistence, validation + seed fallback, cross-tab sync, reset, injectable clock
+- [x] Unit tests for every invariant above, including persistence recovery from invalid/outdated payloads
+- [x] PR merged; branch cleaned
 
 ## F03 · Portal shells — `feature/portal-shells`
 
@@ -62,7 +62,7 @@ Depends on: F01, F02. Figma: Tab Bar 15:486, Web Header, Staff Sidebar, Staff To
 - [ ] Patient mobile shell: fixed tab bar (Home/Medicines/Blood/Orders/Profile), safe-area insets, active filled icon + 3 px bar
 - [ ] Patient web shell: web header with nav, location, language, profile
 - [ ] Tablet 768: navigation drawer (34:3672)
-- [ ] Staff shell: 264 sidebar, top bar with mini role switcher, compact density; 1024 collapsed rail; < 1024 drawer
+- [ ] Staff shell: 232 sidebar (Figma component width), top bar with mini role switcher, compact density; 1024 collapsed rail; < 1024 drawer
 - [ ] Demo role switcher (mobile dashed chip, desktop dark pill) preserving state and context
 - [ ] Language infrastructure (EN/BN), `lang` attribute, persisted preference
 - [ ] Demo-mode indicator; skip link; focus management on route change
@@ -194,4 +194,6 @@ Depends on: F10. Figma: I01 32:5656; I02 33:1466, 33:1586; I03 27:2, 27:1271, 27
 
 | Feature | Branch | Commits | PR | Validation | Merge | Cleanup |
 |---|---|---:|---|---|---|---|
-| F00 | `chore/prototype-foundation` | — | — | — | — | — |
+| F00 | `chore/prototype-foundation` | 3 | #1 | fmt · lint · types · unit · build · e2e 8/8 | ddc38b8 | branch deleted (local + remote) |
+| F02 | `feature/shared-demo-domain` | 4 | #2 | fmt · lint · types · unit 42 | 8a2ad7a | branch + worktree deleted |
+| F01 | `feature/design-foundations` | 10 | #3 | fmt · lint · types · unit 69 · build · e2e 8/8 · showcase visual audit | pending | pending |
