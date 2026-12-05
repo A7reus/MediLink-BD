@@ -12,6 +12,7 @@ import { isActive } from "@/domain/medicine/orders";
 import type { MessageKey } from "@/i18n";
 import { useLocale, useT } from "@/i18n";
 import { areaLabel } from "@/i18n/medicine";
+import { useNow } from "@/store/DemoProvider";
 import { useDemoState, useDispatch } from "@/store/demo-store";
 
 /**
@@ -67,10 +68,14 @@ export function LocationSheet({
   );
 }
 
-/** Patient notifications derived from the shared store (verified requests nearby, active orders). */
+const RECENT_MS = 24 * 60 * 60_000;
+
+/** Patient notifications derived from the shared store (verified requests nearby, active orders
+ * and orders that finished in the last day — completed, cancelled, rejected or expired). */
 export function NotificationsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useT();
   const state = useDemoState();
+  const now = useNow(60_000);
   const items = useMemo(() => {
     const out: { id: string; title: string; body: string; href: string; icon: "blood" | "order" }[] = [];
     for (const r of requestsForDonor(state, state.profile.donorId)) {
@@ -84,7 +89,9 @@ export function NotificationsSheet({ open, onClose }: { open: boolean; onClose: 
       });
     }
     for (const o of state.orders) {
-      if (o.customer !== "me" || !isActive(o)) continue;
+      if (o.customer !== "me") continue;
+      const last = o.timeline[o.timeline.length - 1]?.at ?? o.placedAt;
+      if (!isActive(o) && now - last > RECENT_MS) continue;
       const ph = state.pharmacies.find((p) => p.id === o.pharmacyId);
       out.push({
         id: o.id,
@@ -95,7 +102,7 @@ export function NotificationsSheet({ open, onClose }: { open: boolean; onClose: 
       });
     }
     return out;
-  }, [state, t]);
+  }, [state, t, now]);
   return (
     <Sheet open={open} onClose={onClose} title={t("notif.title")}>
       <div data-testid="notifications-sheet" className="flex flex-col px-(--ml-space-20) pb-(--ml-space-24)">
