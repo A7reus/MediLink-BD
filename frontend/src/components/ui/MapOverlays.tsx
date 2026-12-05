@@ -30,22 +30,25 @@ export function MapControls({
   onZoomIn,
   onZoomOut,
   onRecenter,
+  labels,
   className,
 }: {
   onZoomIn?: () => void;
   onZoomOut?: () => void;
   onRecenter?: () => void;
+  /** Localised accessible names (defaults are English). */
+  labels?: { group?: string; zoomIn?: string; zoomOut?: string; recenter?: string };
   className?: string;
 }) {
   const cells: Array<{ icon: IconName; label: string; onClick?: () => void }> = [
-    { icon: "plus", label: "Zoom in", onClick: onZoomIn },
-    { icon: "minus", label: "Zoom out", onClick: onZoomOut },
-    { icon: "recenter", label: "Recenter on my location", onClick: onRecenter },
+    { icon: "plus", label: labels?.zoomIn ?? "Zoom in", onClick: onZoomIn },
+    { icon: "minus", label: labels?.zoomOut ?? "Zoom out", onClick: onZoomOut },
+    { icon: "recenter", label: labels?.recenter ?? "Recenter on my location", onClick: onRecenter },
   ];
   return (
     <div
       role="group"
-      aria-label="Map controls"
+      aria-label={labels?.group ?? "Map controls"}
       className={cx(
         "shadow-ml-2 inline-flex flex-col overflow-hidden rounded-(--ml-radius-md) border border-(--ml-border-default) bg-(--ml-bg-base)",
         className,

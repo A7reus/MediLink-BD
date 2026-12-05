@@ -284,3 +284,100 @@ export function stockPreview(
     maxRadiusKm: Math.max(maxRadiusKm, q.radiusKm),
   };
 }
+
+// ---------------------------------------------------------------- U03 results / U04 pharmacy details
+
+export interface ResultsOverview {
+  /** Results inside the radius after filters and sort. */
+  results: PharmacyResult[];
+  /** Every listing inside the radius (no filters), availability order. */
+  all: PharmacyResult[];
+  /** Pharmacies inside the radius that have the full quantity. */
+  fullCount: number;
+  /** Partial match with the most stock inside the radius (the "Greenfield has 8" hint). */
+  bestPartial: PharmacyResult | null;
+  /**
+   * Set to the base radius when the search reaches beyond it only because nothing within the base
+   * radius had the full quantity ("Radius expanded from 5 km to 20 km", 20:436).
+   */
+  expandedFrom: number | null;
+  /** Smallest wider radius with a full match when the current radius has none (20:607). */
+  suggestedRadius: number | null;
+}
+
+/** Everything U03 needs to explain a result set (counts, expansion, wider-radius suggestion). */
+export function resultsOverview(
+  state: DemoState,
+  q: StockQuery,
+  now: number,
+  baseRadiusKm = 5,
+): ResultsOverview {
+  const all = findStock(state, { ...q, filters: {}, sort: "availability" }, now);
+  const results = findStock(state, q, now);
+  const fullCount = all.filter((r) => r.level === "full").length;
+  const partials = all.filter((r) => r.level === "partial");
+  const bestPartial = partials.reduce<PharmacyResult | null>(
+    (best, r) => (!best || r.available > best.available ? r : best),
+    null,
+  );
+  let expandedFrom: number | null = null;
+  if (q.radiusKm > baseRadiusKm && fullCount > 0) {
+    const base = findStock(state, { ...q, radiusKm: baseRadiusKm, filters: {} }, now);
+    if (!base.some((r) => r.level === "full")) expandedFrom = baseRadiusKm;
+  }
+  return {
+    results,
+    all,
+    fullCount,
+    bestPartial,
+    expandedFrom,
+    suggestedRadius: fullCount === 0 ? suggestRadius(state, q, now) : null,
+  };
+}
+
+export interface PharmacyListing {
+  variant: MedicineVariant;
+  /** Unreserved, unexpired units (the only number patients may see). */
+  available: number;
+  /** Price per sale unit (paisa). */
+  price: number | null;
+}
+
+/**
+ * Products a pharmacy lists, with live availability (U04 "Also in stock here" / web table).
+ * Over-the-counter products first, then prescription products, out-of-stock listings last.
+ */
+export function pharmacyListings(state: DemoState, pharmacyId: Id, now: number): PharmacyListing[] {
+  const seen: Id[] = [];
+  for (const b of state.batches)
+    if (b.pharmacyId === pharmacyId && b.listed && !seen.includes(b.variantId)) seen.push(b.variantId);
+  const rows: PharmacyListing[] = [];
+  for (const id of seen) {
+    const variant = state.variants.find((v) => v.id === id);
+    if (!variant) continue;
+    const level = stockLevel(state, pharmacyId, id, now);
+    rows.push({ variant, available: level.available, price: level.price });
+  }
+  const rank = (r: PharmacyListing) => (r.available <= 0 ? 2 : r.variant.rx ? 1 : 0);
+  return rows
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => rank(a.r) - rank(b.r) || a.i - b.i)
+    .map(({ r }) => r);
+}
+
+/** One pharmacy's live result for a variant and quantity (U04), regardless of radius. */
+export function pharmacyResult(
+  state: DemoState,
+  pharmacyId: Id,
+  variantId: Id,
+  qty: number,
+  now: number,
+): PharmacyResult | null {
+  const p = state.pharmacies.find((x) => x.id === pharmacyId);
+  if (!p) return null;
+  return (
+    findStock(state, { variantId, qty, radiusKm: Number.POSITIVE_INFINITY }, now).find(
+      (r) => r.pharmacy.id === pharmacyId,
+    ) ?? null
+  );
+}

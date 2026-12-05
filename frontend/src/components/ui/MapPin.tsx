@@ -48,12 +48,13 @@ export type MapPinProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" |
   accessibleName: string;
 };
 
-export function MapPin({ type, label, accessibleName, className, onClick, ...rest }: MapPinProps) {
+export function MapPin({ type, label, accessibleName, className, onClick, style, ...rest }: MapPinProps) {
   const interactive = Boolean(onClick);
   const Tag = interactive ? "button" : "span";
   const common = {
     "aria-label": accessibleName,
     role: interactive ? undefined : "img",
+    style,
     className: cx("inline-flex", interactive && "cursor-pointer", className),
     ...(interactive ? { type: "button" as const, onClick, ...rest } : {}),
   };

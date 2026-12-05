@@ -85,13 +85,13 @@ Depends on: F03. Figma: U01 18:271 / 19:312 / 34:3672; U02 28:1220, 28:1386, 28:
 
 Depends on: F04. Figma: U03 20:436, 20:607, 20:609, 21:553, 33:2141 (360), 34:3362 (loading), 34:3546 (error/map unavailable); U04 28:3038, 28:3205, 28:3534.
 
-- [ ] U03 mobile list (20 km default), 5 km no-full-match, map view with selected pin, web split list/map
-- [ ] Filters (full quantity, pickup/delivery, open now), sort (availability/distance/price), radius 5/10/20 km, list/map toggle, pin ↔ card sync
-- [ ] Loading, error + map unavailable fallback (list still works), 360 px stress layout
-- [ ] Map: bundled OSM-derived image crops, DOM pins, bounded pan, visible "© OpenStreetMap contributors" link
-- [ ] U04 mobile/web: details, availability of selected product, quantity, pickup/delivery eligibility, contact/directions mock, insufficient stock state blocks continue
-- [ ] Availability recomputed from shared stock (POS / inventory / procurement changes visible)
-- [ ] Tests + screenshot audit
+- [x] U03 mobile list (20 km default), 5 km no-full-match, map view with selected pin, web split list/map
+- [x] Filters (full quantity, pickup/delivery, open now), sort (availability/distance/price), radius 5/10/20 km, list/map toggle, pin ↔ card sync
+- [x] Loading, error + map unavailable fallback (list still works), 360 px stress layout
+- [x] Map: bundled OSM-derived image crops, DOM pins, bounded pan, visible "© OpenStreetMap contributors" link
+- [x] U04 mobile/web: details, availability of selected product, quantity, pickup/delivery eligibility, contact/directions mock, insufficient stock state blocks continue
+- [x] Availability recomputed from shared stock (POS / inventory / procurement changes visible)
+- [x] Tests + screenshot audit
 - [ ] PR merged; branch cleaned
 
 ## F06 · Patient checkout & orders — `feature/patient-checkout-orders`
@@ -198,4 +198,5 @@ Depends on: F10. Figma: I01 32:5656; I02 33:1466, 33:1586; I03 27:2, 27:1271, 27
 | F02 | `feature/shared-demo-domain` | 4 | #2 | fmt · lint · types · unit 42 | 8a2ad7a | branch + worktree deleted |
 | F01 | `feature/design-foundations` | 10 | #3 | fmt · lint · types · unit 69 · build · e2e 8/8 · showcase visual audit | 08f799a | branch deleted (local + remote) |
 | F03 | `feature/portal-shells` | 7 | #4 | fmt · lint · types · unit 87 · build (23 pages) · e2e 65 (+3 viewport-pinned skips) · shell visual audit | 9aa2af3 | branch deleted (local + remote) |
-| F04 | `feature/patient-home-search` | 8 | #5 | fmt · lint · types · unit 108 · build · e2e 89 (+3 skips) · U01/U02 visual audit | pending | pending |
+| F04 | `feature/patient-home-search` | 7 | #5 | fmt · lint · types · unit 108 · build · e2e 89 (+3 skips) · U01/U02 visual audit | e732247 | branch deleted (local + remote) |
+| F05 | `feature/patient-pharmacy-discovery` | 7 | #6 | fmt · lint · types · unit 130 · build · e2e 116 (+6 skips) · U03/U04 visual audit (10 frames) | pending | pending |

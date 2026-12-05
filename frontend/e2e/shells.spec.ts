@@ -4,6 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
 // (1440×1024) and chromium-mobile (390×844); a few checks pin their own viewport.
 
 /** h1 per route; a pair is [mobile < 600, web 1440] where Figma's headings differ (F04). */
+/** Screens with a sticky bottom action that hides the mobile tab bar (as in Figma). */
+const HIDES_TAB_BAR = new Set(["pharmacy"]);
 const PATIENT_ROUTES: Array<[path: string, screen: string, h1: string | [mobile: string, web: string]]> = [
   [
     "/patient/",
@@ -11,8 +13,9 @@ const PATIENT_ROUTES: Array<[path: string, screen: string, h1: string | [mobile:
     ["Find medicine in stock near you", "Find the exact medicine and quantity in stock near you."],
   ],
   ["/patient/medicines/", "medicines", ["Find a medicine", "Find a medicine near you"]],
-  ["/patient/results/", "results", "Pharmacies near you"],
-  ["/patient/pharmacy/?id=ph-riverside", "pharmacy", "Pharmacy details"],
+  // U03 without a medicine reopens the last recent search (F05).
+  ["/patient/results/", "results", "Results"],
+  ["/patient/pharmacy/?id=ph-riverside", "pharmacy", ["Pharmacy", "Riverside Pharmacy"]],
   ["/patient/checkout/", "checkout", "Checkout"],
   ["/patient/orders/", "orders", "Orders"],
   ["/patient/blood/request/", "blood-request", "Request blood"],
@@ -67,7 +70,9 @@ test.describe("direct load of every route", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(expected, { useInnerText: true });
       await expect(page.getByTestId(`screen-patient-${screen}`)).toBeVisible();
       await expect(page.getByTestId("portal-patient")).toBeVisible();
-      if (isMobile(page)) {
+      if (isMobile(page) && HIDES_TAB_BAR.has(screen)) {
+        await expect(page.getByRole("navigation", { name: "Primary" })).toBeHidden();
+      } else if (isMobile(page)) {
         const tabBar = page.getByRole("navigation", { name: "Primary" });
         await expect(tabBar).toBeVisible();
         await expect(tabBar.getByRole("link")).toHaveCount(5);

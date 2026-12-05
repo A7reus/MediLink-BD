@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import Link from "next/link";
+import type { HTMLAttributes, ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { cx } from "@/lib/cx";
 
@@ -16,7 +17,7 @@ const STOCK: Record<Availability, { box: string; fg: string; icon: IconName }> =
   stale: { box: "bg-(--ml-status-warning-bg)", fg: "text-(--ml-status-warning-fg)", icon: "clock" },
 };
 
-export type PharmacyCardProps = {
+export type PharmacyCardProps = Omit<HTMLAttributes<HTMLElement>, "onSelect"> & {
   name: string;
   verifiedLabel?: string;
   distance: string;
@@ -30,6 +31,8 @@ export type PharmacyCardProps = {
   updated: string;
   selected?: boolean;
   onSelect?: () => void;
+  /** Makes the whole card a link (e.g. U03 → U04); takes precedence over `onSelect`. */
+  href?: string;
   className?: string;
 };
 
@@ -46,7 +49,9 @@ export function PharmacyCard({
   updated,
   selected = false,
   onSelect,
+  href,
   className,
+  ...rest
 }: PharmacyCardProps) {
   const s = STOCK[availability];
   const none = availability === "none";
@@ -80,7 +85,7 @@ export function PharmacyCard({
         <Icon name={s.icon} size={16} className={s.fg} />
         <span className={cx("t-m-label-strong min-w-0 flex-1", s.fg)}>{stockLabel}</span>
       </span>
-      <span className="t-m-caption flex w-full flex-wrap items-center gap-(--ml-space-12) whitespace-nowrap">
+      <span className="t-m-caption flex w-full flex-wrap items-center gap-x-(--ml-space-8) gap-y-(--ml-space-4) whitespace-nowrap">
         <span className={cx("flex items-center gap-(--ml-space-4)", meta)}>
           <Icon name="pickup" size={16} className={metaIcon} />
           {pickupLabel}
@@ -91,8 +96,7 @@ export function PharmacyCard({
             {delivery}
           </span>
         )}
-        <span className="min-w-0 flex-1" />
-        <span className="text-(--ml-text-tertiary)">{updated}</span>
+        <span className="ml-auto text-(--ml-text-tertiary)">{updated}</span>
       </span>
     </>
   );
@@ -103,9 +107,21 @@ export function PharmacyCard({
       : "border border-(--ml-border-default) p-(--ml-space-16)",
     className,
   );
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className={cx(box, "hover:shadow-ml-1 cursor-pointer text-inherit no-underline")}
+        {...rest}
+      >
+        {body}
+      </Link>
+    );
+  }
   if (onSelect) {
     return (
       <button
+        {...rest}
         type="button"
         aria-pressed={selected}
         onClick={onSelect}
@@ -115,5 +131,9 @@ export function PharmacyCard({
       </button>
     );
   }
-  return <article className={box}>{body}</article>;
+  return (
+    <article className={box} {...rest}>
+      {body}
+    </article>
+  );
 }
