@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Chromium only (desktop + mobile emulation). Runs against the static
 // production export served locally, never the dev server.
-const PORT = 4173;
+const PORT = Number(process.env.PW_PORT ?? 4173);
 
 export default defineConfig({
   testDir: "./e2e",
