@@ -137,7 +137,10 @@ test.describe("U07 request blood", () => {
     expect(id).toBe("REQ-2412");
     await expectStage(page, "pending");
     await expect(screen(page)).toContainText("Pending facility verification");
-    await expect(page.getByTestId("demo-verify-link").filter({ visible: true })).toHaveAttribute(
+    // The cross-portal path lives inside the Demo controls panel (no duplicate link beside it).
+    const demoPanel = page.getByTestId("demo-controls").filter({ visible: true });
+    await demoPanel.getByRole("button", { name: /Demo controls/ }).click();
+    await expect(demoPanel.getByTestId("demo-verify-link")).toHaveAttribute(
       "href",
       "/institution/requests/?id=REQ-2412",
     );
@@ -291,6 +294,13 @@ test.describe("U5 blood matching map", () => {
     const zones = map.getByRole("img", { name: /Approximate area/ });
     await expect(zones.first()).toBeAttached();
     const zones5 = await zones.count();
+    // Mobile collapses the area list behind "Show N areas"; desktop always shows it.
+    const zoneToggle = visible(page, "match-zone-toggle");
+    if (await zoneToggle.count()) {
+      await expect(zoneToggle).toHaveText(`Show ${zones5} areas`);
+      await zoneToggle.click();
+      await expect(zoneToggle).toHaveAttribute("aria-expanded", "true");
+    }
     await expect(visible(page, "match-zone-list").getByRole("listitem")).toHaveCount(zones5);
     await expect(visible(page, "match-legend")).toContainText("Search radius · 5 km");
     await expect(visible(page, "match-map-panel")).toContainText("aerial");

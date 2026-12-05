@@ -150,8 +150,6 @@ export const bloodEn = {
   "blood.match.waitingBody": "Typically reviewed by facility staff. Only verified requests are broadcast.",
   "blood.match.summaryTitle": "Request summary",
   "blood.match.summaryLine": "{group} · {what} · Needed by {when} · within {km} km",
-  "blood.match.demoVerify": "Demo: switch to Institution to verify this request",
-  "blood.match.demoVerifyWeb": "Demo: switch to Institution (I03) to verify this request",
   "blood.match.cancel": "Cancel request",
   "blood.match.edit": "Edit request",
 
@@ -408,8 +406,6 @@ export const bloodBn: Record<BloodKey, string> = {
   "blood.match.waitingBody": "সাধারণত হাসপাতালের কর্মীরা যাচাই করেন। শুধু যাচাইকৃত অনুরোধই জানানো হয়।",
   "blood.match.summaryTitle": "অনুরোধের সারাংশ",
   "blood.match.summaryLine": "{group} · {what} · লাগবে {when} · {km} কিমির মধ্যে",
-  "blood.match.demoVerify": "ডেমো: যাচাই করতে প্রতিষ্ঠানে যান",
-  "blood.match.demoVerifyWeb": "ডেমো: যাচাই করতে প্রতিষ্ঠানে (I03) যান",
   "blood.match.cancel": "অনুরোধ বাতিল",
   "blood.match.edit": "অনুরোধ সম্পাদনা",
 

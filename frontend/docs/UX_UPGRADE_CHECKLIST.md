@@ -75,23 +75,114 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 
 ## U8 · Regression and final polish — `feature/ux-regression-and-final-polish`
 
-- [ ] Real-browser QA at 360/390/430/768/1024/1440, touch/drag where possible, before/after screenshots at 390×844 and 1440×1024
-- [ ] Keyboard, focus, contrast, touch targets, EN/BN, reduced motion, back/forward, reset, rapid taps, repeated role switching, tile failure, permission denial
-- [ ] Performance: bundle impact of map code (lazy), long tasks during map/animation, layout shift; observed numbers recorded
-- [ ] Docs: README map/provider notes, limitations; final build + full test suite; deploy-ready
+- [x] Real-browser QA at 360/390/430/768/1024/1440, touch/drag where possible, before/after screenshots at 390×844 and 1440×1024
+- [x] Keyboard, focus, contrast, touch targets, EN/BN, reduced motion, back/forward, reset, rapid taps, repeated role switching, tile failure, permission denial
+- [x] Performance: bundle impact of map code (lazy), long tasks during map/animation, layout shift; observed numbers recorded
+- [x] Docs: README map/provider notes, limitations; final build + full test suite; deploy-ready
 
 ## Definition of done
 
-- [ ] Every primary route and edge state audited; core workflows and branding preserved
-- [ ] Every relevant map is a real interactive basemap; tiles load in a normal browser; pan/zoom work; attribution visible
-- [ ] Expanded deterministic demo data, clearly fictional
-- [ ] Map/list selection, clusters, search-this-area, filters, recenter and mobile sheet coherent; camera never fights the user
-- [ ] Blood matching changes in place, respects verification and confirmation, handles no-match/withdrawal, coarse donor zones only
-- [ ] Cross-portal state consistent across refresh, reset and rapid interactions
-- [ ] Feedback immediate and purposeful; staff flows fast; reduced motion works
-- [ ] Responsive screenshots, a11y checks, browser tests, lint/typecheck/unit/build pass (or limitations documented)
-- [ ] All features merged via PRs and branches cleaned up
-- [ ] Final report with before/after screenshots, provider choice, fixture counts, routes, scenarios, performance, PR links, limitations
+- [x] Every primary route and edge state audited; core workflows and branding preserved
+- [x] Every relevant map is a real interactive basemap; tiles load in a normal browser; pan/zoom work; attribution visible
+- [x] Expanded deterministic demo data, clearly fictional
+- [x] Map/list selection, clusters, search-this-area, filters, recenter and mobile sheet coherent; camera never fights the user
+- [x] Blood matching changes in place, respects verification and confirmation, handles no-match/withdrawal, coarse donor zones only
+- [x] Cross-portal state consistent across refresh, reset and rapid interactions
+- [x] Feedback immediate and purposeful; staff flows fast; reduced motion works
+- [x] Responsive screenshots, a11y checks, browser tests, lint/typecheck/unit/build pass (or limitations documented)
+- [x] All features merged via PRs and branches cleaned up (#23–#30, merge commits, see ledger)
+- [x] Final report with before/after screenshots, provider choice, fixture counts, routes, scenarios, performance, PR links, limitations (see Final audit and below)
+
+## Final audit
+
+U8, 2026-12-05, on main `89a3218` + this branch. Static production export (`npm run build`), served locally, Chromium only (desktop 1440×1024 and mobile emulation). Every OSM tile was mocked in automated runs; real tiles were loaded once per map screen by hand.
+
+### Fixed in U8
+
+| Issue (reported by) | Fix |
+|---|---|
+| Results map, mobile: the "Demo location" chip touched the List/Map toggle at 360 px, the zoom "+" sat under it, and the "20 km" ring label was hidden behind the header (U4) | The overlay (back, summary, List/Map) is measured and used as the map's top inset, so the chip, controls, camera fits and pin reveal all start below it. Ring labels slide below the inset and the chip when the ring's north edge is hidden. |
+| Blood match, mobile: the donor-area text list made the sheet long (U5) | It is collapsed behind a "Show N areas" disclosure (`aria-expanded`, BN too) and always shown from `lg`. It stays the map's text equivalent. |
+| Blood match: the "Demo: switch to Institution" link duplicated the Demo controls panel (U5) | The standalone link is removed. The cross-portal link now sits inside the Demo controls panel. |
+| Pharmacy directions sheet lost the dashed You → pharmacy line (U4) | Not re-added; no `GeoLine` primitive. The sheet shows the pharmacy pin and an external OpenStreetMap link, and states aerial distance. Recorded as a limitation. |
+| axe: label-in-name (WCAG 2.5.3) on the demo role chip, staff site switcher, staff nav items with counts and home/header location buttons | Accessible names now contain the visible text: role chip "Demo · Patient. Switch role"; the site switcher and nav counts are named from their content plus sr-only text. |
+| axe: contrast (1.4.3), 3.06:1 `--ml-text-disabled` on out-of-stock POS rows and the pharmacy card meta, 2.0:1 on the faded Rx pill, 4.43:1 on unearned donor badges | Out-of-stock text uses the tertiary token (≈5:1). The Rx pill is no longer faded. Unearned badge titles use the secondary token. |
+| axe: `definition-list` on the results query summary (Edit button inside `<dl>`); `scrollable-region-focusable` on the analytics top-sellers table at 390 px | The `<dl>` holds only the term/value pairs. The scroller is a labelled, focusable region and gets the global focus ring. |
+
+### Responsive and edge-state QA (real Chromium)
+
+- **Sweep:** 20 primary routes (the 10 patient routes plus the results map view, 6 pharmacy and 3 institution screens) at 360, 390, 430, 768, 1024 and 1440 in EN (120 loads), and at 360, 768 and 1440 in BN (60 loads). Result: **0 horizontal overflows, 0 console errors, 0 hydration warnings**. `html[lang]` was `bn` on every BN load.
+- **Real tiles (manual, one load per map screen):** results map 23/23 tiles HTTP 200, pharmacy details 6/6, blood match 15/15. Each showed `data-tiles="ok"` and a visible OSM credit.
+- **Tile failure:** tiles return 500. The map reports `data-tiles="error"` with "Some map tiles didn’t load. The list still works." and Retry; pins, list and sheet keep working; no console errors.
+- **Geolocation denied / offline:** covered by `map-engine.spec` (denied → demo location kept, with a message) and `patient-pharmacy-discovery.spec` (offline → list-only). The results map deliberately has no device-locate control; it uses the demo location or a manually chosen area.
+- **Back/forward:** results list → map → pharmacy details. Back restores the map, back again the list, and forward the map. No errors.
+- **Role switching:** pharmacy → institution → patient ×4, then results, blood match, POS, orders and requests, all with **motion on** (`no-preference`). 0 errors.
+- **Rapid taps:** clicking POS "Complete sale" three times records exactly **1** sale. Double-submit guards for procurement (place and receive), institution verify and POS completion are covered by e2e.
+- **Reset demo:** covered by `patient-donor-profile.spec` (7 assertions).
+- **Lifecycle:** 6 SPA cycles of orders → results map → orders. Leaflet instances 1 → 0 each time; window/document listeners 151 ↔ 157 (no growth); live intervals constant at 3 (store ticker etc.).
+
+### Accessibility
+
+- `e2e/a11y.spec.ts`: axe-core 4 (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) on all 20 routes × desktop and mobile Chromium, plus a Bangla pass (home, POS) and a keyboard path on the results map (focus a pin, Enter selects it with `aria-pressed`, focus a cluster, then the zoom control with a visible focus ring). **0 serious or critical violations** remain, apart from the two documented below.
+- Documented exceptions (label-in-name only): (1) the language switch shows "EN / বাং" but is named "Language: English. Switch to Bangla"; (2) the desktop avatar link shows initials but is named "Profile". The visible text is a code or initials, not a label; the names say what the controls do.
+- Excluded from axe: Leaflet tile and shadow panes (decorative raster `img`s from a third party). Pins, clusters, controls and labels are our own elements and stay in scope.
+- Keyboard: map pins and clusters are buttons and controls are reachable; focus handling in the mobile drawer, sheets and dialogs is asserted with `toBeFocused` in the shells, checkout, donor/profile and staff specs.
+
+### Performance (measured)
+
+Measured on this Mac (Apple silicon) with Chromium headless and the static export. The "4× CPU" rows use CDP CPU throttling.
+
+| Measure | Result |
+|---|---|
+| Initial JS, `/patient/` | 10 files, **245 KB** transferred (890 KB decoded) |
+| Initial JS, `/patient/results/` | 12 files, **254 KB** transferred (914 KB decoded) |
+| Map code (Leaflet + supercluster chunk) | 168 KB raw / **49 KB gzip**. **Not** in the `/patient/` initial set and never fetched on home. On results it is fetched lazily after hydration. |
+| Results map load (time to `data-map-ready`) | desktop 1.39 s / mobile 1.37 s; **CLS 0**; long tasks 0 (4× CPU: 1.65 s, 2–3 long tasks, max 104 ms, total ≤ 218 ms) |
+| Map pan/zoom burst (6 drags + 4 wheel zooms) | **CLS 0, 0 long tasks** (also 0 at 4× CPU) |
+| Blood matching while searching (load + widen to 10 km + 3 s) | **CLS 0**; 0 long tasks (4× CPU: load 2 tasks, max 63 ms; widen and search 0) |
+| POS: add 20 items | 20 added in 1.34 s of scripted clicks, **CLS 0, 0 long tasks** (4× CPU: 1.74 s, 0 long tasks) |
+| Home | CLS 0.002 |
+
+### Before / after screenshots
+
+The full sets are kept outside the repo: `scratchpad/shots/baseline-<route>-{390,1440}.png` (34) and `scratchpad/shots/after-<route>-{390,1440}.png` (38, which adds checkout and blood match). Curated WebP pairs (≈0.66 MB in total) are in [`docs/ux-upgrade/`](ux-upgrade/):
+
+| Screen | Before | After |
+|---|---|---|
+| Home 1440 | [before](ux-upgrade/home-1440-before.webp) | [after](ux-upgrade/home-1440-after.webp) |
+| Results 1440 (static image → live map split view) | [before](ux-upgrade/results-1440-before.webp) | [after](ux-upgrade/results-1440-after.webp) |
+| Results map 360 (U8 inset fix) | — | [after](ux-upgrade/results-map-360-after.webp) |
+| Pharmacy details 390 | [before](ux-upgrade/pharmacy-details-390-before.webp) | [after](ux-upgrade/pharmacy-details-390-after.webp) |
+| Blood match 1440 (searching) | [before](ux-upgrade/blood-match-1440-before.webp) (pre-upgrade polish pass) | [after](ux-upgrade/blood-match-1440-after.webp) |
+| POS 1440 | [before](ux-upgrade/pos-1440-before.webp) | [after](ux-upgrade/pos-1440-after.webp) |
+| Orders 390 (empty state looks the same at rest; U6 changes are motion only) | [before](ux-upgrade/orders-390-before.webp) | [after](ux-upgrade/orders-390-after.webp) |
+
+### Remaining limitations
+
+- There is no You → pharmacy line or routing; distances are aerial.
+- Public OSM tiles have no SLA. Real tiles were checked with one manual load per map screen, not in CI.
+- Two documented label-in-name exceptions (language switch, avatar link).
+- The performance numbers are from a fast desktop CPU (plus a 4× throttle), not a real low-end phone.
+
+## Upgrade summary
+
+- **Map library and provider:** Leaflet 1.9.4 (thin hook, no react-leaflet) + supercluster, on OpenStreetMap raster tiles (`tile.openstreetmap.org`, configurable via `NEXT_PUBLIC_MAP_TILE_URL` / `NEXT_PUBLIC_MAP_TILE_ATTRIBUTION`). Loaded lazily (49 KB gzip), never on home; tiles are never cached by the service worker.
+- **Fixture counts:**
+
+  | Entity | Count |
+  |---|---|
+  | Pharmacies | 30 |
+  | Medicine variants | 26 |
+  | Inventory batches | 371 |
+  | Facilities | 7 |
+  | Donors | 50 |
+  | Donor area cells | 16 |
+
+  All records are fictional, on real coordinates around Savar, JU, Dhamrai, Ashulia and Hemayetpur.
+- **Changed routes:**
+  - Live maps: `/patient/results/` (list + map, synced, snap sheet, search this area), `/patient/pharmacy/` (mini-map), `/patient/blood/match/` (facility map, radius, zones, demo controls).
+  - Motion and interaction refinements on every patient, pharmacy and institution route.
+- **PRs:** #23 U3 · #24 U2 · #25 U1 · #26 U5 · #27 U4 · #28 U6 · #29 U7 · #30 U8 (merge commits; branches and worktrees deleted after verification).
 
 ## Execution ledger
 
@@ -103,4 +194,5 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 | U5 · Blood matching map UX | `feature/blood-matching-map-ux` | 4 + checklist | #26 | lint · types · unit 216 · build · e2e 222 passed / 0 failed | fb3a4ef | branch + worktree deleted |
 | U4 · Pharmacy map discovery UX | `feature/pharmacy-map-discovery-ux` | 6 + 1 fix + checklist (+1 merge of main) | #27 | lint · types · build · e2e 230 passed / 0 failed; unit 26 files (Showcase timeout under load, passes alone) | 2683248 | branch + worktree deleted |
 | U6 · Patient workflow motion | `feature/patient-workflow-motion` | 6 + checklist (+1 merge of main) | #28 | lint · types · unit 228 · build · e2e 242 passed / 0 failed | 97bad48 | branch + worktree deleted |
-| U7 · Staff workflow UX | `feature/staff-workflow-ux` | 8 + checklist (+1 merge of main) | #29 | lint · types · unit · build · full e2e (see PR) | see PR | branch + worktree deleted |
+| U7 · Staff workflow UX | `feature/staff-workflow-ux` | 8 + checklist (+1 merge of main) | #29 | lint · types · unit 228 · build · e2e 253 passed / 0 failed | 89a3218 | branch + worktree deleted |
+| U8 · Regression and final polish | `feature/ux-regression-and-final-polish` | 4 + ledger | #30 | lint · types · unit 228 · build · e2e 297 passed / 0 failed (incl. axe a11y) | see PR | branch + worktree deleted |

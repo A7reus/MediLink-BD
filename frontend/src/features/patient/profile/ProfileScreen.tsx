@@ -341,7 +341,7 @@ function RecognitionCardMobile({ donor, onCertificate }: { donor: Donor; onCerti
               <span
                 className={cx(
                   "t-m-label-strong mt-(--ml-space-4)",
-                  earned ? "text-(--ml-text-primary)" : "text-(--ml-text-tertiary)",
+                  earned ? "text-(--ml-text-primary)" : "text-(--ml-text-secondary)",
                 )}
               >
                 {t(`profile.badge.${m.key}` as MessageKey)}

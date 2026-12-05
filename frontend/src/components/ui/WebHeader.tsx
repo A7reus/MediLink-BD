@@ -279,7 +279,7 @@ export function PatientNavDrawer({
           <button
             type="button"
             onClick={onLocationClick}
-            aria-label={`${t("shell.changeLocation")}: ${area}`}
+            aria-label={`${area}. ${t("shell.changeLocation")}`}
             className="t-m-label flex h-[44px] cursor-pointer items-center gap-(--ml-space-8) rounded-(--ml-radius-md) px-(--ml-space-16) text-left text-(--ml-text-primary) hover:bg-(--ml-bg-subtle)"
           >
             <Icon name="location" size={20} className="text-(--ml-icon-secondary)" />

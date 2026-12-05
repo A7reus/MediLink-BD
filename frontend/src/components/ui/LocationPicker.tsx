@@ -24,7 +24,7 @@ export function LocationPicker({
     >
       <Icon name="location" size={18} className="text-(--ml-icon-brand)" />
       <span className="flex flex-col whitespace-nowrap">
-        <span className="t-m-caption text-(--ml-text-secondary)">{caption}</span>
+        <span className="t-m-caption text-(--ml-text-secondary)">{caption}</span>{" "}
         <span className="t-m-label-strong text-(--ml-text-primary)">{area}</span>
       </span>
       <Icon name="chevron-down" size={16} className="text-(--ml-icon-secondary)" />

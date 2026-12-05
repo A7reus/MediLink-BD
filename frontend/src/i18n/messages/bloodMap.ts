@@ -15,6 +15,8 @@ export const bloodMapEn = {
   "bloodMap.zonesTitle": "Donor areas within {km} km",
   "bloodMap.zoneRow": "{name} · ≈ {km} km aerial · {n} eligible",
   "bloodMap.zonesNone": "No eligible volunteers within {km} km right now.",
+  "bloodMap.zonesShow": "Show {n} areas",
+  "bloodMap.zonesHide": "Hide areas",
   "bloodMap.zonesPending":
     "Not broadcast yet. Volunteers are notified only after {facility} verifies the request.",
   "bloodMap.scanning": "Searching within {km} km · {n} eligible notified",
@@ -30,6 +32,7 @@ export const bloodMapEn = {
   "bloodMap.demoHint":
     "Simulates the facility and volunteers for this demo, using the same actions as the institution portal and donor app.",
   "bloodMap.demoVerify": "Verify as the facility",
+  "bloodMap.demoPortal": "Or verify it in the Institution portal (role switch)",
   "bloodMap.demoRespond": "Next volunteer responds",
   "bloodMap.demoWithdraw": "Simulate a withdrawal",
   "bloodMap.demoConfirm": "Confirm a donation as the facility",
@@ -57,6 +60,8 @@ export const bloodMapBn: Record<keyof typeof bloodMapEn, string> = {
   "bloodMap.zonesTitle": "{km} কিমির মধ্যে রক্তদাতা এলাকা",
   "bloodMap.zoneRow": "{name} · ≈ {km} কিমি সরলরৈখিক · {n} জন যোগ্য",
   "bloodMap.zonesNone": "এই মুহূর্তে {km} কিমির মধ্যে কোনো যোগ্য স্বেচ্ছাসেবী নেই।",
+  "bloodMap.zonesShow": "{n}টি এলাকা দেখুন",
+  "bloodMap.zonesHide": "এলাকাগুলো লুকান",
   "bloodMap.zonesPending":
     "এখনো কাউকে জানানো হয়নি। {facility} অনুরোধ যাচাই করার পরই স্বেচ্ছাসেবীদের জানানো হবে।",
   "bloodMap.scanning": "{km} কিমির মধ্যে খোঁজা হচ্ছে · {n} জন যোগ্যকে জানানো হয়েছে",
@@ -72,6 +77,7 @@ export const bloodMapBn: Record<keyof typeof bloodMapEn, string> = {
   "bloodMap.demoHint":
     "এই ডেমোর জন্য কেন্দ্র ও স্বেচ্ছাসেবীদের কাজ অনুকরণ করে — প্রতিষ্ঠান পোর্টাল ও রক্তদাতা অ্যাপের একই কাজ ব্যবহার করে।",
   "bloodMap.demoVerify": "কেন্দ্র হিসেবে যাচাই করুন",
+  "bloodMap.demoPortal": "অথবা ইনস্টিটিউশন পোর্টালে যাচাই করুন (রোল বদলে)",
   "bloodMap.demoRespond": "পরের স্বেচ্ছাসেবী সাড়া দিন",
   "bloodMap.demoWithdraw": "সরে যাওয়া অনুকরণ করুন",
   "bloodMap.demoConfirm": "কেন্দ্র হিসেবে রক্তদান নিশ্চিত করুন",
