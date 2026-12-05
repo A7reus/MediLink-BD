@@ -225,7 +225,7 @@ export function ProcurementScreen() {
               />
             </label>
           </div>
-          <div className="overflow-x-auto rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)">
+          <div className="relative overflow-x-auto rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)">
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">{t("ph.po.catalogTitle", { name: distributor.name })}</caption>
               <thead>
@@ -329,7 +329,7 @@ export function ProcurementScreen() {
           <h2 id="po-hist" className="t-s-label m-0 text-(--ml-text-secondary)">
             {t("ph.po.history")}
           </h2>
-          <div className="overflow-x-auto rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)">
+          <div className="relative overflow-x-auto rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)">
             {hydrated && state.purchaseOrders.length > 0 ? (
               <table className="w-full border-collapse text-left">
                 <caption className="sr-only">{t("ph.po.history")}</caption>

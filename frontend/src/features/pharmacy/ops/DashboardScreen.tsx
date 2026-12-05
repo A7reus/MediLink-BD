@@ -217,7 +217,7 @@ export function DashboardScreen() {
                 </Link>
               }
             />
-            <div className="mt-(--ml-space-12) overflow-hidden rounded-(--ml-radius-sm) border border-(--ml-border-staff)">
+            <div className="relative mt-(--ml-space-12) overflow-hidden rounded-(--ml-radius-sm) border border-(--ml-border-staff)">
               <Table caption={t("ph.att.title")}>
                 <thead>
                   <tr>

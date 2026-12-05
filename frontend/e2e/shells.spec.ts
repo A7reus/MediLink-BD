@@ -98,7 +98,8 @@ test.describe("direct load of every route", () => {
         await expect(page.getByRole("button", { name: "Open navigation" })).toBeVisible();
       } else {
         await expect(sidebar).toBeVisible();
-        expect((await sidebar.boundingBox())?.width).toBe(232);
+        // P02 POS (24:83) keeps the 64px icon rail at every desktop width.
+        expect((await sidebar.boundingBox())?.width).toBe(path === "/pharmacy/pos/" ? 64 : 232);
         await expect(sidebar.getByRole("link", { name: new RegExp(`^${h1}`) })).toHaveAttribute(
           "aria-current",
           "page",

@@ -272,7 +272,7 @@ export function PosScreen() {
             role="tabpanel"
             id={`pos-panel-${tab}`}
             aria-labelledby={`pos-tab-${tab}`}
-            className="overflow-x-auto rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)"
+            className="relative overflow-x-auto rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)"
           >
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">{t(`ph.pos.tab.${tab}`)}</caption>
