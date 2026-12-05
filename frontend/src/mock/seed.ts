@@ -880,23 +880,6 @@ function bloodRequests(now: number): { requests: BloodRequest[]; responses: Dono
         { at: now - 26 * HOUR, kind: "rejected", text: "Rejected · duplicate request" },
       ],
     },
-    // I03 (27:2): REQ-2412 is waiting for facility verification at seed time (submitted 6:08 pm,
-    // needed by 9:00 pm). The demo patient's own next request gets a fresh id (counters.request).
-    {
-      ...base,
-      id: "REQ-2412",
-      requester: "R*** A***",
-      group: "B+",
-      component: "red_cells",
-      units: 2,
-      urgency: "urgent",
-      ward: "Medicine ward (demo)",
-      neededBy: now + 2 * HOUR + 48 * MIN,
-      status: "pending_verification",
-      createdAt: now - 4 * MIN,
-      notified: 0,
-      events: [{ at: now - 4 * MIN, kind: "submitted", text: "Request submitted" }],
-    },
   ];
   const responses: DonorResponse[] = [
     {
@@ -971,7 +954,7 @@ export function createSeed(now: number): DemoState {
   return {
     schemaVersion: SCHEMA_VERSION,
     seededAt: now,
-    counters: { order: 1042, invoice: 391, po: 418, request: 2413, seq: 1 },
+    counters: { order: 1042, invoice: 391, po: 418, request: 2412, seq: 1 },
     variants: VARIANTS,
     pharmacies: PHARMACIES,
     batches: batches(now),
