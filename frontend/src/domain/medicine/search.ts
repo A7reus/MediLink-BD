@@ -202,3 +202,85 @@ export function suggestRadius(
 export function pharmaciesWithStock(state: DemoState, variantId: Id, now: number): number {
   return state.pharmacies.filter((p) => stockLevel(state, p.id, variantId, now).available > 0).length;
 }
+
+// ---------------------------------------------------------------- patient home (U01) / search preview (U02)
+
+export interface NearbyPharmacy {
+  pharmacy: Pharmacy;
+  /** Minutes since this pharmacy's stock last synced (seeded age, or real age after a demo change). */
+  syncMinutes: number;
+  stale: boolean;
+}
+
+/** Latest stock change of a pharmacy across all its listings. */
+export function lastStockUpdate(state: DemoState, pharmacyId: Id): number {
+  let at = 0;
+  for (const b of state.batches) if (b.pharmacyId === pharmacyId) at = Math.max(at, b.updatedAt);
+  return at;
+}
+
+/** Closest pharmacies with their live stock-sync age (U01 "Nearby pharmacies"). */
+export function nearbyPharmacies(state: DemoState, now: number, limit = 3): NearbyPharmacy[] {
+  return [...state.pharmacies]
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, limit)
+    .map((pharmacy) => {
+      const syncMinutes = minutesSinceSync(state, pharmacy, lastStockUpdate(state, pharmacy.id), now);
+      return { pharmacy, syncMinutes, stale: syncMinutes > STALE_MINUTES };
+    });
+}
+
+export interface StockShortcut {
+  variant: MedicineVariant;
+  /** Pharmacies with any available (unreserved, unexpired) stock. */
+  pharmacies: number;
+  /** Lowest price per sale unit among those pharmacies (paisa), or null if none. */
+  fromPrice: number | null;
+}
+
+/** "In stock near you" shortcuts — counts and prices recomputed from shared stock. */
+export function stockShortcuts(state: DemoState, variantIds: Id[], now: number): StockShortcut[] {
+  const out: StockShortcut[] = [];
+  for (const id of variantIds) {
+    const variant = state.variants.find((v) => v.id === id);
+    if (!variant) continue;
+    let pharmacies = 0;
+    let fromPrice: number | null = null;
+    for (const p of state.pharmacies) {
+      const level = stockLevel(state, p.id, id, now);
+      if (level.available <= 0) continue;
+      pharmacies++;
+      if (level.price !== null)
+        fromPrice = fromPrice === null ? level.price : Math.min(fromPrice, level.price);
+    }
+    out.push({ variant, pharmacies, fromPrice });
+  }
+  return out;
+}
+
+export interface StockPreview {
+  /** Pharmacies with the full quantity inside the chosen radius. */
+  fullInRadius: number;
+  /** Pharmacies with the full quantity inside the widest radius. */
+  fullWithinMax: number;
+  /** Pharmacies with only part of the quantity inside the chosen radius. */
+  partialInRadius: number;
+  maxRadiusKm: number;
+}
+
+/** U02 web "Preview near Savar" line: how the results screen will look before searching. */
+export function stockPreview(
+  state: DemoState,
+  q: Pick<StockQuery, "variantId" | "qty" | "radiusKm">,
+  now: number,
+  maxRadiusKm = 20,
+): StockPreview {
+  const near = findStock(state, { ...q, filters: {} }, now);
+  const wide = findStock(state, { ...q, radiusKm: Math.max(maxRadiusKm, q.radiusKm), filters: {} }, now);
+  return {
+    fullInRadius: near.filter((r) => r.level === "full").length,
+    fullWithinMax: wide.filter((r) => r.level === "full").length,
+    partialInRadius: near.filter((r) => r.level === "partial").length,
+    maxRadiusKm: Math.max(maxRadiusKm, q.radiusKm),
+  };
+}

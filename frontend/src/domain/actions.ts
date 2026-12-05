@@ -2,7 +2,7 @@ import * as blood from "./blood/blood";
 import { type Ctx, ok, type Result } from "./core";
 import * as orders from "./medicine/orders";
 import * as ops from "./medicine/pharmacy-ops";
-import type { DemoState, Id, Locale, PatientProfile, Plan } from "./types";
+import type { DemoState, Id, Locale, PatientProfile, Plan, RecentSearchDetail } from "./types";
 
 /** Every state change in the demo is one of these actions (API-shaped, serialisable). */
 export type Action =
@@ -33,7 +33,11 @@ export type Action =
       };
     }
   | { type: "profile/locale"; locale: Locale }
-  | { type: "profile/recent-search"; term: string };
+  | { type: "profile/recent-search"; term: string; detail?: RecentSearchDetail }
+  | { type: "profile/clear-recent" };
+
+/** Recent searches kept on the profile (U01 chips, U02 web panel). */
+export const MAX_RECENT_SEARCHES = 4;
 
 export function applyAction(state: DemoState, action: Action, ctx: Ctx): Result {
   switch (action.type) {
@@ -89,12 +93,20 @@ export function applyAction(state: DemoState, action: Action, ctx: Ctx): Result 
     case "profile/recent-search": {
       const term = action.term.trim();
       if (!term) return ok(state);
-      const recent = [
-        term,
-        ...state.profile.recentSearches.filter((t) => t.toLowerCase() !== term.toLowerCase()),
-      ].slice(0, 4);
-      return ok({ ...state, profile: { ...state.profile, recentSearches: recent } });
+      const key = term.toLowerCase();
+      const recent = [term, ...state.profile.recentSearches.filter((t) => t.toLowerCase() !== key)].slice(
+        0,
+        MAX_RECENT_SEARCHES,
+      );
+      const kept = new Set(recent.map((t) => t.toLowerCase()));
+      const details: Record<string, RecentSearchDetail> = {};
+      for (const [k, v] of Object.entries(state.profile.recentDetails ?? {})) if (kept.has(k)) details[k] = v;
+      if (action.detail) details[key] = action.detail;
+      else delete details[key];
+      return ok({ ...state, profile: { ...state.profile, recentSearches: recent, recentDetails: details } });
     }
+    case "profile/clear-recent":
+      return ok({ ...state, profile: { ...state.profile, recentSearches: [], recentDetails: {} } });
   }
 }
 
