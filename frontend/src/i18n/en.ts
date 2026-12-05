@@ -13,6 +13,7 @@ import { donorEn } from "./messages/donor";
 import { bloodEn } from "./messages/blood";
 import { bloodMapEn } from "./messages/bloodMap";
 import { geoMapEn } from "./messages/geoMap";
+import { staffUxEn } from "./messages/staffUx";
 import { pharmacyMapEn } from "./messages/pharmacyMap";
 
 export const en = {
@@ -746,6 +747,7 @@ export const en = {
   ...bloodEn,
   ...pharmacyInvEn,
   ...geoMapEn,
+  ...staffUxEn,
   ...pharmacyMapEn,
   ...bloodMapEn,
 } as const;

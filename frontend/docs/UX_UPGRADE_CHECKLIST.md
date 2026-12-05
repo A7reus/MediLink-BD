@@ -66,12 +66,12 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 
 ## U7 · Staff workflow UX — `feature/staff-workflow-ux`
 
-- [ ] POS: keyboard-first search and scan simulation, instant cart insert/qty change, stable totals, clear stock failures, receipt transition (fast, no cinematic motion)
-- [ ] Inventory: changed stock values highlight subtly, preserved scroll/selection, predictable filter/sort, adjustment feedback
-- [ ] Online orders: action feedback and queue transitions; patient tracking reflects changes
-- [ ] Procurement: clear supplier comparison, confirmation and receipt (no duplicate receipt)
-- [ ] Analytics/plan: restrained chart value transitions, tabular numbers, responsive tooltips
-- [ ] Institution: indicators update without layout jumps; verify/reject/confirm feedback; inventory adjustment confirmation
+- [x] POS: keyboard-first search and scan simulation, instant cart insert/qty change, stable totals, clear stock failures, receipt transition (fast, no cinematic motion)
+- [x] Inventory: changed stock values highlight subtly, preserved scroll/selection, predictable filter/sort, adjustment feedback
+- [x] Online orders: action feedback and queue transitions; patient tracking reflects changes
+- [x] Procurement: clear supplier comparison, confirmation and receipt (no duplicate receipt)
+- [x] Analytics/plan: restrained chart value transitions, tabular numbers, responsive tooltips
+- [x] Institution: indicators update without layout jumps; verify/reject/confirm feedback; inventory adjustment confirmation
 
 ## U8 · Regression and final polish — `feature/ux-regression-and-final-polish`
 
@@ -102,4 +102,5 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 | U1 · UX audit and motion foundation | `feature/ux-audit-and-motion-foundation` | 7 (+1 merge of main) | #25 | lint · types · unit 211 · build · e2e 214 passed / 0 failed (after merging main) | 1c568a9 | branch + worktree deleted |
 | U5 · Blood matching map UX | `feature/blood-matching-map-ux` | 4 + checklist | #26 | lint · types · unit 216 · build · e2e 222 passed / 0 failed | fb3a4ef | branch + worktree deleted |
 | U4 · Pharmacy map discovery UX | `feature/pharmacy-map-discovery-ux` | 6 + 1 fix + checklist (+1 merge of main) | #27 | lint · types · build · e2e 230 passed / 0 failed; unit 26 files (Showcase timeout under load, passes alone) | 2683248 | branch + worktree deleted |
-| U6 · Patient workflow motion | `feature/patient-workflow-motion` | 6 + checklist (+1 merge of main) | #28 | lint · types · unit · build · full e2e (see PR) | see PR | branch + worktree deleted |
+| U6 · Patient workflow motion | `feature/patient-workflow-motion` | 6 + checklist (+1 merge of main) | #28 | lint · types · unit 228 · build · e2e 242 passed / 0 failed | 97bad48 | branch + worktree deleted |
+| U7 · Staff workflow UX | `feature/staff-workflow-ux` | 8 + checklist (+1 merge of main) | #29 | lint · types · unit · build · full e2e (see PR) | see PR | branch + worktree deleted |

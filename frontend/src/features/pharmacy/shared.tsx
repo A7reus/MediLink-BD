@@ -32,10 +32,13 @@ export function FilterSelect<V extends string>({
   value,
   options,
   onChange,
+  active = false,
   className,
 }: {
   label: string;
   display: ReactNode;
+  /** Non-default value: brand outline so the active filter is visible at a glance. */
+  active?: boolean;
   icon?: IconName;
   value: V;
   options: Array<{ value: V; label: string }>;
@@ -45,12 +48,15 @@ export function FilterSelect<V extends string>({
   return (
     <span
       className={cx(
-        "relative inline-flex h-[36px] shrink-0 items-center gap-(--ml-space-8) rounded-(--ml-radius-md) border border-(--ml-border-strong) bg-(--ml-bg-base) px-(--ml-space-12) whitespace-nowrap text-(--ml-text-primary) focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--ml-border-focus) hover:bg-(--ml-bg-staff-subtle)",
+        "relative inline-flex h-[36px] shrink-0 items-center gap-(--ml-space-8) rounded-(--ml-radius-md) border px-(--ml-space-12) whitespace-nowrap text-(--ml-text-primary) focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--ml-border-focus) hover:bg-(--ml-bg-staff-subtle)",
+        active
+          ? "border-(--ml-border-brand) bg-(--ml-bg-brand-faint)"
+          : "border-(--ml-border-strong) bg-(--ml-bg-base)",
         className,
       )}
     >
       <Icon name={icon} size={16} className="text-(--ml-icon-secondary)" />
-      <span aria-hidden className="t-d-label">
+      <span aria-hidden className="t-d-label" data-active={active || undefined}>
         {display}
       </span>
       <select

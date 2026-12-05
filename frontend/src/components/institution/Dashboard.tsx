@@ -22,7 +22,7 @@ import { MY_INSTITUTION_ID } from "@/mock/seed";
 import { useNow } from "@/store/DemoProvider";
 import { useDemoState, useHydrated } from "@/store/demo-store";
 import { clockTime, componentLabel, dayKind, dayTime, longDate, relativeUntil, unitsLabel } from "./format";
-import { Card, FlagBadge, GroupTile, displayGroup, requestStatus, StatusBadge } from "./shared";
+import { Card, FlagBadge, GroupTile, displayGroup, LiveCount, requestStatus, StatusBadge } from "./shared";
 
 const LINK =
   "t-s-button inline-flex items-center gap-[6px] rounded-(--ml-radius-sm) px-(--ml-space-8) py-[6px] text-(--ml-text-brand) no-underline hover:bg-(--ml-bg-brand-faint)";
@@ -140,14 +140,14 @@ export function InstitutionDashboard() {
           <Kpi
             className="min-w-0!"
             label={t("inst.dash.kpiActive")}
-            value={formatNumber(view.open.length, locale)}
+            value={<LiveCount value={view.open.length} locale={locale} />}
             tone={view.urgentToday > 0 ? "critical" : "default"}
             meta={t("inst.dash.kpiActiveMeta", { n: view.urgentToday })}
           />
           <Kpi
             className="min-w-0!"
             label={t("inst.dash.kpiPending")}
-            value={formatNumber(view.pending.length, locale)}
+            value={<LiveCount value={view.pending.length} locale={locale} />}
             tone={view.pending.length > 0 ? "warning" : "default"}
             meta={
               firstPending
@@ -161,19 +161,19 @@ export function InstitutionDashboard() {
           <Kpi
             className="min-w-0!"
             label={t("inst.dash.kpiSearching")}
-            value={formatNumber(view.searching.length, locale)}
+            value={<LiveCount value={view.searching.length} locale={locale} />}
             meta={t("inst.dash.kpiSearchingMeta")}
           />
           <Kpi
             className="min-w-0!"
             label={t("inst.dash.kpiAccepted")}
-            value={formatNumber(view.committed, locale)}
+            value={<LiveCount value={view.committed} locale={locale} />}
             meta={t("inst.dash.kpiAcceptedMeta")}
           />
           <Kpi
             className="min-w-0!"
             label={t("inst.dash.kpiConfirmed")}
-            value={formatNumber(view.confirmedToday, locale)}
+            value={<LiveCount value={view.confirmedToday} locale={locale} />}
             meta={t("inst.dash.kpiConfirmedMeta")}
           />
         </div>
@@ -300,7 +300,7 @@ export function InstitutionDashboard() {
                           alert ? "text-(--ml-status-warning-fg)" : "text-(--ml-text-primary)",
                         )}
                       >
-                        {formatNumber(g.available, locale)}
+                        <LiveCount value={g.available} locale={locale} />
                       </span>
                       <span className="t-s-caption w-[92px] whitespace-nowrap text-(--ml-text-secondary)">
                         {t("inst.dash.stockMeta", { r: g.reserved, p: g.pendingScreening })}

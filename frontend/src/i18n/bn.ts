@@ -6,6 +6,7 @@ import { bloodBn } from "./messages/blood";
 import { pharmacyInvBn } from "./messages/pharmacyInv";
 import { bloodMapBn } from "./messages/bloodMap";
 import { geoMapBn } from "./messages/geoMap";
+import { staffUxBn } from "./messages/staffUx";
 import { pharmacyMapBn } from "./messages/pharmacyMap";
 
 /**
@@ -733,6 +734,7 @@ export const bn: Messages = {
   ...bloodBn,
   ...pharmacyInvBn,
   ...geoMapBn,
+  ...staffUxBn,
   ...pharmacyMapBn,
   ...bloodMapBn,
 };

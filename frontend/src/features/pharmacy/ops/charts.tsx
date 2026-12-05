@@ -1,5 +1,6 @@
 "use client";
 
+import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useLocale } from "@/i18n";
 
 /**
@@ -8,6 +9,11 @@ import { useLocale } from "@/i18n";
  */
 const AXIS = "var(--ml-text-secondary)";
 const GRID = "var(--ml-border-staff)";
+/** Value changes (range switch, new data) glide; first paint and reduced motion are static. */
+const DATA_TRANSITION_RECT = {
+  transition: "y var(--ml-dur-data) var(--ml-ease-out), height var(--ml-dur-data) var(--ml-ease-out)",
+};
+const DATA_TRANSITION_PATH = { transition: "d var(--ml-dur-data) var(--ml-ease-out)" };
 
 export function BarChart({
   values,
@@ -71,6 +77,7 @@ export function BarChart({
               width={barW}
               height={Math.max(0, top + plotH - y(Math.min(v, max)))}
               fill={last ? "var(--ml-bg-brand)" : "var(--ml-teal-100)"}
+              style={DATA_TRANSITION_RECT}
             />
             {(showValues || (last && valueLabel)) && (
               <text
@@ -113,7 +120,10 @@ export function LineChart({
   xLabels,
   forecastLabel,
   label,
+  tooltip,
 }: {
+  /** Point tooltip for pointer and keyboard (← → Home End on the focused chart). */
+  tooltip?: { pointLabel: (i: number) => string; formatValue: (v: number) => string; hint: string };
   actual: number[];
   previous: number[];
   forecast: number[];
@@ -140,7 +150,9 @@ export function LineChart({
   const path = (vals: number[], offset = 0) =>
     vals.map((v, i) => `${i ? "L" : "M"}${x(i + offset).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const todayX = x(actual.length - 1);
-  return (
+  const tipId = useId();
+  const [active, setActive] = useState<number | null>(null);
+  const svg = (
     <svg
       role="img"
       aria-label={label}
@@ -165,7 +177,13 @@ export function LineChart({
         strokeWidth={1.5}
         strokeDasharray="5 3"
       />
-      <path d={path(actual)} fill="none" stroke="var(--ml-bg-brand)" strokeWidth={2} />
+      <path
+        d={path(actual)}
+        fill="none"
+        stroke="var(--ml-bg-brand)"
+        strokeWidth={2}
+        style={DATA_TRANSITION_PATH}
+      />
       <path
         d={path([actual[actual.length - 1], ...forecast], actual.length - 1)}
         fill="none"
@@ -198,6 +216,78 @@ export function LineChart({
           {text}
         </text>
       ))}
+      {active !== null && (
+        <g aria-hidden data-testid="chart-cursor">
+          <line x1={x(active)} x2={x(active)} y1={top} y2={top + plotH} stroke="var(--ml-border-focus)" />
+          <circle
+            cx={x(active)}
+            cy={y(actual[active])}
+            r={4}
+            fill="var(--ml-bg-base)"
+            stroke="var(--ml-bg-brand)"
+            strokeWidth={2}
+          />
+        </g>
+      )}
     </svg>
+  );
+  if (!tooltip) return svg;
+  const last = actual.length - 1;
+  const clamp = (i: number) => Math.max(0, Math.min(last, i));
+  const onKey = (e: KeyboardEvent) => {
+    const cur = active ?? last;
+    const next =
+      e.key === "ArrowLeft"
+        ? cur - 1
+        : e.key === "ArrowRight"
+          ? cur + 1
+          : e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? last
+              : null;
+    if (next === null) return;
+    e.preventDefault();
+    setActive(clamp(next));
+  };
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const vx = ((e.clientX - r.left) / r.width) * W;
+    setActive(clamp(Math.round(((vx - left) / plotW) * Math.max(1, n - 1))));
+  };
+  const text = active === null ? "" : `${tooltip.pointLabel(active)}: ${tooltip.formatValue(actual[active])}`;
+  const pct = active === null ? 0 : (x(active) / W) * 100;
+  return (
+    <div
+      className="focus-visible:shadow-ml-focus relative rounded-(--ml-radius-sm) outline-none"
+      tabIndex={0}
+      role="group"
+      aria-label={`${label}. ${tooltip.hint}`}
+      aria-describedby={tipId}
+      data-testid="chart-daily"
+      onKeyDown={onKey}
+      onFocus={() => setActive((a) => a ?? last)}
+      onBlur={() => setActive(null)}
+      onPointerMove={onMove}
+      onPointerLeave={() => setActive(null)}
+    >
+      {svg}
+      <p id={tipId} role="status" aria-live="polite" className="sr-only">
+        {text}
+      </p>
+      {active !== null && (
+        <div
+          aria-hidden
+          data-testid="chart-tooltip"
+          className="t-s-caption pointer-events-none absolute top-0 z-10 rounded-(--ml-radius-xs) bg-(--ml-bg-inverse) px-(--ml-space-8) py-[4px] whitespace-nowrap text-(--ml-text-on-brand) tabular-nums"
+          style={{
+            left: `${pct}%`,
+            transform: `translateX(${pct > 70 ? "-100%" : pct < 20 ? "0" : "-50%"})`,
+          }}
+        >
+          {text}
+        </div>
+      )}
+    </div>
   );
 }

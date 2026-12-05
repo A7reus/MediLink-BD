@@ -137,6 +137,7 @@ test.describe("P05 procurement", () => {
     const panel = screen.getByTestId("po-panel");
     await expect(panel.getByTestId("po-total")).toHaveText("৳1,380");
     await panel.getByRole("button", { name: "Place purchase order (mock)" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Place order" }).click();
     await expect(panel.getByRole("heading", { name: "PO-DEMO-0418" })).toBeVisible();
     await expect(panel.getByText("Placed", { exact: true })).toBeVisible();
     await panel.getByRole("button", { name: "Receive stock…" }).click();

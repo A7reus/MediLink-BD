@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
+import { Toast, ToastRegion } from "@/components/ui/Toast";
 import { formatBDT } from "@/domain/core";
 import { stockRows } from "@/domain/medicine/pharmacy-insights";
 import { poTotals } from "@/domain/medicine/pharmacy-ops";
@@ -42,10 +43,21 @@ export function ProcurementScreen() {
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [receiving, setReceiving] = useState(false);
+  const [confirmPlace, setConfirmPlace] = useState(false);
+  const [toast, setToast] = useState<{ text: string; n: number } | null>(null);
+  // Synchronous guards: a second click (or Enter) before React re-renders never re-submits.
+  const placingRef = useRef(false);
+  const receivingRef = useRef(false);
   const tokenRef = useRef("");
   useEffect(() => {
     tokenRef.current = newToken();
   }, []);
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 4000);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+  const showToast = (text: string) => setToast((p) => ({ text, n: (p?.n ?? 0) + 1 }));
 
   const distributor = state.distributors.find((d) => d.id === distributorId)!;
   const rows = useMemo(() => stockRows(state, MY_PHARMACY_ID, now), [state, now]);
@@ -69,6 +81,27 @@ export function ProcurementScreen() {
   const item = (id: string) => state.catalog.find((c) => c.id === id)!;
   const minText = (m: number) => money(m);
 
+  // Supplier comparison from the seeded catalog: cheapest per-unit price per variant, fastest
+  // lead time and lowest minimum order across distributors.
+  const bestUnitPrice = useMemo(() => {
+    const best = new Map<string, { perUnit: number; catalogItemId: string; offers: number }>();
+    for (const c of state.catalog) {
+      const perUnit = c.pricePerPack / c.unitsPerPack;
+      const cur = best.get(c.variantId);
+      if (!cur) best.set(c.variantId, { perUnit, catalogItemId: c.id, offers: 1 });
+      else
+        best.set(c.variantId, {
+          ...(perUnit < cur.perUnit ? { perUnit, catalogItemId: c.id } : cur),
+          offers: cur.offers + 1,
+        });
+    }
+    return best;
+  }, [state.catalog]);
+  const fastestLead = Math.min(...state.distributors.map((d) => d.leadDays));
+  const lowestMin = Math.min(...state.distributors.map((d) => d.minOrder));
+  const etaText = (leadDays: number) =>
+    leadDays <= 1 ? t("ph.po.tomorrow") : t("ph.po.inDays", { days: leadDays });
+
   const add = (c: CatalogItem) => {
     setError(null);
     setActivePo(null);
@@ -82,6 +115,8 @@ export function ProcurementScreen() {
     );
 
   const place = async () => {
+    if (placingRef.current) return;
+    placingRef.current = true;
     setBusy(true);
     setError(null);
     const token = tokenRef.current;
@@ -92,20 +127,26 @@ export function ProcurementScreen() {
       lines,
     });
     setBusy(false);
+    setConfirmPlace(false);
+    placingRef.current = false;
     if (!res.ok) return setError(res.error.message);
     const placed = res.state.purchaseOrders[0];
     setActivePo(placed.id);
     setLines([]);
     tokenRef.current = newToken();
+    showToast(t("ph.po.placedToast", { id: placed.id, name: distributor.name }));
   };
 
   const receive = async () => {
-    if (!po) return;
+    if (!po || po.status !== "placed" || receivingRef.current) return;
+    receivingRef.current = true;
     setReceiving(true);
     const res = await api.receivePurchaseOrder(po.id);
     setReceiving(false);
     setConfirm(false);
+    receivingRef.current = false;
     if (!res.ok) setError(res.error.message);
+    else showToast(t("ph.po.receivedToast", { id: po.id }));
   };
 
   const timeFmt = (at: number) =>
@@ -175,6 +216,8 @@ export function ProcurementScreen() {
           >
             {state.distributors.map((d) => {
               const selected = d.id === distributorId;
+              const fastest = d.leadDays === fastestLead;
+              const cheapestMin = d.minOrder === lowestMin;
               return (
                 <button
                   key={d.id}
@@ -201,6 +244,12 @@ export function ProcurementScreen() {
                   <span className="t-s-caption text-(--ml-text-secondary)">
                     {t("ph.po.dirMeta", { city: d.city, lead: d.leadLabel, min: minText(d.minOrder) })}
                   </span>
+                  {(fastest || cheapestMin) && (
+                    <span className="mt-(--ml-space-8) flex flex-wrap gap-(--ml-space-4)">
+                      {fastest && <Pill tone="info">{t("ph.po.fastest")}</Pill>}
+                      {cheapestMin && <Pill tone="info">{t("ph.po.lowestMin")}</Pill>}
+                    </span>
+                  )}
                   <Pill tone={d.badge.startsWith("Authorized") ? "success" : "neutral"} className="mt-auto">
                     {d.badge}
                   </Pill>
@@ -287,8 +336,34 @@ export function ProcurementScreen() {
                       <td className="t-s-numeric px-[10px] text-right whitespace-nowrap text-(--ml-text-primary)">
                         {packs(c, c.minPacks)}
                       </td>
-                      <td className="t-s-numeric px-[10px] text-right text-(--ml-text-primary)">
-                        {money(c.pricePerPack)}
+                      <td className="px-[10px] text-right">
+                        <span className="t-s-numeric block text-(--ml-text-primary)">
+                          {money(c.pricePerPack)}
+                        </span>
+                        {(() => {
+                          const best = bestUnitPrice.get(c.variantId);
+                          if (!best || best.offers < 2) return null;
+                          if (best.catalogItemId === c.id)
+                            return (
+                              <span
+                                className="t-s-caption block whitespace-nowrap text-(--ml-status-success-fg)"
+                                data-testid={`po-best-${c.variantId}`}
+                                title={t("ph.po.bestPriceNamed", { name })}
+                              >
+                                {t("ph.po.bestPrice")}
+                              </span>
+                            );
+                          const other = item(best.catalogItemId);
+                          const otherD = state.distributors.find((d) => d.id === other.distributorId);
+                          return (
+                            <span className="t-s-caption block truncate text-(--ml-text-secondary)">
+                              {t("ph.po.cheaperAt", {
+                                price: money(Math.round(best.perUnit * c.unitsPerPack)),
+                                name: otherD?.name.split(" ")[0] ?? "",
+                              })}
+                            </span>
+                          );
+                        })()}
                       </td>
                       <td
                         className={cx(
@@ -547,7 +622,7 @@ export function ProcurementScreen() {
               fullWidth
               disabled={!lines.length || !totals.meetsMinimum}
               loading={busy}
-              onClick={() => void place()}
+              onClick={() => setConfirmPlace(true)}
             >
               {t("ph.po.place")}
             </Button>
@@ -557,10 +632,7 @@ export function ProcurementScreen() {
               <p className="t-s-caption m-0 text-(--ml-text-secondary)">
                 {t("ph.po.statusPlaced", {
                   time: timeFmt(po.placedAt),
-                  eta:
-                    shownDistributor.leadDays <= 1
-                      ? t("ph.po.tomorrow")
-                      : t("ph.po.inDays", { days: shownDistributor.leadDays }),
+                  eta: etaText(shownDistributor.leadDays),
                 })}
               </p>
               <Button
@@ -568,6 +640,7 @@ export function ProcurementScreen() {
                 size="compact"
                 icon="inventory"
                 fullWidth
+                disabled={receiving}
                 onClick={() => setConfirm(true)}
               >
                 {t("ph.po.receive")}
@@ -618,6 +691,31 @@ export function ProcurementScreen() {
       >
         {po ? t("ph.po.receiveBody", { lines: poLinesText(po) }) : null}
       </ConfirmDialog>
+
+      <ConfirmDialog
+        open={confirmPlace && !po && lines.length > 0}
+        onClose={() => setConfirmPlace(false)}
+        tone="info"
+        title={t("ph.po.placeTitle", { name: distributor.name })}
+        confirmLabel={t("ph.po.placeConfirm")}
+        cancelLabel={t("ph.cancel")}
+        confirmIcon="purchase-order"
+        loading={busy}
+        onConfirm={() => void place()}
+      >
+        {t("ph.po.placeBody", {
+          lines: lines
+            .map((l) => {
+              const c = item(l.catalogItemId);
+              return `${medicineName(variant(c.variantId), locale)} × ${packs(c, l.packs)}`;
+            })
+            .join(", "),
+          total: money(totals.total),
+          eta: etaText(distributor.leadDays),
+        })}
+      </ConfirmDialog>
+
+      <ToastRegion>{toast && <Toast key={toast.n}>{toast.text}</Toast>}</ToastRegion>
     </div>
   );
 }
