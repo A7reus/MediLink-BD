@@ -128,7 +128,10 @@ export function ProcurementScreen() {
   const shownTotals = po ? { subtotal: po.subtotal, deliveryFee: po.deliveryFee, total: po.total } : totals;
 
   return (
-    <div data-testid="screen-pharmacy-procurement" className="flex min-h-0 flex-1 flex-col lg:flex-row">
+    <div
+      data-testid="screen-pharmacy-procurement"
+      className="flex min-h-0 flex-1 flex-col lg:flex-row max-sm:[&_button]:min-h-[44px] max-sm:[&_button]:min-w-[44px] max-sm:[&_select]:min-h-[44px]"
+    >
       <div className="flex min-w-0 flex-1 flex-col gap-(--ml-space-12) p-(--ml-space-16) sm:px-(--ml-space-20)">
         {/* Restock suggestions (simulated) */}
         <section
@@ -247,7 +250,7 @@ export function ProcurementScreen() {
                   <th scope="col" className="w-[70px] px-[10px] font-[inherit]">
                     {t("ph.po.col.lead")}
                   </th>
-                  <th scope="col" className="w-[106px] px-[10px] font-[inherit]">
+                  <th scope="col" className="w-[106px] px-[10px] font-[inherit] [&:lang(bn)]:w-[132px]">
                     <span className="sr-only">{t("ph.po.col.action")}</span>
                   </th>
                 </tr>

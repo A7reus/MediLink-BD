@@ -110,7 +110,7 @@ export function AnalyticsScreen() {
   return (
     <div
       data-testid="screen-pharmacy-analytics"
-      className="flex flex-col gap-(--ml-space-16) p-(--ml-space-16) sm:px-(--ml-space-24) sm:py-(--ml-space-20)"
+      className="flex flex-col gap-(--ml-space-16) p-(--ml-space-16) sm:px-(--ml-space-24) sm:py-(--ml-space-20) max-sm:[&_a]:min-h-[44px] max-sm:[&_button]:min-h-[44px] max-sm:[&_button]:min-w-[44px] max-sm:[&_select]:min-h-[44px]"
     >
       <h2 className="sr-only">{t("staff.analytics")}</h2>
       <div className="flex flex-wrap items-center gap-(--ml-space-12)">

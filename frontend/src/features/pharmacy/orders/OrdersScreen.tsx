@@ -80,7 +80,7 @@ export function OrdersScreen() {
     null;
 
   return (
-    <StaffPage className="gap-0 p-0 sm:p-0 xl:flex-row">
+    <StaffPage className="gap-0 p-0 sm:p-0 xl:flex-row max-sm:[&_button]:min-h-[44px] max-sm:[&_button]:min-w-[44px] max-sm:[&_select]:min-h-[44px]">
       <section
         data-testid="screen-pharmacy-orders"
         className="flex min-w-0 flex-1 flex-col gap-(--ml-space-12) p-(--ml-space-16) sm:px-(--ml-space-20)"
@@ -94,7 +94,7 @@ export function OrdersScreen() {
             placeholder={t("ord.searchPlaceholder")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            className="w-full sm:w-[300px] [&_input]:text-[14px] [&>div]:h-[36px]"
+            className="w-full sm:w-[300px] [&_input]:text-[14px] sm:[&>div]:h-[36px]"
           />
           <FilterSelect
             label={t("ord.methodLabel")}
@@ -174,7 +174,7 @@ export function OrdersScreen() {
                           href={`/pharmacy/orders/?id=${o.id}`}
                           scroll={false}
                           aria-current={isSel ? "true" : undefined}
-                          className="text-(--ml-text-primary) hover:underline"
+                          className="text-(--ml-text-primary) hover:underline max-sm:inline-flex max-sm:min-h-[44px] max-sm:items-center"
                         >
                           {o.id}
                         </Link>
