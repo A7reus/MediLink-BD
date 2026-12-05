@@ -80,10 +80,10 @@ export function OrdersScreen() {
     null;
 
   return (
-    <StaffPage className="gap-0 p-0 sm:p-0 xl:flex-row">
+    <StaffPage className="gap-0 p-0 sm:p-0 xl:flex-row max-sm:[&_button]:min-h-[44px] max-sm:[&_button]:min-w-[44px] max-sm:[&_select]:min-h-[44px]">
       <section
         data-testid="screen-pharmacy-orders"
-        className="flex min-w-0 flex-1 flex-col gap-(--ml-space-12) p-(--ml-space-16) sm:p-(--ml-space-24) sm:pr-(--ml-space-20)"
+        className="flex min-w-0 flex-1 flex-col gap-(--ml-space-12) p-(--ml-space-16) sm:px-(--ml-space-20)"
       >
         <h2 className="sr-only">{t("staff.onlineOrders")}</h2>
         <div className="flex flex-wrap items-center gap-(--ml-space-8)">
@@ -94,7 +94,7 @@ export function OrdersScreen() {
             placeholder={t("ord.searchPlaceholder")}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            className="w-full sm:w-[300px] [&_input]:text-[14px] [&>div]:h-[36px]"
+            className="w-full sm:w-[300px] [&_input]:text-[14px] sm:[&>div]:h-[36px]"
           />
           <FilterSelect
             label={t("ord.methodLabel")}
@@ -135,10 +135,12 @@ export function OrdersScreen() {
             <thead>
               <tr>
                 <TableHeaderCell>{t("ord.col.order")}</TableHeaderCell>
-                <TableHeaderCell>{t("ord.col.items")}</TableHeaderCell>
-                <TableHeaderCell>{t("ord.col.method")}</TableHeaderCell>
-                <TableHeaderCell>{t("ord.col.status")}</TableHeaderCell>
-                <TableHeaderCell align="right">{t("ord.col.age")}</TableHeaderCell>
+                <TableHeaderCell className="w-[150px]">{t("ord.col.items")}</TableHeaderCell>
+                <TableHeaderCell className="w-[96px]">{t("ord.col.method")}</TableHeaderCell>
+                <TableHeaderCell className="w-[130px]">{t("ord.col.status")}</TableHeaderCell>
+                <TableHeaderCell align="right" className="w-[64px]">
+                  {t("ord.col.age")}
+                </TableHeaderCell>
               </tr>
             </thead>
             <tbody>
@@ -167,12 +169,12 @@ export function OrdersScreen() {
                         isSel ? "bg-(--ml-bg-brand-faint)" : "hover:bg-(--ml-bg-staff-subtle)",
                       )}
                     >
-                      <TableCell rowHeader kind="strong" className="font-normal">
+                      <TableCell rowHeader kind="strong">
                         <Link
                           href={`/pharmacy/orders/?id=${o.id}`}
                           scroll={false}
                           aria-current={isSel ? "true" : undefined}
-                          className="t-s-table text-(--ml-text-primary) hover:underline"
+                          className="text-(--ml-text-primary) hover:underline max-sm:inline-flex max-sm:min-h-[44px] max-sm:items-center"
                         >
                           {o.id}
                         </Link>
@@ -185,15 +187,11 @@ export function OrdersScreen() {
                       </TableCell>
                       <TableCell>{t(`ord.method.${o.fulfilment}`)}</TableCell>
                       <TableCell>
-                        <Badge
-                          tone={STATUS_TONE[o.status]}
-                          showIcon={false}
-                          className="t-s-table font-normal"
-                        >
+                        <Badge tone={STATUS_TONE[o.status]} showIcon={false}>
                           {t(`ord.st.${o.status}` as MessageKey)}
                         </Badge>
                       </TableCell>
-                      <TableCell kind="numeric" className="font-normal">
+                      <TableCell kind="numeric" className="text-(--ml-text-secondary)">
                         {localizeDigits(ageLabel(o.placedAt, now), locale)}
                       </TableCell>
                     </tr>
@@ -475,16 +473,16 @@ function OrderDetail({ order: o, state, now }: { order: Order; state: DemoState;
   return (
     <div
       data-testid="order-detail"
-      className="flex min-h-full flex-1 flex-col gap-(--ml-space-16) p-(--ml-space-24)"
+      className="flex min-h-full flex-1 flex-col gap-(--ml-space-16) px-(--ml-space-24) py-(--ml-space-20)"
     >
       <div className="flex items-start gap-(--ml-space-12)">
         <div className="flex min-w-0 flex-1 flex-col">
-          <h3 className="t-s-page-title m-0 text-[22px] text-(--ml-text-primary)">{o.id}</h3>
-          <p className="t-s-table m-0 text-(--ml-text-secondary)">
+          <h3 className="t-s-page-title m-0 text-(--ml-text-primary)">{o.id}</h3>
+          <p className="t-s-caption m-0 mt-[2px] text-(--ml-text-secondary)">
             {t("ord.placed", { day, time: time(o.placedAt) })}
           </p>
         </div>
-        <Badge tone={STATUS_TONE[o.status]} showIcon={false} className="t-s-table mt-[4px] font-normal">
+        <Badge tone={STATUS_TONE[o.status]} showIcon={false} className="mt-[4px]">
           <span data-testid="detail-status">{t(`ord.st.${o.status}` as MessageKey)}</span>
         </Badge>
       </div>
@@ -497,14 +495,14 @@ function OrderDetail({ order: o, state, now }: { order: Order; state: DemoState;
             ["ord.payment", t(o.payment === "cod" ? "ord.pay.cod" : "ord.pay.wallet")],
           ] as const
         ).map(([k, val]) => (
-          <div key={k} className="flex min-w-0 flex-col">
-            <dt className="t-s-table text-(--ml-text-secondary)">{t(k)}</dt>
-            <dd className="m-0 text-[14px] leading-[20px] text-(--ml-text-primary)">{val}</dd>
+          <div key={k} className="flex min-w-0 flex-col gap-[2px]">
+            <dt className="t-s-caption text-(--ml-text-secondary)">{t(k)}</dt>
+            <dd className="t-s-table-strong m-0 text-(--ml-text-primary)">{val}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-md) border border-(--ml-border-default) p-(--ml-space-12)">
+      <div className="flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-sm) border border-(--ml-border-staff) p-(--ml-space-12)">
         <div className="flex items-baseline justify-between gap-(--ml-space-12)">
           <span className="t-s-table-strong text-(--ml-text-primary)">
             {t("ord.line", {
@@ -513,7 +511,7 @@ function OrderDetail({ order: o, state, now }: { order: Order; state: DemoState;
               batch: fefo?.batchNo ?? "—",
             })}
           </span>
-          <span className="t-s-numeric font-normal whitespace-nowrap text-(--ml-text-secondary)">
+          <span className="t-s-numeric whitespace-nowrap text-(--ml-text-secondary)">
             {n(item.qty)} × {formatBDT(item.unitPrice)}{" "}
             <span className="text-(--ml-text-primary)">{formatBDT(item.qty * item.unitPrice)}</span>
           </span>
@@ -521,7 +519,7 @@ function OrderDetail({ order: o, state, now }: { order: Order; state: DemoState;
         {o.fulfilment === "courier" && (
           <div className="t-s-table flex justify-between text-(--ml-text-secondary)">
             <span>{t("ord.courierMock")}</span>
-            <span className="t-s-numeric font-normal text-(--ml-text-primary)">{fee}</span>
+            <span className="t-s-numeric text-(--ml-text-primary)">{fee}</span>
           </div>
         )}
         <div className="t-s-table flex justify-between text-(--ml-text-secondary)">
@@ -552,17 +550,17 @@ function OrderDetail({ order: o, state, now }: { order: Order; state: DemoState;
           </div>
         </div>
       ) : (
-        <p className="t-s-table m-0 flex items-center gap-(--ml-space-8) rounded-(--ml-radius-md) bg-(--ml-bg-staff) px-(--ml-space-12) py-(--ml-space-8) text-(--ml-text-primary)">
+        <p className="t-s-table m-0 flex items-center gap-(--ml-space-8) rounded-(--ml-radius-sm) bg-(--ml-bg-staff) px-[10px] py-(--ml-space-8) text-(--ml-text-primary)">
           <Icon name="prescription" size={16} className="text-(--ml-icon-secondary)" />
           {t("ord.rxNotRequired")}
         </p>
       )}
 
-      <div className="flex flex-col gap-(--ml-space-4) rounded-(--ml-radius-md) border border-(--ml-border-default) p-(--ml-space-12)">
+      <div className="flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-sm) border border-(--ml-border-staff) p-(--ml-space-12)">
         <span className="t-s-table-strong flex items-center gap-(--ml-space-8) text-(--ml-text-primary)">
           <Icon
             name={o.fulfilment === "courier" ? "delivery" : "pickup"}
-            size={18}
+            size={16}
             className="text-(--ml-icon-brand)"
           />
           {t(o.fulfilment === "courier" ? "ord.courierTitle" : "ord.pickupTitle")}
@@ -578,7 +576,7 @@ function OrderDetail({ order: o, state, now }: { order: Order; state: DemoState;
       </div>
 
       <section aria-labelledby={`tl-${o.id}`} className="flex flex-col gap-(--ml-space-8)">
-        <h4 id={`tl-${o.id}`} className="t-s-table m-0 text-(--ml-text-secondary)">
+        <h4 id={`tl-${o.id}`} className="t-s-table-header m-0 text-(--ml-text-secondary)">
           {t("ord.statusHeading")}
         </h4>
         <Timeline steps={shownSteps} />
@@ -598,7 +596,7 @@ function OrderDetail({ order: o, state, now }: { order: Order; state: DemoState;
       <RejectDialog
         open={rejectOpen}
         order={o}
-        qtyText={qtyText}
+        unitText={unitLabel(v.unit, item.qty, locale)}
         busy={busy === "reject" || busy === "reject_rx"}
         onClose={() => setRejectOpen(false)}
         onConfirm={async (reason) => {
@@ -628,19 +626,20 @@ const RX_REASONS = ["rxUnclear", "rxMismatch", "other"] as const;
 function RejectDialog({
   open,
   order,
-  qtyText,
+  unitText,
   busy,
   onClose,
   onConfirm,
 }: {
   open: boolean;
   order: Order;
-  qtyText: string;
+  unitText: string;
   busy: boolean;
   onClose: () => void;
   onConfirm: (reason: string) => void;
 }) {
   const t = useT();
+  const locale = useLocale();
   const rx = order.status === "rx_review";
   const options = rx ? RX_REASONS : REASONS;
   const [choice, setChoice] = useState<string>(options[0]);
@@ -672,11 +671,16 @@ function RejectDialog({
         </>
       }
     >
-      <p className="t-s-table m-0">{t("ord.rejectBody", { qty: qtyText })}</p>
+      <p className="t-s-table m-0">
+        {t("ord.rejectBody", {
+          count: formatNumber(order.items[0]?.qty ?? 0, locale),
+          unit: unitText,
+        })}
+      </p>
       <RadioGroup
         name={`reject-${order.id}`}
         legend={<span className="t-s-caption text-(--ml-text-secondary)">{t("ord.reasonLegend")}</span>}
-        className="mt-(--ml-space-16) text-(--ml-text-primary)"
+        className="mt-(--ml-space-16) flex flex-col gap-(--ml-space-8) text-(--ml-text-primary)"
         options={options.map((o) => ({ value: o, label: t(`ord.reason.${o}` as MessageKey) }))}
         value={choice}
         onChange={(v) => {

@@ -110,7 +110,7 @@ export function AnalyticsScreen() {
   return (
     <div
       data-testid="screen-pharmacy-analytics"
-      className="flex flex-col gap-(--ml-space-16) p-(--ml-space-16) sm:p-(--ml-space-24)"
+      className="flex flex-col gap-(--ml-space-16) p-(--ml-space-16) sm:px-(--ml-space-24) sm:py-(--ml-space-20) max-sm:[&_a]:min-h-[44px] max-sm:[&_button]:min-h-[44px] max-sm:[&_button]:min-w-[44px] max-sm:[&_select]:min-h-[44px]"
     >
       <h2 className="sr-only">{t("staff.analytics")}</h2>
       <div className="flex flex-wrap items-center gap-(--ml-space-12)">
@@ -152,7 +152,7 @@ export function AnalyticsScreen() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-(--ml-space-12) sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid grid-cols-1 items-start gap-(--ml-space-12) sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Kpi
           label={t("ph.an.kpiSales", { days: period })}
           value={money(s.total)}
@@ -269,20 +269,20 @@ export function AnalyticsScreen() {
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">{t("ph.an.topTitle")}</caption>
               <thead>
-                <tr className="t-s-table-header h-[36px] bg-(--ml-bg-staff) text-(--ml-text-secondary) uppercase">
+                <tr className="t-s-table-header h-[32px] bg-(--ml-bg-staff) whitespace-nowrap text-(--ml-text-secondary) uppercase">
                   <th scope="col" className="px-(--ml-space-12) font-[inherit]">
                     {t("ph.an.col.product")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) text-right font-[inherit]">
+                  <th scope="col" className="w-[120px] px-(--ml-space-12) text-right font-[inherit]">
                     {t("ph.an.col.units")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) text-right font-[inherit]">
+                  <th scope="col" className="w-[110px] px-(--ml-space-12) text-right font-[inherit]">
                     {t("ph.an.col.sales")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) text-right font-[inherit]">
+                  <th scope="col" className="w-[96px] px-(--ml-space-12) text-right font-[inherit]">
                     {t("ph.an.col.turnover")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) text-right font-[inherit]">
+                  <th scope="col" className="w-[90px] px-(--ml-space-12) text-right font-[inherit]">
                     {t("ph.an.col.onHand")}
                   </th>
                 </tr>
@@ -363,7 +363,7 @@ export function AnalyticsScreen() {
         data-testid="plan-section"
       >
         <PanelTitle id="an-plan" title={t("ph.plan.title")} sub={t("ph.plan.sub")} />
-        <div className="grid grid-cols-1 gap-(--ml-space-16) lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-(--ml-space-16) lg:grid-cols-2">
           <PlanCard
             current={!pro}
             name={t("ph.plan.free")}
@@ -513,7 +513,7 @@ function PlanCard({
       </div>
       <ul className="m-0 flex list-none flex-col gap-[12px] p-0">
         {features.map((f) => (
-          <li key={f} className="t-s-table flex items-center gap-(--ml-space-12) text-(--ml-text-primary)">
+          <li key={f} className="t-s-table flex items-center gap-(--ml-space-8) text-(--ml-text-primary)">
             <Icon name="check" size={16} className="text-(--ml-icon-brand)" />
             {f}
           </li>
@@ -582,7 +582,7 @@ function ProModal({
           <dl className="m-0 flex flex-col gap-(--ml-space-8)">
             {rows.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-(--ml-space-12)">
-                <dt className="t-s-label text-(--ml-text-secondary)">{k}</dt>
+                <dt className="t-s-table text-(--ml-text-secondary)">{k}</dt>
                 <dd className="t-s-numeric m-0 text-right text-(--ml-text-primary)">{v}</dd>
               </div>
             ))}
@@ -617,7 +617,7 @@ function ProModal({
           label={t("ph.plan.ack")}
           checked={ack}
           onChange={(e) => setAck(e.target.checked)}
-          className="t-s-table py-[4px]"
+          className="py-[4px]"
         />
         <div className="flex justify-end gap-(--ml-space-8)">
           <Button variant="secondary" size="compact" onClick={onClose}>
