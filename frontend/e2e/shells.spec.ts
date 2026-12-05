@@ -20,7 +20,7 @@ const PATIENT_ROUTES: Array<[path: string, screen: string, h1: string | [mobile:
   ["/patient/orders/", "orders", "Orders"],
   ["/patient/blood/request/", "blood-request", "Request blood"],
   ["/patient/blood/match/?id=REQ-2412", "blood-match", "Donor matching"],
-  ["/patient/donor/", "donor", "Donor mode"],
+  ["/patient/donor/", "donor", ["Donor mode", "Donor dashboard"]],
   ["/patient/profile/", "profile", "Profile"],
 ];
 
@@ -138,7 +138,10 @@ test.describe("navigation", () => {
       await expect(page.getByRole("link", { name: "Donor mode" })).toHaveAttribute("aria-current", "page");
     }
     await expect(page).toHaveURL(/\/patient\/donor\/$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Donor mode");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      isMobile(page) ? "Donor mode" : "Donor dashboard",
+      { useInnerText: true },
+    );
   });
 
   test("staff: sidebar (or drawer) navigation updates the top-bar title", async ({ page }) => {

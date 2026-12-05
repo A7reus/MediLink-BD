@@ -26,6 +26,11 @@ export type BloodRequestCardProps = {
   onAccept?: () => void;
   onDecline?: () => void;
   accepting?: boolean;
+  declining?: boolean;
+  acceptLabel?: string;
+  declineLabel?: string;
+  /** Accessible name for the group tile (defaults to "Blood group …"). */
+  groupLabel?: string;
   className?: string;
 };
 
@@ -42,6 +47,10 @@ export function BloodRequestCard({
   onAccept,
   onDecline,
   accepting,
+  declining,
+  acceptLabel = "Accept",
+  declineLabel = "Decline",
+  groupLabel,
   className,
 }: BloodRequestCardProps) {
   const accepted = state === "accepted";
@@ -58,7 +67,7 @@ export function BloodRequestCard({
       <div className="flex w-full items-start gap-(--ml-space-12)">
         <span
           role="img"
-          aria-label={`Blood group ${bloodGroupName(group)}`}
+          aria-label={groupLabel ?? `Blood group ${bloodGroupName(group)}`}
           className="t-m-h2 flex size-[56px] shrink-0 items-center justify-center rounded-(--ml-radius-md) bg-(--ml-bg-inverse) text-(--ml-text-on-brand)"
         >
           <span aria-hidden>{group}</span>
@@ -86,11 +95,23 @@ export function BloodRequestCard({
         </p>
       ) : (
         <div className="flex w-full items-start gap-(--ml-space-8)">
-          <Button variant="secondary" className="min-w-0 flex-1" onClick={onDecline}>
-            Decline
+          <Button
+            variant="secondary"
+            className="min-w-0 flex-1"
+            onClick={onDecline}
+            loading={declining}
+            disabled={accepting}
+          >
+            {declineLabel}
           </Button>
-          <Button icon="check" className="min-w-0 flex-1" onClick={onAccept} loading={accepting}>
-            Accept
+          <Button
+            icon="check"
+            className="min-w-0 flex-1"
+            onClick={onAccept}
+            loading={accepting}
+            disabled={declining}
+          >
+            {acceptLabel}
           </Button>
         </div>
       )}

@@ -888,6 +888,27 @@ function bloodRequests(now: number): { requests: BloodRequest[]; responses: Dono
         { at: now - 26 * HOUR, kind: "rejected", text: "Rejected · duplicate request" },
       ],
     },
+    // U09 donor mode (28:6212 / 28:6558): the verified B+ request shown to "me" (D02, ~3 km).
+    {
+      ...base,
+      id: "REQ-2410",
+      group: "B+",
+      component: "red_cells",
+      units: 2,
+      urgency: "urgent",
+      neededBy: todayAt(now, 21, 0),
+      status: "searching",
+      createdAt: now - 50 * MIN,
+      verifiedAt: now - 40 * MIN,
+      verifiedBy: "N. Akter",
+      notified: 6,
+      events: [
+        { at: now - 50 * MIN, kind: "submitted", text: "Request submitted" },
+        { at: now - 40 * MIN, kind: "verified", text: "Verified by N. Akter · broadcast to ~6 donors" },
+        { at: now - 35 * MIN, kind: "decline", text: "Volunteer #D01 declined · no penalty" },
+        { at: now - 30 * MIN, kind: "decline", text: "Volunteer #D03 declined · no penalty" },
+      ],
+    },
   ];
   const responses: DonorResponse[] = [
     {
@@ -924,6 +945,24 @@ function bloodRequests(now: number): { requests: BloodRequest[]; responses: Dono
       respondedAt: now - 28 * HOUR,
       donatedAt: now - 22 * HOUR,
       updatedAt: now - 22 * HOUR,
+    },
+    // REQ-2410: the simulated volunteers already answered, so the ticker leaves it alone and
+    // D01 stays free to accept the patient's own B+ request (U08).
+    {
+      id: "RSP-REQ-2410-D01",
+      requestId: "REQ-2410",
+      donorId: "D01",
+      status: "declined",
+      respondedAt: now - 35 * MIN,
+      updatedAt: now - 35 * MIN,
+    },
+    {
+      id: "RSP-REQ-2410-D03",
+      requestId: "REQ-2410",
+      donorId: "D03",
+      status: "declined",
+      respondedAt: now - 30 * MIN,
+      updatedAt: now - 30 * MIN,
     },
   ];
   return { requests, responses };

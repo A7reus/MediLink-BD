@@ -121,7 +121,8 @@ describe("donor entry (U01)", () => {
     let s = createSeed(NOW);
     const me = s.donors.find((d) => d.id === s.profile.donorId)!;
     expect([me.group, me.available, me.optedIn]).toEqual(["B+", true, true]);
-    expect(requestsForDonor(s, me.id)).toHaveLength(0);
+    // Seed: one verified B+ request (REQ-2410, U09 28:6212) within 5 km.
+    expect(requestsForDonor(s, me.id).map((r) => r.id)).toEqual(["REQ-2410"]);
     s = must(
       applyAction(
         s,
@@ -144,8 +145,8 @@ describe("donor entry (U01)", () => {
       ),
     );
     const id = s.requests[0].id;
-    expect(requestsForDonor(s, me.id)).toHaveLength(0); // unverified requests are never shown
+    expect(requestsForDonor(s, me.id).map((r) => r.id)).toEqual(["REQ-2410"]); // unverified requests are never shown
     s = must(applyAction(s, { type: "blood/verify", requestId: id }, ctx));
-    expect(requestsForDonor(s, me.id).map((r) => r.radiusKm)).toEqual([5]);
+    expect(requestsForDonor(s, me.id).map((r) => r.id)).toEqual([id, "REQ-2410"]);
   });
 });
