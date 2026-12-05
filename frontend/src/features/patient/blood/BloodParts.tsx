@@ -111,10 +111,10 @@ export function MaskedDonorCard({
   return (
     <article
       data-testid={`donor-${code}`}
-      className="flex w-full items-start gap-(--ml-space-12) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) px-(--ml-space-16) py-(--ml-space-16)"
+      className="flex w-full items-start gap-(--ml-space-12) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-[14px]"
     >
       <Avatar type="masked" initials={code} label={t("blood.donor.avatar", { code })} />
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-(--ml-space-2)">
+      <div className="flex min-w-0 flex-1 flex-col items-start">
         <h3 className="t-m-body m-0 text-(--ml-text-primary)">{t("blood.donor.title", { code })}</h3>
         <p className="t-m-caption m-0 text-(--ml-text-secondary)">{meta}</p>
         <Badge tone={tone} icon={badgeIcon}>
@@ -138,7 +138,7 @@ export function UnitsBar({ done, total, className }: { done: number; total: numb
   return (
     <div className={cx("flex w-full flex-col gap-(--ml-space-8)", className)}>
       <div className="flex justify-between whitespace-nowrap text-(--ml-text-primary)">
-        <span className="t-m-label-strong">{t("blood.progress.label")}</span>
+        <span className="t-m-label">{t("blood.progress.label")}</span>
         <span
           className={cx("t-m-label-strong", complete && "text-(--ml-status-success-fg)")}
           data-testid="units-progress-value"
