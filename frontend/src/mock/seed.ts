@@ -446,7 +446,7 @@ export const PHARMACIES: Pharmacy[] = [
     "Prantik Gate, JU",
     [23.8835, 90.2735],
     ["11:30 pm", true],
-    null,
+    [40, "Today, 1–2 h"],
     { rating: 4.5, syncAgeMinutes: 4 },
   ),
   ph(
@@ -457,7 +457,7 @@ export const PHARMACIES: Pharmacy[] = [
     [23.8868, 90.2712],
     ["10:00 pm", true],
     null,
-    { rating: 4.3, syncAgeMinutes: 35 },
+    { rating: 4.3, syncAgeMinutes: 26 * 60 },
   ),
   ph(
     "ph-cantonment",
@@ -800,7 +800,7 @@ function generatedRows(pharmacyId: string): B[] {
  * courier option), so Riverside stays the nearest full match and 5 km has none.
  */
 const PARACETAMOL_500: Record<string, [onHand: number, price: number]> = {
-  "ph-prantik": [5, 2],
+  "ph-campus": [5, 2],
   "ph-genda": [0, 2],
   "ph-nabinagar": [6, 2],
   "ph-zirabo": [15, 2],

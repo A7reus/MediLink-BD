@@ -19,7 +19,7 @@ describe("U03 results overview", () => {
       ["Riverside Pharmacy", "full", 40],
       ["Kalampur Highway Pharmacy", "full", 60],
       ["Greenfield Pharmacy", "partial", 8],
-      ["Prantik Gate Pharmacy", "partial", 5],
+      ["Campus Corner Medicine", "partial", 5],
       ["Smriti Soudho Pharmacy", "partial", 6],
       ["Zirabo Care Pharmacy", "partial", 15],
       ["Hemayetpur Square Pharmacy", "partial", 12],
@@ -37,7 +37,7 @@ describe("U03 results overview", () => {
     const o = resultsOverview(createSeed(NOW), { variantId: PARA, qty: 20, radiusKm: 5 }, NOW);
     expect(o.results.map((r) => r.pharmacy.name)).toEqual([
       "Greenfield Pharmacy",
-      "Prantik Gate Pharmacy",
+      "Campus Corner Medicine",
       "Smriti Soudho Pharmacy",
       "Genda Family Pharmacy",
       "Central Care Pharmacy",

@@ -145,7 +145,7 @@ describe("ResultsScreen", () => {
       "card-ph-riverside",
       "card-ph-kalampur",
       "card-ph-greenfield",
-      "card-ph-prantik",
+      "card-ph-campus",
       "card-ph-nabinagar",
       "card-ph-zirabo",
       "card-ph-hemayetpur-square",

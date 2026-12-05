@@ -20,7 +20,7 @@ describe("U01 home data", () => {
     expect(rows.map((r) => [r.pharmacy.name, r.syncMinutes, r.stale])).toEqual([
       ["Greenfield Pharmacy", 2, false],
       ["Prantik Gate Pharmacy", 4, false],
-      ["Campus Corner Medicine", 35, false],
+      ["Campus Corner Medicine", 26 * 60, true],
     ]);
     // Time passes → the label ages.
     expect(nearbyPharmacies(s, NOW + 10 * 60_000)[0].syncMinutes).toBe(12);

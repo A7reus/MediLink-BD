@@ -77,7 +77,7 @@ describe("pharmacy results (PRD acceptance)", () => {
       ["ph-riverside", "full", 40],
       ["ph-kalampur", "full", 60],
       ["ph-greenfield", "partial", 8],
-      ["ph-prantik", "partial", 5],
+      ["ph-campus", "partial", 5],
       ["ph-nabinagar", "partial", 6],
       ["ph-zirabo", "partial", 15],
       ["ph-hemayetpur-square", "partial", 12],
