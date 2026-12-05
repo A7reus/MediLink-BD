@@ -334,7 +334,7 @@ export function OrdersScreen() {
           <PatientPageHeader
             title={t("orders.detailTitle", { id: focus.id })}
             backHref={ordersHref()}
-            className="pb-(--ml-space-8)!"
+            className="pb-(--ml-space-4)!"
           />
           <RejectedDetail c={ctxOf(focus)} opts={opts} actions={actions} />
           {live}
@@ -376,8 +376,8 @@ export function OrdersScreen() {
               <div className="flex flex-col gap-(--ml-space-12) pt-(--ml-space-16) pb-(--ml-space-24)">
                 {toastView && <ToastView toast={toastView} className="w-full" />}
                 {empty ? (
-                  <div className="flex flex-col items-center pb-(--ml-space-8)" data-testid="orders-empty">
-                    <EmptyState title={emptyTitle(tab, t)} className="px-(--ml-space-24) pb-(--ml-space-12)">
+                  <div className="flex flex-col items-center gap-(--ml-space-12)" data-testid="orders-empty">
+                    <EmptyState title={emptyTitle(tab, t)} className="max-w-none">
                       {tab === "active" ? t("orders.emptyBody") : t("orders.emptyOtherBody")}
                     </EmptyState>
                     <ButtonLink href={searchHref()} icon="search" fullWidth>
@@ -587,7 +587,7 @@ function OrderCard({ c, opts, actions }: { c: OrderContext; opts: ViewOpts; acti
           href={orderAgainHref(c)}
           variant="quiet"
           size="compact"
-          icon="refresh"
+          icon="phone"
           fullWidth
           className={HIT}
         >
