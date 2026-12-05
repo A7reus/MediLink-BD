@@ -117,11 +117,11 @@ export function ProfileScreen() {
               section === "recognition" ? (
                 <PrivacyChip
                   publicOn={state.profile.privacy.publicRecognition}
-                  className="hidden lg:inline-flex"
+                  className="hidden lg:inline-flex lg:translate-y-[13px]"
                 />
               ) : undefined
             }
-            className="lg:pt-0! lg:pb-(--ml-space-4)!"
+            className="pb-(--ml-space-12)! lg:min-h-0! lg:pt-0! lg:pb-(--ml-space-4)!"
           />
 
           {/* ---------------------------------------------------------- mobile / tablet (< 1024) */}
@@ -389,16 +389,16 @@ function RowLink({
 }) {
   const inner = (
     <>
-      <Icon name={icon} size={22} className="shrink-0 text-(--ml-icon-secondary)" />
+      <Icon name={icon} size={20} className="shrink-0 text-(--ml-icon-secondary)" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="t-m-label text-(--ml-text-primary)">{title}</span>
         {meta && <span className="t-m-caption text-(--ml-text-secondary)">{meta}</span>}
       </span>
-      <Icon name="chevron-right" size={20} className="shrink-0 text-(--ml-icon-secondary)" />
+      <Icon name="chevron-right" size={16} className="shrink-0 text-(--ml-icon-secondary)" />
     </>
   );
   const cls =
-    "flex min-h-[56px] w-full cursor-pointer items-center gap-(--ml-space-12) bg-transparent px-(--ml-space-16) py-(--ml-space-12) text-left no-underline hover:bg-(--ml-bg-subtle)";
+    "flex min-h-[48px] w-full cursor-pointer items-center gap-(--ml-space-12) bg-transparent px-(--ml-space-16) py-[14px] text-left no-underline hover:bg-(--ml-bg-subtle)";
   return (
     <li className="border-t border-(--ml-border-default) first:border-t-0">
       {href ? (
@@ -480,20 +480,16 @@ function PrivacyCard({ state, donor, web }: { state: DemoState; donor: Donor; we
   ];
   if (web) {
     return (
-      <Card className="flex flex-col gap-(--ml-space-12) p-(--ml-space-24)">
-        <h2 className="t-d-h3 m-0 pb-(--ml-space-4) text-(--ml-text-primary)">{t("profile.privacy")}</h2>
-        <div className="[&_label]:t-d-body flex flex-col gap-(--ml-space-12)">
-          {[rows[1], rows[2], rows[0]]}
-        </div>
+      <Card className="flex flex-col gap-[14px] p-(--ml-space-24)">
+        <h2 className="t-d-h3 m-0 text-(--ml-text-primary)">{t("profile.privacy")}</h2>
+        <div className="[&_label]:t-d-body flex flex-col gap-[14px]">{[rows[1], rows[2], rows[0]]}</div>
       </Card>
     );
   }
   return (
-    <Card className="flex flex-col gap-(--ml-space-12) p-(--ml-space-16)">
+    <Card className="flex flex-col gap-[14px] p-(--ml-space-16)">
       {rows}
-      <p className="t-m-caption m-0 pt-(--ml-space-8) text-(--ml-text-secondary)">
-        {t("profile.privacyNote")}
-      </p>
+      <p className="t-m-caption m-0 text-(--ml-text-secondary)">{t("profile.privacyNote")}</p>
     </Card>
   );
 }
@@ -586,16 +582,18 @@ function ResetSheet({
       title={t("profile.resetTitle")}
       initialFocusRef={keepRef}
     >
-      <div className="flex flex-col gap-(--ml-space-12) px-(--ml-space-20) pt-(--ml-space-8) pb-[calc(var(--ml-space-24)+var(--ml-safe-area-bottom))]">
+      <div className="flex flex-col gap-(--ml-space-16) px-(--ml-space-20) pt-(--ml-space-8) pb-[max(var(--ml-space-32),env(safe-area-inset-bottom))]">
         <span
           aria-hidden
-          className="mx-auto mb-(--ml-space-8) h-[4px] w-[40px] rounded-full bg-(--ml-border-strong)"
+          className="mx-auto h-[4px] w-[40px] rounded-(--ml-radius-xs) bg-(--ml-border-strong)"
         />
-        <p aria-hidden className="t-m-h2 m-0 text-(--ml-text-primary)">
-          {t("profile.resetTitle")}
-        </p>
-        <p className="t-m-body m-0 text-(--ml-text-secondary)">{t("profile.resetBody")}</p>
-        <Button variant="danger" icon="refresh" fullWidth onClick={onConfirm} className="mt-(--ml-space-8)">
+        <div className="flex flex-col gap-[6px]">
+          <p aria-hidden className="t-m-h2 m-0 text-(--ml-text-primary)">
+            {t("profile.resetTitle")}
+          </p>
+          <p className="t-m-body m-0 text-(--ml-text-secondary)">{t("profile.resetBody")}</p>
+        </div>
+        <Button variant="danger" icon="refresh" fullWidth onClick={onConfirm}>
           {t("profile.reset")}
         </Button>
         <Button ref={keepRef} variant="secondary" fullWidth onClick={onClose}>
@@ -690,17 +688,17 @@ function Certificate({ donor }: { donor: Donor }) {
   const locale = useLocale();
   const first = confirmed(donor)[0];
   return (
-    <div className="flex flex-col items-center gap-(--ml-space-16) rounded-(--ml-radius-md) bg-(--ml-bg-warm) p-(--ml-space-24) sm:flex-row sm:gap-(--ml-space-40) sm:px-(--ml-space-40)">
+    <div className="flex flex-col items-center gap-(--ml-space-16) rounded-(--ml-radius-md) bg-(--ml-bg-warm) p-(--ml-space-24) sm:flex-row sm:gap-(--ml-space-24)">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/illustrations/donation-recognition.svg"
         alt=""
-        width={128}
-        height={96}
+        width={140}
+        height={105}
         className="shrink-0"
       />
-      <div className="flex min-w-0 flex-col gap-(--ml-space-8)">
-        <Brand variant="lockup" height={20} />
+      <div className="flex min-w-0 flex-col gap-[6px]">
+        <Brand variant="lockup" height={25} />
         {first ? (
           <>
             <p className="t-d-h2 m-0 text-(--ml-text-primary)">
@@ -739,7 +737,7 @@ function RecognitionWeb({ donor, state, onReset }: { donor: Donor; state: DemoSt
   const flash = useFlash();
   return (
     <>
-      <p className="t-d-body m-0 -mt-(--ml-space-4) text-(--ml-text-secondary)">{t("profile.webIntro")}</p>
+      <p className="t-d-body m-0 text-(--ml-text-secondary)">{t("profile.webIntro")}</p>
       <div className="grid grid-cols-2 gap-(--ml-space-16)">
         <Kpi
           label={t("profile.kpiPoints")}
@@ -783,7 +781,7 @@ function RecognitionWeb({ donor, state, onReset }: { donor: Donor; state: DemoSt
           />
         </ul>
       </section>
-      <Card className="flex flex-col gap-(--ml-space-16) p-(--ml-space-24)">
+      <Card className="flex flex-col gap-(--ml-space-12) p-(--ml-space-24)">
         <div className="flex items-center justify-between gap-(--ml-space-12)">
           <h2 className="t-d-h3 m-0 text-(--ml-text-primary)">{t("profile.certificateTitle")}</h2>
           <Button
@@ -806,7 +804,7 @@ function RecognitionWeb({ donor, state, onReset }: { donor: Donor; state: DemoSt
 
 function Kpi({ label, value, meta }: { label: string; value: string; meta: string }) {
   return (
-    <Card className="flex flex-col gap-(--ml-space-4) px-(--ml-space-20) py-(--ml-space-24)">
+    <Card className="flex flex-col gap-(--ml-space-4) p-(--ml-space-20)">
       <span className="t-m-caption text-(--ml-text-secondary)">{label}</span>
       <span className="t-d-display text-(--ml-text-primary)">{value}</span>
       <span className="t-m-caption text-(--ml-text-secondary)">{meta}</span>
@@ -818,7 +816,7 @@ function WebBadge({ earned, title, meta }: { earned: boolean; title: string; met
   return (
     <li
       className={cx(
-        "flex flex-col gap-(--ml-space-4) rounded-(--ml-radius-md) border p-(--ml-space-20)",
+        "flex flex-col gap-[10px] rounded-(--ml-radius-md) border p-(--ml-space-20)",
         earned
           ? "border-(--ml-border-default) bg-(--ml-bg-base)"
           : "border-dashed border-(--ml-border-default) bg-(--ml-bg-subtle)",
@@ -826,10 +824,7 @@ function WebBadge({ earned, title, meta }: { earned: boolean; title: string; met
     >
       <BadgeIcon earned={earned} size={44} />
       <span
-        className={cx(
-          "t-m-label-strong mt-(--ml-space-12)",
-          earned ? "text-(--ml-text-primary)" : "text-(--ml-text-secondary)",
-        )}
+        className={cx("t-m-label-strong", earned ? "text-(--ml-text-primary)" : "text-(--ml-text-secondary)")}
       >
         {title}
       </span>
@@ -858,7 +853,7 @@ function ProfileNav({
   ];
   const cls = (active: boolean) =>
     cx(
-      "t-m-label flex min-h-[40px] w-full cursor-pointer items-center gap-(--ml-space-12) rounded-(--ml-radius-md) border-0 px-(--ml-space-12) text-left no-underline",
+      "t-m-label flex min-h-[38px] w-full cursor-pointer items-center gap-[10px] rounded-(--ml-radius-md) border-0 px-(--ml-space-12) text-left no-underline",
       active
         ? "t-m-label-strong bg-(--ml-bg-brand-subtle) text-(--ml-text-primary)"
         : "bg-transparent text-(--ml-text-primary) hover:bg-(--ml-bg-subtle)",
@@ -866,22 +861,22 @@ function ProfileNav({
   return (
     <nav
       aria-label={t("profile.nav")}
-      className="hidden flex-col gap-(--ml-space-16) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-12) pt-(--ml-space-20) lg:flex"
+      className="hidden flex-col gap-(--ml-space-4) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-12) lg:flex"
     >
-      <div className="flex items-center gap-(--ml-space-12) px-(--ml-space-8)">
+      <div className="flex items-center gap-(--ml-space-12) px-(--ml-space-8) pt-(--ml-space-8) pb-(--ml-space-16)">
         <Avatar initials={p.initials} />
         <div className="flex min-w-0 flex-col">
           <span className="t-m-label-strong text-(--ml-text-primary)">{p.name}</span>
           <span className="t-m-caption text-(--ml-text-secondary)">{t("profile.demoProfile")}</span>
         </div>
       </div>
-      <ul className="m-0 flex list-none flex-col gap-(--ml-space-2) p-0">
+      <ul className="m-0 flex list-none flex-col gap-(--ml-space-4) p-0">
         {items.map((it) => {
           const active = it.section === section;
           const icon = (
             <Icon
               name={it.icon}
-              size={20}
+              size={18}
               className={active ? "text-(--ml-icon-brand)" : "text-(--ml-icon-secondary)"}
             />
           );
