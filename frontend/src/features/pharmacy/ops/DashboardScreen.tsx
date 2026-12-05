@@ -87,7 +87,10 @@ export function DashboardScreen() {
 
   return (
     <StaffPage>
-      <div data-testid="screen-pharmacy-dashboard" className="flex flex-col gap-(--ml-space-16)">
+      <div
+        data-testid="screen-pharmacy-dashboard"
+        className="flex flex-col gap-(--ml-space-16) max-sm:[&_a]:min-h-[44px] max-sm:[&_button]:min-h-[44px] max-sm:[&_button]:min-w-[44px]"
+      >
         <div className="flex flex-wrap items-center gap-(--ml-space-12)">
           <div className="min-w-0 flex-1">
             <h2 className="t-d-h3 m-0 text-(--ml-text-primary)">{t(greetKey, { name: firstName })}</h2>
@@ -248,7 +251,7 @@ export function DashboardScreen() {
                                   r.action === "reorder" ? "/pharmacy/procurement/" : "/pharmacy/inventory/"
                                 }
                                 aria-label={t("ph.att.actionFor", { action, name })}
-                                className="t-s-button text-(--ml-text-brand) hover:underline"
+                                className="t-s-button inline-flex items-center text-(--ml-text-brand) hover:underline"
                               >
                                 {action}
                               </Link>

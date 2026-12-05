@@ -133,7 +133,10 @@ export function InventoryScreen() {
 
   return (
     <StaffPage className="sm:px-(--ml-space-20) sm:py-(--ml-space-16)">
-      <section data-testid="screen-pharmacy-inventory" className="flex flex-col gap-(--ml-space-12)">
+      <section
+        data-testid="screen-pharmacy-inventory"
+        className="flex flex-col gap-(--ml-space-12) max-sm:[&_a]:min-h-[44px] max-sm:[&_button]:min-h-[44px] max-sm:[&_button]:min-w-[44px]"
+      >
         <h2 className="sr-only">{t("staff.inventory")}</h2>
         {hydrated && showSale && saleBanner(showSale, () => setDismissedSale(showSale.id))}
 

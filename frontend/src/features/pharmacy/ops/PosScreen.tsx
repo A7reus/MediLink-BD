@@ -208,7 +208,10 @@ export function PosScreen() {
   const unitWord = (r: StockRow, n: number) => unitLabel(r.variant.unit, n, locale);
 
   return (
-    <div data-testid="screen-pharmacy-pos" className="flex min-h-0 flex-1 flex-col">
+    <div
+      data-testid="screen-pharmacy-pos"
+      className="flex min-h-0 flex-1 flex-col max-sm:[&_a]:min-h-[44px] max-sm:[&_button]:min-h-[44px] max-sm:[&_button]:min-w-[44px]"
+    >
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* ------------------------------------------------ catalogue */}
         <div className="flex min-w-0 flex-1 flex-col gap-(--ml-space-12) p-(--ml-space-16) sm:px-(--ml-space-20)">
@@ -505,7 +508,7 @@ export function PosScreen() {
                     </div>
                     <div
                       className={cx(
-                        "has-[input:focus-visible]:shadow-ml-focus flex h-[32px] shrink-0 items-stretch overflow-hidden rounded-(--ml-radius-sm) border",
+                        "has-[input:focus-visible]:shadow-ml-focus flex h-[32px] shrink-0 items-stretch overflow-hidden rounded-(--ml-radius-sm) border max-sm:h-[44px]",
                         invalid
                           ? "border-2 border-(--ml-status-critical-fg)"
                           : "border-(--ml-border-default)",

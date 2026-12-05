@@ -105,7 +105,7 @@ export function AdjustStockDrawer({
       <div
         data-testid="adjust-drawer"
         data-density="compact"
-        className="flex min-h-full flex-col gap-(--ml-space-16) px-(--ml-space-24) pt-[20px] pb-(--ml-space-20)"
+        className="flex min-h-full flex-col gap-(--ml-space-16) px-(--ml-space-24) pt-[20px] pb-(--ml-space-20) max-sm:[&_a]:min-h-[44px] max-sm:[&_button]:min-h-[44px] max-sm:[&_button]:min-w-[44px]"
       >
         <div className="flex items-start gap-(--ml-space-12)">
           <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
