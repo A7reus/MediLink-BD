@@ -11,6 +11,7 @@ import { Table, TableCell, TableHeaderCell } from "@/components/ui/DataDisplay";
 import { DemoTag } from "@/components/ui/DemoTag";
 import { Dialog } from "@/components/ui/Dialog";
 import { Field } from "@/components/ui/Field";
+import { useFlashOnChange, useListPresence } from "@/components/ui/motion";
 import { RadioGroup } from "@/components/ui/Radio";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Tabs } from "@/components/ui/Tabs";
@@ -74,6 +75,12 @@ export function OrdersScreen() {
     () => queue(state, MY_PHARMACY_ID, { tab, method, q, now }),
     [state, tab, method, q, now],
   );
+  // Orders leaving / entering a queue after an action animate; tab, method or search switches don't.
+  const filterKey = `${tab}|${method}|${q}`;
+  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
+  const filterChanged = filterKey !== lastFilterKey;
+  if (filterChanged) setLastFilterKey(filterKey);
+  const rows = useListPresence(list, (o) => o.id, { enabled: hydrated && !filterChanged });
   const paramId = params.get("id");
   const selected =
     (paramId ? state.orders.find((o) => o.id === paramId && o.pharmacyId === MY_PHARMACY_ID) : list[0]) ??
@@ -156,13 +163,14 @@ export function OrdersScreen() {
                   </tr>
                 ))}
               {hydrated &&
-                list.map((o) => {
+                rows.map(({ key, item: o, props }) => {
                   const v = state.variants.find((x) => x.id === o.items[0]?.variantId);
                   const isSel = o.id === selected?.id;
                   return (
                     <tr
-                      key={o.id}
-                      data-testid={`order-row-${o.id}`}
+                      key={key}
+                      {...props}
+                      data-testid={props["data-list-motion"] === "exit" ? undefined : `order-row-${o.id}`}
                       onClick={() => router.push(`/pharmacy/orders/?id=${o.id}`, { scroll: false })}
                       className={cx(
                         "cursor-pointer [&>*]:h-[48px]",
@@ -272,10 +280,16 @@ function OrderDetail({ order: o, state, now }: { order: Order; state: DemoState;
   const phone = o.customer === "me" ? state.profile.phone : o.customer.contact.replace(/^Via app · /, "");
   const failed = o.status === "rejected" || o.status === "cancelled" || o.status === "expired";
 
+  const statusFlash = useFlashOnChange(o.status);
+  // One action at a time: a double click or a second key press can't send it twice.
+  const inFlight = useRef(false);
   const run = async (action: OrderAction) => {
+    if (inFlight.current) return false;
+    inFlight.current = true;
     setBusy(action.type);
     setError(null);
     const res = await api.transitionOrder(o.id, action);
+    inFlight.current = false;
     setBusy(null);
     if (!res.ok) {
       setError(res.error.message);
@@ -482,9 +496,13 @@ function OrderDetail({ order: o, state, now }: { order: Order; state: DemoState;
             {t("ord.placed", { day, time: time(o.placedAt) })}
           </p>
         </div>
-        <Badge tone={STATUS_TONE[o.status]} showIcon={false} className="mt-[4px]">
-          <span data-testid="detail-status">{t(`ord.st.${o.status}` as MessageKey)}</span>
-        </Badge>
+        <span className="mt-[4px] rounded-(--ml-radius-xs)" {...statusFlash}>
+          <Badge tone={STATUS_TONE[o.status]} showIcon={false}>
+            <span data-testid="detail-status" aria-live="polite">
+              {t(`ord.st.${o.status}` as MessageKey)}
+            </span>
+          </Badge>
+        </span>
       </div>
 
       <dl className="m-0 grid grid-cols-3 gap-(--ml-space-16)">
