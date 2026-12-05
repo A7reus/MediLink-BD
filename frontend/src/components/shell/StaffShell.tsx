@@ -125,6 +125,7 @@ export function StaffShell({ portal, children }: { portal: StaffPortal; children
       <StaffNavigation
         data={data}
         active={active}
+        railOnly={portal === "pharmacy" && active === "pos"}
         drawerOpen={drawer}
         onDrawerClose={() => setDrawer(false)}
         drawerExtra={

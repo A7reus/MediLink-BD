@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { StaffPlaceholder } from "@/components/shell/Page";
+import { DashboardScreen } from "@/features/pharmacy/ops/DashboardScreen";
 
 export const metadata: Metadata = { title: "Pharmacy dashboard" };
 
 export default function Page() {
-  return <StaffPlaceholder testId="screen-pharmacy-dashboard" />;
+  return <DashboardScreen />;
 }
