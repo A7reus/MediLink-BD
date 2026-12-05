@@ -127,7 +127,7 @@ export function LineChart({
 }) {
   const locale = useLocale();
   const W = 720;
-  const H = 230;
+  const H = 210;
   const left = 40;
   const right = 8;
   const top = 10;

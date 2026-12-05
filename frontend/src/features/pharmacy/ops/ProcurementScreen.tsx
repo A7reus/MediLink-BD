@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/Dialog";
-import { DemoTag } from "@/components/ui/DemoTag";
 import { formatBDT } from "@/domain/core";
 import { stockRows } from "@/domain/medicine/pharmacy-insights";
 import { poTotals } from "@/domain/medicine/pharmacy-ops";
@@ -130,21 +129,21 @@ export function ProcurementScreen() {
 
   return (
     <div data-testid="screen-pharmacy-procurement" className="flex min-h-0 flex-1 flex-col lg:flex-row">
-      <div className="flex min-w-0 flex-1 flex-col gap-(--ml-space-16) p-(--ml-space-16) sm:p-(--ml-space-20)">
+      <div className="flex min-w-0 flex-1 flex-col gap-(--ml-space-12) p-(--ml-space-16) sm:px-(--ml-space-20)">
         {/* Restock suggestions (simulated) */}
         <section
           aria-labelledby="po-sugg"
-          className="rounded-(--ml-radius-md) border border-dashed border-(--ml-border-strong) bg-(--ml-bg-staff-subtle) p-(--ml-space-16)"
+          className="rounded-(--ml-radius-md) border border-dashed border-(--ml-border-strong) bg-(--ml-bg-staff-subtle) p-[14px]"
         >
           <div className="flex items-center gap-(--ml-space-8)">
             <Icon name="analytics" size={16} className="text-(--ml-icon-brand)" />
-            <h2 id="po-sugg" className="t-s-table-strong m-0 flex-1 text-(--ml-text-primary)">
+            <h2 id="po-sugg" className="t-s-label m-0 flex-1 text-(--ml-text-primary)">
               {t("ph.po.suggTitle")}
             </h2>
             <Pill tone="neutral">{t("ph.simulated")}</Pill>
           </div>
           <p
-            className="t-s-label m-0 mt-(--ml-space-8) text-(--ml-text-secondary)"
+            className="t-s-caption m-0 mt-(--ml-space-8) text-(--ml-text-secondary)"
             data-testid="po-suggestions"
           >
             {hydrated &&
@@ -162,7 +161,7 @@ export function ProcurementScreen() {
           </p>
         </section>
 
-        <section aria-labelledby="po-dir" className="flex flex-col gap-(--ml-space-8)">
+        <section aria-labelledby="po-dir" className="flex flex-col gap-(--ml-space-12)">
           <h2 id="po-dir" className="t-s-label m-0 text-(--ml-text-secondary)">
             {t("ph.po.dirTitle")}
           </h2>
@@ -186,7 +185,7 @@ export function ProcurementScreen() {
                     setError(null);
                   }}
                   className={cx(
-                    "flex min-h-[160px] flex-col items-start gap-(--ml-space-4) rounded-(--ml-radius-md) border p-(--ml-space-12) text-left",
+                    "flex min-h-[162px] flex-col items-start rounded-(--ml-radius-md) border px-(--ml-space-12) py-[10px] text-left",
                     selected
                       ? "border-(--ml-border-brand) bg-(--ml-bg-brand-faint)"
                       : "border-(--ml-border-staff) bg-(--ml-bg-base) hover:border-(--ml-border-strong)",
@@ -195,7 +194,7 @@ export function ProcurementScreen() {
                   <span className="mb-(--ml-space-8) flex size-[32px] items-center justify-center rounded-(--ml-radius-sm) bg-(--ml-bg-staff) text-(--ml-icon-brand)">
                     <Icon name="supplier" size={18} />
                   </span>
-                  <span className="t-s-table text-(--ml-text-primary)">{d.name}</span>
+                  <span className="t-s-table-strong text-(--ml-text-primary)">{d.name}</span>
                   <span className="t-s-caption text-(--ml-text-secondary)">
                     {t("ph.po.dirMeta", { city: d.city, lead: d.leadLabel, min: minText(d.minOrder) })}
                   </span>
@@ -208,7 +207,7 @@ export function ProcurementScreen() {
           </div>
         </section>
 
-        <section aria-labelledby="po-cat" className="flex flex-col gap-(--ml-space-8)">
+        <section aria-labelledby="po-cat" className="flex flex-col gap-(--ml-space-8) pt-(--ml-space-4)">
           <div className="flex flex-wrap items-center gap-(--ml-space-12)">
             <h2 id="po-cat" className="t-s-label m-0 flex-1 text-(--ml-text-secondary)">
               {t("ph.po.catalogTitle", { name: distributor.name })}
@@ -226,29 +225,29 @@ export function ProcurementScreen() {
             </label>
           </div>
           <div className="relative overflow-x-auto rounded-(--ml-radius-md) border border-(--ml-border-staff) bg-(--ml-bg-base)">
-            <table className="w-full border-collapse text-left">
+            <table className="w-full min-w-[788px] table-fixed border-collapse text-left">
               <caption className="sr-only">{t("ph.po.catalogTitle", { name: distributor.name })}</caption>
               <thead>
-                <tr className="t-s-table-header h-[36px] bg-(--ml-bg-staff) whitespace-nowrap text-(--ml-text-secondary) uppercase">
-                  <th scope="col" className="px-(--ml-space-12) font-[inherit]">
+                <tr className="t-s-table-header h-[32px] bg-(--ml-bg-staff) whitespace-nowrap text-(--ml-text-secondary) uppercase">
+                  <th scope="col" className="px-[10px] font-[inherit]">
                     {t("ph.po.col.product")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) font-[inherit]">
+                  <th scope="col" className="w-[160px] px-[10px] font-[inherit]">
                     {t("ph.po.col.pack")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) text-right font-[inherit]">
+                  <th scope="col" className="w-[84px] px-[10px] text-right font-[inherit]">
                     {t("ph.po.col.min")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) text-right font-[inherit]">
+                  <th scope="col" className="w-[96px] px-[10px] text-right font-[inherit]">
                     {t("ph.po.col.price")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) font-[inherit]">
+                  <th scope="col" className="w-[110px] px-[10px] font-[inherit]">
                     {t("ph.po.col.availability")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) font-[inherit]">
+                  <th scope="col" className="w-[70px] px-[10px] font-[inherit]">
                     {t("ph.po.col.lead")}
                   </th>
-                  <th scope="col" className="px-(--ml-space-12) font-[inherit]">
+                  <th scope="col" className="w-[106px] px-[10px] font-[inherit]">
                     <span className="sr-only">{t("ph.po.col.action")}</span>
                   </th>
                 </tr>
@@ -268,27 +267,29 @@ export function ProcurementScreen() {
                         sug && "bg-(--ml-bg-brand-faint)",
                       )}
                     >
-                      <th scope="row" className="px-(--ml-space-12) py-[4px] text-left font-[inherit]">
-                        <span className="t-s-table block text-(--ml-text-primary)">{name}</span>
-                        <span className="t-s-caption block whitespace-nowrap text-(--ml-text-secondary)">
+                      <th scope="row" className="px-[10px] py-[4px] text-left font-[inherit]">
+                        <span className="t-s-table-strong block truncate text-(--ml-text-primary)">
+                          {name}
+                        </span>
+                        <span className="t-s-caption block truncate text-(--ml-text-secondary)">
                           {(c.note ??
                             (v.descriptor
                               ? descriptorLabel(v.descriptor, locale)
                               : formLabel(v.form, locale))) + (sug ? ` · ${t("ph.po.suggested")}` : "")}
                         </span>
                       </th>
-                      <td className="t-s-table px-(--ml-space-12) whitespace-nowrap text-(--ml-text-secondary)">
+                      <td className="t-s-table truncate px-[10px] text-(--ml-text-secondary)">
                         {c.packLabel}
                       </td>
-                      <td className="t-s-numeric px-(--ml-space-12) text-right whitespace-nowrap text-(--ml-text-primary)">
+                      <td className="t-s-numeric px-[10px] text-right whitespace-nowrap text-(--ml-text-primary)">
                         {packs(c, c.minPacks)}
                       </td>
-                      <td className="t-s-numeric px-(--ml-space-12) text-right text-(--ml-text-primary)">
+                      <td className="t-s-numeric px-[10px] text-right text-(--ml-text-primary)">
                         {money(c.pricePerPack)}
                       </td>
                       <td
                         className={cx(
-                          "t-s-table px-(--ml-space-12) whitespace-nowrap",
+                          "t-s-table px-[10px] whitespace-nowrap",
                           c.availability === "In stock"
                             ? "text-(--ml-text-primary)"
                             : "text-(--ml-status-warning-fg)",
@@ -296,10 +297,10 @@ export function ProcurementScreen() {
                       >
                         {t(`ph.po.avail.${c.availability}` as MessageKey)}
                       </td>
-                      <td className="t-s-table px-(--ml-space-12) whitespace-nowrap text-(--ml-text-secondary)">
+                      <td className="t-s-table px-[10px] whitespace-nowrap text-(--ml-text-secondary)">
                         {c.leadLabel}
                       </td>
-                      <td className="w-[1%] px-(--ml-space-12)">
+                      <td className="px-[10px]">
                         <Button
                           variant={sug && !inCart ? "primary" : "secondary"}
                           size="compact"
@@ -397,7 +398,7 @@ export function ProcurementScreen() {
       <aside
         aria-labelledby="po-panel-title"
         data-testid="po-panel"
-        className="flex w-full shrink-0 flex-col gap-(--ml-space-12) border-t border-(--ml-border-staff) bg-(--ml-bg-base) p-(--ml-space-20) lg:sticky lg:top-[56px] lg:h-[calc(100dvh-56px)] lg:w-[340px] lg:overflow-y-auto lg:border-t-0 lg:border-l xl:w-[380px]"
+        className="flex w-full shrink-0 flex-col gap-(--ml-space-12) border-t border-(--ml-border-staff) bg-(--ml-bg-base) px-(--ml-space-20) py-(--ml-space-16) lg:sticky lg:top-[56px] lg:h-[calc(100dvh-56px)] lg:w-[340px] lg:overflow-y-auto lg:border-t-0 lg:border-l xl:w-[380px]"
       >
         <div className="flex items-start gap-(--ml-space-8)">
           <div className="min-w-0 flex-1">
@@ -430,10 +431,10 @@ export function ProcurementScreen() {
                 <li
                   key={l.catalogItemId}
                   data-testid={`po-line-${c.variantId}`}
-                  className="flex items-start gap-(--ml-space-8) border-b border-(--ml-border-staff) py-(--ml-space-12)"
+                  className="flex items-start gap-(--ml-space-8) border-b border-(--ml-border-staff) py-(--ml-space-8)"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="t-s-table m-0 text-(--ml-text-primary)">{name}</p>
+                    <p className="t-s-table-strong m-0 text-(--ml-text-primary)">{name}</p>
                     <p className="t-s-caption m-0 text-(--ml-text-secondary)">
                       {t("ph.po.lineMeta", {
                         packs: packs(c, l.packs),
@@ -488,11 +489,11 @@ export function ProcurementScreen() {
 
         <dl className="m-0 flex flex-col gap-(--ml-space-12)">
           <div className="flex justify-between">
-            <dt className="t-s-label text-(--ml-text-secondary)">{t("ph.po.subtotal")}</dt>
+            <dt className="t-s-table text-(--ml-text-secondary)">{t("ph.po.subtotal")}</dt>
             <dd className="t-s-numeric m-0">{money(shownTotals.subtotal)}</dd>
           </div>
           <div className="flex justify-between gap-(--ml-space-8)">
-            <dt className="t-s-label text-(--ml-text-secondary)">{t("ph.po.delivery")}</dt>
+            <dt className="t-s-table text-(--ml-text-secondary)">{t("ph.po.delivery")}</dt>
             <dd className="t-s-numeric m-0 text-right">
               {t("ph.po.deliveryVal", {
                 fee: money(shownTotals.deliveryFee),
@@ -507,7 +508,7 @@ export function ProcurementScreen() {
             </dd>
           </div>
         </dl>
-        <p className="t-s-caption m-0 flex gap-(--ml-space-8) rounded-(--ml-radius-sm) bg-(--ml-bg-staff) p-(--ml-space-12) text-(--ml-text-secondary)">
+        <p className="t-s-caption m-0 flex gap-(--ml-space-8) rounded-(--ml-radius-sm) bg-(--ml-bg-staff) px-[10px] py-(--ml-space-8) text-(--ml-text-secondary)">
           <Icon name="info" size={14} className="mt-[1px] shrink-0" />
           {t("ph.po.commission")}
         </p>
@@ -598,7 +599,6 @@ export function ProcurementScreen() {
               {t("ph.po.newPo")}
             </Button>
           )}
-          <DemoTag className="self-start" />
         </div>
       </aside>
 
