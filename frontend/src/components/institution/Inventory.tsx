@@ -211,14 +211,14 @@ export function BloodInventory() {
             variant="secondary"
             size="compact"
             icon="arrow-right"
-            className="h-[36px]"
+            className="h-[44px] sm:h-[36px]"
           >
             {t("inst.inv.openRequests")}
           </ButtonLink>
           <Button
             size="compact"
             icon="plus"
-            className="h-[36px]"
+            className="h-[44px] sm:h-[36px]"
             onClick={() => setDrawer({ stockId: (rows[0] ?? all[0]).id, pickLine: true, kind: "add" })}
           >
             {t("inst.inv.addUnits")}
@@ -302,7 +302,7 @@ export function BloodInventory() {
                         type="button"
                         aria-label={t("inst.inv.adjustLabel", name)}
                         onClick={() => setDrawer({ stockId: s.id })}
-                        className="t-s-button cursor-pointer rounded-(--ml-radius-sm) px-(--ml-space-8) py-[6px] text-(--ml-text-brand) hover:bg-(--ml-bg-brand-faint)"
+                        className="t-s-button min-h-[44px] cursor-pointer rounded-(--ml-radius-sm) px-(--ml-space-8) py-[6px] text-(--ml-text-brand) hover:bg-(--ml-bg-brand-faint) sm:min-h-0"
                       >
                         {t("inst.inv.adjust")}
                       </button>

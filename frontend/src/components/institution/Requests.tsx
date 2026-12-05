@@ -148,7 +148,7 @@ export function RequestManagement() {
           {t("inst.req.caption")}
         </h2>
         <div className="flex flex-wrap items-center gap-(--ml-space-8) xl:flex-nowrap xl:gap-[6px]">
-          <label className="t-s-table relative flex h-[36px] min-w-[170px] flex-1 items-center gap-(--ml-space-8) rounded-(--ml-radius-sm) border border-(--ml-border-strong) bg-(--ml-bg-base) px-(--ml-space-12) focus-within:outline-2 focus-within:outline-(--ml-border-focus) xl:min-w-[120px] xl:gap-[6px] xl:pr-[8px] xl:pl-[10px]">
+          <label className="t-s-table relative flex h-[44px] min-w-[170px] flex-1 items-center gap-(--ml-space-8) rounded-(--ml-radius-sm) border border-(--ml-border-strong) bg-(--ml-bg-base) px-(--ml-space-12) focus-within:outline-2 focus-within:outline-(--ml-border-focus) sm:h-[36px] xl:min-w-[120px] xl:gap-[6px] xl:pr-[8px] xl:pl-[10px]">
             <Icon name="search" size={16} className="text-(--ml-icon-secondary)" />
             <span className="sr-only">{t("inst.req.search")}</span>
             <input
@@ -248,7 +248,8 @@ export function RequestManagement() {
       <aside
         aria-label={shown ? shown.id : t("inst.req.selectPrompt")}
         className={cx(
-          "min-w-0 border-(--ml-border-staff) bg-(--ml-bg-base) p-(--ml-space-16) sm:p-(--ml-space-24) sm:pt-[20px] lg:border-l",
+          // 44px touch targets for the compact staff buttons on phones.
+          "min-w-0 border-(--ml-border-staff) bg-(--ml-bg-base) p-(--ml-space-16) sm:p-(--ml-space-24) sm:pt-[20px] lg:border-l max-sm:[&_button]:min-h-[44px]",
           !selected && "max-lg:hidden",
         )}
       >
@@ -356,8 +357,8 @@ function QueueRow({
         </span>
       </TableCell>
       <TableCell>
-        {/* At the 1024 compact breakpoint long statuses wrap instead of being clipped. */}
-        <StatusBadge tone={s.tone} className="max-xl:whitespace-normal">
+        {/* Long statuses (1024 compact breakpoint, Bangla) wrap instead of being clipped. */}
+        <StatusBadge tone={s.tone} className="whitespace-normal!">
           {s.label}
         </StatusBadge>
       </TableCell>

@@ -135,7 +135,7 @@ export function FilterSelect({
   return (
     <label
       className={cx(
-        "t-s-table relative inline-flex h-[36px] shrink-0 cursor-pointer items-center gap-[4px] rounded-(--ml-radius-sm) border border-(--ml-border-strong) bg-(--ml-bg-base) pl-[10px] text-(--ml-text-primary) focus-within:outline-2 focus-within:outline-(--ml-border-focus) hover:bg-(--ml-bg-subtle)",
+        "t-s-table relative inline-flex h-[44px] shrink-0 cursor-pointer items-center gap-[4px] rounded-(--ml-radius-sm) border border-(--ml-border-strong) bg-(--ml-bg-base) pl-[10px] text-(--ml-text-primary) focus-within:outline-2 focus-within:outline-(--ml-border-focus) hover:bg-(--ml-bg-subtle) sm:h-[36px]",
         className,
       )}
     >
