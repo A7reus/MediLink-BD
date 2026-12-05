@@ -582,7 +582,7 @@ function ResetSheet({
       title={t("profile.resetTitle")}
       initialFocusRef={keepRef}
     >
-      <div className="flex flex-col gap-(--ml-space-16) px-(--ml-space-20) pt-(--ml-space-8) pb-[calc(var(--ml-space-32)+var(--ml-safe-area-bottom))]">
+      <div className="flex flex-col gap-(--ml-space-16) px-(--ml-space-20) pt-(--ml-space-8) pb-[max(var(--ml-space-32),env(safe-area-inset-bottom))]">
         <span
           aria-hidden
           className="mx-auto h-[4px] w-[40px] rounded-(--ml-radius-xs) bg-(--ml-border-strong)"

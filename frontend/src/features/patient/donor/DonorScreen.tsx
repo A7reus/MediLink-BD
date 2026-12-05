@@ -704,7 +704,7 @@ function WithdrawConfirm({
       initialFocusRef={keepRef}
       className="lg:inset-x-auto lg:top-1/2 lg:bottom-auto lg:left-1/2 lg:w-[440px] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-(--ml-radius-lg)"
     >
-      <div className="flex flex-col gap-(--ml-space-16) px-(--ml-space-20) pt-(--ml-space-8) pb-[calc(var(--ml-space-32)+var(--ml-safe-area-bottom))] lg:p-(--ml-space-24)">
+      <div className="flex flex-col gap-(--ml-space-16) px-(--ml-space-20) pt-(--ml-space-8) pb-[max(var(--ml-space-32),env(safe-area-inset-bottom))] lg:p-(--ml-space-24)">
         <span
           aria-hidden
           className="mx-auto h-[4px] w-[40px] rounded-(--ml-radius-xs) bg-(--ml-border-strong) lg:hidden"
