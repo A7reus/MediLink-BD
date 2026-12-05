@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyAction, tick } from "../actions";
 import {
   distanceBand,
+  donorDashboard,
   donorZones,
   eligibleDonors,
   matchStage,
@@ -176,7 +177,7 @@ describe("blood request contract", () => {
     );
     s = must(applyAction(s, { type: "blood/withdraw", requestId: "REQ-2412", donorId: ME_DONOR_ID }, ctx()));
     expect(progress(s, "REQ-2412").committed).toBe(0);
-    expect(requestsForDonor(s, ME_DONOR_ID)).toHaveLength(0);
+    expect(requestsForDonor(s, ME_DONOR_ID).map((r) => r.id)).toEqual(["REQ-2410"]);
     let t = must(applyAction(submit(), { type: "blood/verify", requestId: "REQ-2412" }, ctx()));
     t = must(
       applyAction(
@@ -185,7 +186,7 @@ describe("blood request contract", () => {
         ctx(),
       ),
     );
-    expect(requestsForDonor(t, ME_DONOR_ID)).toHaveLength(0);
+    expect(requestsForDonor(t, ME_DONOR_ID).map((r) => r.id)).toEqual(["REQ-2410"]);
   });
 
   it("facility rejection, patient cancellation and expiry stop matching", () => {
@@ -323,5 +324,60 @@ describe("U07/U08 patient views", () => {
     expect(distanceBand(3.6)).toEqual({ from: 2, to: 4 });
     expect(distanceBand(0.4)).toEqual({ from: 0, to: 2 });
     expect(distanceBand(8.5)).toEqual({ from: 8, to: 10 });
+  });
+});
+
+describe("donor mode (U09)", () => {
+  it("seeds one verified B+ request for me that simulated volunteers leave alone", () => {
+    const seed = createSeed(NOW);
+    const later = tick(seed, ctx(60_000));
+    expect(later.responses.filter((x) => x.requestId === "REQ-2410")).toHaveLength(2);
+    expect(progress(later, "REQ-2410")).toMatchObject({ committed: 0, declined: 2 });
+    const view = donorDashboard(later, ME_DONOR_ID);
+    expect(view.incoming.map((r) => r.id)).toEqual(["REQ-2410"]);
+    expect(view.commitment).toBeNull();
+    // D01 stays free for the patient's own B+ request (U08 flow).
+    const own = must(applyAction(submit(later), { type: "blood/verify", requestId: "REQ-2412" }, ctx()));
+    expect(eligibleDonors(own, req(own)).map((d) => d.id)).toContain("D01");
+  });
+
+  it("accept → scheduled → withdraw moves the request between incoming and commitment", () => {
+    let s = must(
+      applyAction(
+        createSeed(NOW),
+        { type: "blood/respond", requestId: "REQ-2410", donorId: ME_DONOR_ID, answer: "accept" },
+        ctx(),
+      ),
+    );
+    let view = donorDashboard(s, ME_DONOR_ID);
+    expect(view.incoming).toHaveLength(0);
+    expect(view.commitment?.request.id).toBe("REQ-2410");
+    expect(view.commitment?.response.status).toBe("accepted");
+    s = must(
+      applyAction(
+        s,
+        { type: "blood/schedule", responseId: view.commitment!.response.id, appointmentAt: NOW + 7_200_000 },
+        ctx(),
+      ),
+    );
+    view = donorDashboard(s, ME_DONOR_ID);
+    expect(view.commitment?.response).toMatchObject({ status: "scheduled", appointmentAt: NOW + 7_200_000 });
+    s = must(applyAction(s, { type: "blood/withdraw", requestId: "REQ-2410", donorId: ME_DONOR_ID }, ctx()));
+    view = donorDashboard(s, ME_DONOR_ID);
+    expect(view.commitment).toBeNull();
+    expect(view.incoming).toHaveLength(0); // withdrawn requests are not offered again
+    expect(progress(s, "REQ-2410").committed).toBe(0);
+    expect(s.donors.find((d) => d.id === ME_DONOR_ID)!.recognition.points).toBe(120); // no penalty
+  });
+
+  it("pausing availability hides incoming requests", () => {
+    const s = must(
+      applyAction(
+        createSeed(NOW),
+        { type: "donor/set", donorId: ME_DONOR_ID, patch: { available: false } },
+        ctx(),
+      ),
+    );
+    expect(donorDashboard(s, ME_DONOR_ID).incoming).toHaveLength(0);
   });
 });
