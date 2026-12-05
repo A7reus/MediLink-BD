@@ -90,8 +90,8 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 - [x] Cross-portal state consistent across refresh, reset and rapid interactions
 - [x] Feedback immediate and purposeful; staff flows fast; reduced motion works
 - [x] Responsive screenshots, a11y checks, browser tests, lint/typecheck/unit/build pass (or limitations documented)
-- [ ] All features merged via PRs and branches cleaned up
-- [ ] Final report with before/after screenshots, provider choice, fixture counts, routes, scenarios, performance, PR links, limitations
+- [x] All features merged via PRs and branches cleaned up (#23–#30, merge commits, see ledger)
+- [x] Final report with before/after screenshots, provider choice, fixture counts, routes, scenarios, performance, PR links, limitations (see Final audit and below)
 
 ## Final audit
 
@@ -164,6 +164,26 @@ The full sets are kept outside the repo: `scratchpad/shots/baseline-<route>-{390
 - Two documented label-in-name exceptions (language switch, avatar link).
 - The performance numbers are from a fast desktop CPU (plus a 4× throttle), not a real low-end phone.
 
+## Upgrade summary
+
+- **Map library and provider:** Leaflet 1.9.4 (thin hook, no react-leaflet) + supercluster, on OpenStreetMap raster tiles (`tile.openstreetmap.org`, configurable via `NEXT_PUBLIC_MAP_TILE_URL` / `NEXT_PUBLIC_MAP_TILE_ATTRIBUTION`). Loaded lazily (49 KB gzip), never on home; tiles are never cached by the service worker.
+- **Fixture counts:**
+
+  | Entity | Count |
+  |---|---|
+  | Pharmacies | 30 |
+  | Medicine variants | 26 |
+  | Inventory batches | 371 |
+  | Facilities | 7 |
+  | Donors | 50 |
+  | Donor area cells | 16 |
+
+  All records are fictional, on real coordinates around Savar, JU, Dhamrai, Ashulia and Hemayetpur.
+- **Changed routes:**
+  - Live maps: `/patient/results/` (list + map, synced, snap sheet, search this area), `/patient/pharmacy/` (mini-map), `/patient/blood/match/` (facility map, radius, zones, demo controls).
+  - Motion and interaction refinements on every patient, pharmacy and institution route.
+- **PRs:** #23 U3 · #24 U2 · #25 U1 · #26 U5 · #27 U4 · #28 U6 · #29 U7 · #30 U8 (merge commits; branches and worktrees deleted after verification).
+
 ## Execution ledger
 
 | Feature | Branch | Commits | PR | Validation | Merge | Cleanup |
@@ -174,4 +194,5 @@ The full sets are kept outside the repo: `scratchpad/shots/baseline-<route>-{390
 | U5 · Blood matching map UX | `feature/blood-matching-map-ux` | 4 + checklist | #26 | lint · types · unit 216 · build · e2e 222 passed / 0 failed | fb3a4ef | branch + worktree deleted |
 | U4 · Pharmacy map discovery UX | `feature/pharmacy-map-discovery-ux` | 6 + 1 fix + checklist (+1 merge of main) | #27 | lint · types · build · e2e 230 passed / 0 failed; unit 26 files (Showcase timeout under load, passes alone) | 2683248 | branch + worktree deleted |
 | U6 · Patient workflow motion | `feature/patient-workflow-motion` | 6 + checklist (+1 merge of main) | #28 | lint · types · unit 228 · build · e2e 242 passed / 0 failed | 97bad48 | branch + worktree deleted |
-| U7 · Staff workflow UX | `feature/staff-workflow-ux` | 8 + checklist (+1 merge of main) | #29 | lint · types · unit · build · full e2e (see PR) | see PR | branch + worktree deleted |
+| U7 · Staff workflow UX | `feature/staff-workflow-ux` | 8 + checklist (+1 merge of main) | #29 | lint · types · unit 228 · build · e2e 253 passed / 0 failed | 89a3218 | branch + worktree deleted |
+| U8 · Regression and final polish | `feature/ux-regression-and-final-polish` | 4 + ledger | #30 | lint · types · unit 228 · build · e2e 297 passed / 0 failed (incl. axe a11y) | see PR | branch + worktree deleted |
