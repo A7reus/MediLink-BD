@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 /** h1 per route; a pair is [mobile < 600, web 1440] where Figma's headings differ (F04). */
 /** Screens with a sticky bottom action that hides the mobile tab bar (as in Figma). */
-const HIDES_TAB_BAR = new Set(["pharmacy"]);
+const HIDES_TAB_BAR = new Set(["pharmacy", "blood-request"]);
 const PATIENT_ROUTES: Array<[path: string, screen: string, h1: string | [mobile: string, web: string]]> = [
   [
     "/patient/",
