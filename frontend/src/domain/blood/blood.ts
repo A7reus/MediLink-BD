@@ -495,12 +495,64 @@ export function runSimulatedVolunteers(state: DemoState, ctx: Ctx): DemoState {
 
 export type StockFlag = "ok" | "low" | "shortage" | "none" | "expiring";
 
-export function stockFlag(s: BloodStock): StockFlag {
+/** Unreserved units at or below this count flag a line as low (I02 33:1466). */
+export const LOW_STOCK_UNRESERVED = 2;
+
+export function stockFlag(s: Pick<BloodStock, "available" | "reserved" | "expiringSoon">): StockFlag {
   if (s.available === 0) return "none";
   if (s.available <= 1) return "shortage";
   if (s.expiringSoon > 0 && s.expiringSoon >= s.available) return "expiring";
-  if (s.available <= 4) return "low";
+  if (s.available - s.reserved <= LOW_STOCK_UNRESERVED) return "low";
   return "ok";
+}
+
+/** Low, shortage or empty (not merely expiring) — drives I01/I02 stock alerts. */
+export const isStockAlert = (f: StockFlag) => f === "low" || f === "shortage" || f === "none";
+
+// ---------------------------------------------------------------- institution views
+
+/** I03 queue tabs. Active = pending verification + coordinating (searching). */
+export type RequestBucket = "verification" | "coordinating" | "closed";
+
+export function requestBucket(r: BloodRequest): RequestBucket {
+  if (r.status === "pending_verification") return "verification";
+  if (r.status === "searching") return "coordinating";
+  return "closed";
+}
+
+const URGENCY_RANK: Record<Urgency, number> = { urgent: 0, within_24h: 1, planned: 2 };
+
+/**
+ * Facility queue order: open before closed, then urgency, then required-by time. No paid or
+ * reward-based priority exists in the model.
+ */
+export function institutionQueue(state: DemoState, institutionId: Id): BloodRequest[] {
+  return state.requests
+    .filter((r) => r.institutionId === institutionId)
+    .sort((a, b) => {
+      const oa = isOpen(a) ? 0 : 1;
+      const ob = isOpen(b) ? 0 : 1;
+      if (oa !== ob) return oa - ob;
+      if (oa === 1) return (b.closedAt ?? b.neededBy) - (a.closedAt ?? a.neededBy);
+      return URGENCY_RANK[a.urgency] - URGENCY_RANK[b.urgency] || a.neededBy - b.neededBy;
+    });
+}
+
+/** Blood stock summed per group (all components) for the I01 summary. */
+export function stockByGroup(state: DemoState, institutionId: Id) {
+  return BLOOD_GROUPS.map((group) => {
+    const rows = state.bloodStock.filter((s) => s.institutionId === institutionId && s.group === group);
+    const sum = (k: "available" | "reserved" | "pendingScreening" | "expiringSoon") =>
+      rows.reduce((n, s) => n + s[k], 0);
+    const total = {
+      group,
+      available: sum("available"),
+      reserved: sum("reserved"),
+      pendingScreening: sum("pendingScreening"),
+      expiringSoon: sum("expiringSoon"),
+    };
+    return { ...total, flag: stockFlag(total) };
+  });
 }
 
 export interface AdjustBloodInput {
