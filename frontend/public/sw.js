@@ -25,6 +25,9 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  // Cross-origin requests are never intercepted or cached. This deliberately covers map
+  // tiles (tile.openstreetmap.org or NEXT_PUBLIC_MAP_TILE_URL): tile-provider policy forbids
+  // bulk/offline caching, so tiles only ever use the browser's normal HTTP cache.
   if (url.origin !== self.location.origin) return;
 
   if (isAsset(url)) {
