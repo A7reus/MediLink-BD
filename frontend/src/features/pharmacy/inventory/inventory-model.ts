@@ -96,7 +96,7 @@ export function filterRows(rows: InventoryRow[], query: InventoryQuery): Invento
  * listings are simulated aggregates (fixed offsets) so the chips read like the frame while
  * every modelled change (a sale, an adjustment) still moves them live.
  */
-export const UNMODELLED = { in_stock: 190, low: 6, near_expiry: 4, expired: 0, out: 10 } as const;
+export const UNMODELLED = { in_stock: 190, low: 6, near_expiry: 3, expired: 0, out: 10 } as const;
 
 export function summaryCounts(rows: InventoryRow[], listings: number) {
   const n = (s: StockStatus) => rows.filter((r) => r.status === s).length + UNMODELLED[s];

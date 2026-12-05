@@ -16,7 +16,7 @@ import { formatBDT } from "@/domain/core";
 import type { StockStatus } from "@/domain/medicine/stock";
 import { MY_PHARMACY_ID } from "@/mock/seed";
 import { formatNumber, type MessageKey, useLocale, useT } from "@/i18n";
-import { medicineName, quantityLabel, unitLabel } from "@/i18n/medicine";
+import { descriptorLabel, medicineName, quantityLabel, unitLabel } from "@/i18n/medicine";
 import { cx } from "@/lib/cx";
 import { useNow } from "@/store/DemoProvider";
 import { useDemoState, useHydrated } from "@/store/demo-store";
@@ -145,7 +145,7 @@ export function InventoryScreen() {
             placeholder={t("inv.searchPlaceholder")}
             value={q}
             onChange={(e) => resetPage(setQ)(e.target.value)}
-            className="w-full sm:w-[320px] xl:w-auto xl:max-w-[320px] xl:min-w-[200px] xl:flex-1 [&_input]:text-[14px] [&>div]:h-[36px]"
+            className="w-full sm:w-[320px] xl:min-w-[200px] xl:shrink [&_input]:text-[14px] [&>div]:h-[36px]"
           />
           <FilterSelect
             label={t("inv.statusLabel")}
@@ -438,7 +438,7 @@ function InventoryTableRow({
   const lead = v.coldChain
     ? [unit.replace(/^./, (c) => c.toUpperCase()), t("inv.coldChain")]
     : v.unit === "sachet" && v.descriptor
-      ? [v.descriptor.split(" · ")[0]]
+      ? [descriptorLabel(v.descriptor, locale).split(" · ")[0]]
       : [v.generic, unit];
   const sub = [...lead, ...(v.rx ? [t("inv.rx")] : [])].join(" · ");
   const tone = STATUS_TONE[r.status];
