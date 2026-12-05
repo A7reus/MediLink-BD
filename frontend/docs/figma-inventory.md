@@ -14,16 +14,16 @@ Status columns are updated by each feature PR. `extracted` = design context + sc
 | U02 | `28:2808` | 1440 web | `/patient/medicines/?q=paracitamol 500` | variant selected | extracted | implemented | e2e `patient-home-search.spec.ts` + screenshot audit |
 | U02 | `34:615` | 390 mobile | `/patient/medicines/?q=paracitamol 500` (BN) | Bangla | extracted | implemented | e2e `patient-home-search.spec.ts` + screenshot audit |
 | U02 | `34:3445` | 390 mobile | `/patient/medicines/?q=paraxyz` | no match | extracted | implemented | e2e `patient-home-search.spec.ts` + screenshot audit |
-| U03 | `20:436` | 390 mobile | `/patient/results/` | default 20 km | extracted | TODO | — |
-| U03 | `20:607` | 390 mobile | `/patient/results/?radius=5` | 5 km — no full match | extracted | TODO | — |
-| U03 | `20:609` | 390 mobile | `/patient/results/?view=map` | map — Riverside selected | extracted | TODO | — |
-| U03 | `21:553` | 1440 web | `/patient/results/` | default — Riverside selected | extracted | TODO | — |
-| U03 | `33:2141` | 360 mobile | `/patient/results/` | narrow stress | extracted | TODO | — |
-| U03 | `34:3362` | 390 mobile | `/patient/results/` | loading | extracted | TODO | — |
-| U03 | `34:3546` | 390 mobile | `/patient/results/` | error + map unavailable | extracted | TODO | — |
-| U04 | `28:3038` | 390 mobile | `/patient/pharmacy/?id=riverside` | default | extracted | TODO | — |
-| U04 | `28:3205` | 390 mobile | `/patient/pharmacy/?id=greenfield` | insufficient stock | extracted | TODO | — |
-| U04 | `28:3534` | 1440 web | `/patient/pharmacy/?id=riverside` | default | extracted | TODO | — |
+| U03 | `20:436` | 390 mobile | `/patient/results/?variant=paracetamol-500&qty=20&radius=20` | default 20 km | extracted | implemented | e2e `patient-pharmacy-discovery.spec.ts` + screenshot audit |
+| U03 | `20:607` | 390 mobile | `/patient/results/?variant=paracetamol-500&qty=20&radius=5` | 5 km — no full match | extracted | implemented | e2e `patient-pharmacy-discovery.spec.ts` + screenshot audit |
+| U03 | `20:609` | 390 mobile | `/patient/results/?variant=paracetamol-500&qty=20&radius=20&view=map` | map — Riverside selected | extracted | implemented | e2e `patient-pharmacy-discovery.spec.ts` + screenshot audit |
+| U03 | `21:553` | 1440 web | `/patient/results/?variant=paracetamol-500&qty=20&radius=20` | default — Riverside selected | extracted | implemented | e2e `patient-pharmacy-discovery.spec.ts` + screenshot audit |
+| U03 | `33:2141` | 360 mobile | `/patient/results/?variant=paracetamol-500&qty=20&radius=20` | narrow stress | extracted | implemented | e2e `patient-pharmacy-discovery.spec.ts` + screenshot audit |
+| U03 | `34:3362` | 390 mobile | `/patient/results/?…&demo=loading` (also ~0.7 s on every search change) | loading | extracted | implemented | e2e `patient-pharmacy-discovery.spec.ts` + screenshot audit |
+| U03 | `34:3546` | 390 mobile | `/patient/results/?…&demo=error` (also when the browser goes offline) | error + map unavailable | extracted | implemented | e2e `patient-pharmacy-discovery.spec.ts` + screenshot audit |
+| U04 | `28:3038` | 390 mobile | `/patient/pharmacy/?id=ph-riverside&variant=paracetamol-500&qty=20` | default | extracted | implemented | e2e `patient-pharmacy-discovery.spec.ts` + screenshot audit |
+| U04 | `28:3205` | 390 mobile | `/patient/pharmacy/?id=ph-greenfield&variant=paracetamol-500&qty=20` | insufficient stock | extracted | implemented | e2e `patient-pharmacy-discovery.spec.ts` + screenshot audit |
+| U04 | `28:3534` | 1440 web | `/patient/pharmacy/?id=ph-riverside&variant=paracetamol-500&qty=20` | default | extracted | implemented | e2e `patient-pharmacy-discovery.spec.ts` + screenshot audit |
 | U05 | `28:3763` | 390 mobile | `/patient/checkout/` | courier + COD | extracted | TODO | — |
 | U05 | `28:3899` | 390 mobile | `/patient/checkout/` | pickup reservation | extracted | TODO | — |
 | U05 | `28:4103` | 1440 web | `/patient/checkout/` | courier + COD | extracted | TODO | — |

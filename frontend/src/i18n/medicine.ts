@@ -169,6 +169,8 @@ export const shortPharmacyName = (name: string) => name.replace(/\s+Pharmacy$/i,
 
 /** Courier ETA from the seed ("Today, 2–4 h"); `lower` gives "today, 2–4 h" for running text. */
 export function etaLabel(eta: string, locale: Locale, lower = false): string {
+  // Keep "2–4 h" on one line (Figma wraps before the range, never inside it).
+  eta = eta.replace(/(\d)–(\d)/g, "$1–\u2060$2").replace(/ h\b/, "\u00a0h");
   if (locale === "bn")
     return localizeDigits(eta.replace(/^Today,?\s*/i, "আজ, ").replace(/\bh\b/, "ঘণ্টা"), "bn");
   return lower ? eta.charAt(0).toLowerCase() + eta.slice(1) : eta;
