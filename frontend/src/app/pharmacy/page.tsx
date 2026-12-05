@@ -1,3 +1,8 @@
+import type { Metadata } from "next";
+import { StaffPlaceholder } from "@/components/shell/Page";
+
+export const metadata: Metadata = { title: "Pharmacy dashboard" };
+
 export default function Page() {
-  return <main data-testid="portal-pharmacy">MediLink BD · pharmacy portal (foundation)</main>;
+  return <StaffPlaceholder testId="screen-pharmacy-dashboard" />;
 }
