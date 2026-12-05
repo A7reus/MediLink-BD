@@ -59,15 +59,15 @@ Depends on: F00. Figma: data visible on all screens (pharmacies, medicines, pric
 
 Depends on: F01, F02. Figma: Tab Bar 15:486, Web Header, Staff Sidebar, Staff Top Bar, Demo Role Switcher 15:550, 768 drawer 34:3672, 1024 rail 33:2204 / 33:2645.
 
-- [ ] Patient mobile shell: fixed tab bar (Home/Medicines/Blood/Orders/Profile), safe-area insets, active filled icon + 3 px bar
-- [ ] Patient web shell: web header with nav, location, language, profile
-- [ ] Tablet 768: navigation drawer (34:3672)
-- [ ] Staff shell: 232 sidebar (Figma component width), top bar with mini role switcher, compact density; 1024 collapsed rail; < 1024 drawer
-- [ ] Demo role switcher (mobile dashed chip, desktop dark pill) preserving state and context
-- [ ] Language infrastructure (EN/BN), `lang` attribute, persisted preference
-- [ ] Demo-mode indicator; skip link; focus management on route change
-- [ ] e2e: navigation across all routes in both shells; role switch preserves state
-- [ ] PR merged; branch cleaned
+- [x] Patient mobile shell: fixed tab bar (Home/Medicines/Blood/Orders/Profile), safe-area insets, active filled icon + 3 px bar
+- [x] Patient web shell: web header with nav, location, language, profile
+- [x] Tablet 768: navigation drawer (34:3672)
+- [x] Staff shell: 232 sidebar (Figma component width), top bar with mini role switcher, compact density; 1024 collapsed rail; < 1024 drawer
+- [x] Demo role switcher (mobile dashed chip, desktop dark pill) preserving state and context
+- [x] Language infrastructure (EN/BN), `lang` attribute, persisted preference
+- [x] Demo-mode indicator; skip link; focus management on route change
+- [x] e2e: navigation across all routes in both shells; role switch preserves state
+- [x] PR merged; branch cleaned
 
 ## F04 · Patient home & search — `feature/patient-home-search`
 
@@ -196,4 +196,5 @@ Depends on: F10. Figma: I01 32:5656; I02 33:1466, 33:1586; I03 27:2, 27:1271, 27
 |---|---|---:|---|---|---|---|
 | F00 | `chore/prototype-foundation` | 3 | #1 | fmt · lint · types · unit · build · e2e 8/8 | ddc38b8 | branch deleted (local + remote) |
 | F02 | `feature/shared-demo-domain` | 4 | #2 | fmt · lint · types · unit 42 | 8a2ad7a | branch + worktree deleted |
-| F01 | `feature/design-foundations` | 10 | #3 | fmt · lint · types · unit 69 · build · e2e 8/8 · showcase visual audit | pending | pending |
+| F01 | `feature/design-foundations` | 10 | #3 | fmt · lint · types · unit 69 · build · e2e 8/8 · showcase visual audit | 08f799a | branch deleted (local + remote) |
+| F03 | `feature/portal-shells` | 7 | #4 | fmt · lint · types · unit 87 · build (23 pages) · e2e 65 (+3 viewport-pinned skips) · shell visual audit | pending | pending |
