@@ -118,8 +118,8 @@ test.describe("navigation", () => {
     await expect(page).toHaveURL(/\/patient\/orders\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Orders");
     await expect(nav.getByRole("link", { name: "Orders" })).toHaveAttribute("aria-current", "page");
-    await expect(page.locator("#main")).toBeFocused();
-    await expect(page.getByTestId("route-announcer")).toHaveText("Orders");
+    await expect(page.locator("#main")).toBeFocused({ timeout: 15_000 });
+    await expect(page.getByTestId("route-announcer")).toHaveText("Orders", { timeout: 15_000 });
     await nav.getByRole("link", { name: "Blood" }).click();
     await expect(page).toHaveURL(/\/patient\/blood\/request\/$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Request blood");

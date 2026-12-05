@@ -35,12 +35,18 @@ export function PatientPageHeader({
   title,
   backHref,
   actions,
+  large = false,
+  roleSwitcher = true,
   className,
 }: {
   title: ReactNode;
   /** Shows a back button (mobile) that goes to this route, or history back when "history". */
   backHref?: string | "history";
   actions?: ReactNode;
+  /** Mobile/H1 (24px) title for top-level tab screens such as U06 Orders (28:4569). */
+  large?: boolean;
+  /** Hide the mobile demo role chip (screens that show a plain DEMO tag instead, e.g. 28:3763). */
+  roleSwitcher?: boolean;
   className?: string;
 }) {
   const t = useT();
@@ -65,14 +71,17 @@ export function PatientPageHeader({
       {/* Figma app bar: back arrow at x=20, title at x=56 (12px after the 24px icon). */}
       <h1
         className={cx(
-          "t-m-h2 lg:t-d-h1 m-0 min-w-0 flex-1 text-(--ml-text-primary)",
+          large ? "t-m-h1 lg:t-d-h1" : "t-m-h2 lg:t-d-h1",
+          "m-0 min-w-0 flex-1 text-(--ml-text-primary)",
           backHref && "-ml-[6px] lg:ml-0",
         )}
       >
         {title}
       </h1>
       {actions}
-      <DemoRoleSwitcher role="patient" size="mini" hrefs={shell?.roleHrefs} className="sm:hidden" />
+      {roleSwitcher && (
+        <DemoRoleSwitcher role="patient" size="mini" hrefs={shell?.roleHrefs} className="sm:hidden" />
+      )}
     </div>
   );
 }

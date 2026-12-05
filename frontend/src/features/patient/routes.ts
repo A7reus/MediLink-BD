@@ -23,6 +23,10 @@
  *   - qty: whole number ≥ 1 in the variant's sale unit, ≤ the availability U04 showed
  *   - fulfilment: "courier" only when the pharmacy offers courier and the item is not cold-chain
  *   Checkout must re-check stock/price (`quote`, `createOrder`) — U04 only navigates, it holds nothing.
+ *   `demo=stock-changed` opens the revalidation state (35:1276) without touching stock.
+ *
+ * U05 → U06: `/patient/orders/?id=<orderId>` (detail/tracking; unknown ids show "Order not found").
+ *   Without `id` the list opens on the Active tab; `tab=active|completed|cancelled` picks a tab.
  */
 import { RADIUS_STOPS, type RadiusKm } from "@/components/ui/RadiusSlider";
 
@@ -135,3 +139,13 @@ export function checkoutHref(p: {
 export const MAP_HREF = "/patient/results/?view=map";
 /** Radius used when U03 opens the map without a search (whole demo area, as in 20:609). */
 export const MAP_RADIUS: RadiusKm = 20;
+
+export type OrdersTab = "active" | "completed" | "cancelled";
+
+export function ordersHref(p: { id?: string; tab?: OrdersTab } = {}) {
+  const sp = new URLSearchParams();
+  if (p.id) sp.set("id", p.id);
+  if (p.tab && p.tab !== "active") sp.set("tab", p.tab);
+  const qs = sp.toString();
+  return `/patient/orders/${qs ? `?${qs}` : ""}`;
+}
