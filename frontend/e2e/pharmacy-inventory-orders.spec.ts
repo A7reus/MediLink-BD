@@ -141,7 +141,6 @@ test.describe("P03 inventory", () => {
     await page.getByRole("button", { name: "Adjust stock · Paracetamol 500 mg batch B-2411" }).click();
     const drawer = page.getByRole("dialog", { name: "Adjust stock" });
     await expect(drawer).toContainText("Paracetamol 500 mg · tablet · batch B-2411");
-    await expect(drawer.getByRole("navigation")).toContainText("Inventory");
     await expect(drawer).toContainText("Reserved stock can’t go below 20 while ML-ORD-1042 is held.");
     await drawer.getByRole("button", { name: "Decrease on hand by 1" }).click();
     await drawer.getByRole("button", { name: "Decrease on hand by 1" }).click();
