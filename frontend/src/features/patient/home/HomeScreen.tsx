@@ -123,7 +123,7 @@ export function HomeScreen() {
         {/* Hero: greeting, heading, search, recent */}
         <section
           aria-labelledby="home-title"
-          className="grid grid-cols-[minmax(0,1fr)_auto] items-end pt-(--ml-space-8) sm:grid-cols-1 sm:pt-(--ml-space-40) lg:grid-cols-1 lg:items-center lg:gap-x-(--ml-space-48) xl:grid-cols-[minmax(0,1fr)_440px]"
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-end pt-(--ml-space-12) sm:grid-cols-1 sm:pt-(--ml-space-40) lg:grid-cols-1 lg:items-center lg:gap-x-(--ml-space-48) xl:grid-cols-[minmax(0,1fr)_440px]"
         >
           {/* ≥ 1024 the text column is one flex stack (Figma "Stack", gap 20) beside the illustration. */}
           <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-(--ml-space-20)">
@@ -246,7 +246,8 @@ export function HomeScreen() {
               aria-labelledby="home-nearby"
               className="flex flex-col gap-(--ml-space-12) pt-[28px] lg:gap-(--ml-space-16) lg:pt-0"
             >
-              <div className="flex items-center gap-(--ml-space-8)">
+              {/* The 44px Map link overhangs the 28px heading row (Figma 18:271 / 19:312). */}
+              <div className="-my-(--ml-space-8) flex items-center gap-(--ml-space-8)">
                 <h2 id="home-nearby" className="t-m-h2 lg:t-d-h2 m-0 min-w-0 flex-1 text-(--ml-text-primary)">
                   <span className="lg:hidden">{t("home.nearbyTitle")}</span>
                   <span className="hidden lg:inline">{t("home.nearbyTitleWeb", { area: areaShort })}</span>
