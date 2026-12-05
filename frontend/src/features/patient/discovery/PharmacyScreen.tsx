@@ -207,13 +207,13 @@ export function PharmacyScreen() {
     <div
       data-testid="stock-banner"
       className={cx(
-        "flex flex-wrap items-center gap-x-(--ml-space-8) gap-y-(--ml-space-2) rounded-[10px] px-[14px] py-[10px]",
+        "flex flex-wrap items-center gap-x-(--ml-space-8) gap-y-(--ml-space-2) rounded-(--ml-radius-md) px-(--ml-space-12) py-(--ml-space-8) lg:rounded-[10px] lg:px-[14px] lg:py-[10px]",
         enough ? "bg-(--ml-status-success-bg)" : "bg-(--ml-status-warning-bg)",
       )}
     >
       <Icon
         name={enough ? "check" : "alert"}
-        size={18}
+        size={web ? 18 : 16}
         className={enough ? "text-(--ml-status-success-fg)" : "text-(--ml-status-warning-fg)"}
       />
       <p
@@ -246,7 +246,7 @@ export function PharmacyScreen() {
   const errorId = `${ids}-qty-error`;
   const insufficient = !!result && !enough && variant && (
     <div className="flex flex-col gap-(--ml-space-12)" data-testid="insufficient">
-      <p id={errorId} className="t-m-label m-0 text-(--ml-status-critical-fg)">
+      <p id={errorId} className="t-m-caption m-0 text-(--ml-status-critical-fg)">
         {available > 0
           ? t("pharmacy.cantFill", { name: shortName, qty: qtyText, n: formatNumber(available, locale) })
           : t("pharmacy.cantFillNone", { name: shortName })}
@@ -312,7 +312,7 @@ export function PharmacyScreen() {
       <legend className="t-m-label-strong lg:t-m-label mb-(--ml-space-8) p-0 text-(--ml-text-primary) lg:mb-[6px] lg:text-(--ml-text-secondary)">
         {t("pharmacy.fulfilment")}
       </legend>
-      <div className="flex flex-col gap-(--ml-space-12) lg:flex-row lg:items-start">
+      <div className="flex flex-col gap-(--ml-space-8) lg:flex-row lg:items-start lg:gap-(--ml-space-12)">
         <OptionCard
           name={`${ids}-fulfilment`}
           value="pickup"
@@ -359,10 +359,10 @@ export function PharmacyScreen() {
       aria-labelledby={`${ids}-req`}
       data-testid="request-card"
       className={cx(
-        "flex flex-col gap-(--ml-space-12) rounded-(--ml-radius-xl) border-2 bg-(--ml-bg-base) p-(--ml-space-16) lg:gap-(--ml-space-16) lg:p-(--ml-space-24)",
+        "flex flex-col gap-(--ml-space-12) rounded-(--ml-radius-lg) bg-(--ml-bg-base) p-(--ml-space-16) lg:gap-(--ml-space-16) lg:rounded-(--ml-radius-xl) lg:p-(--ml-space-24)",
         result && !enough
-          ? "border-(--ml-status-warning-border) lg:border-(--ml-status-warning-border)"
-          : "border-(--ml-border-brand)",
+          ? "border border-(--ml-status-warning-border)"
+          : "border-2 border-(--ml-border-brand)",
       )}
     >
       {variant && result ? (
@@ -372,7 +372,7 @@ export function PharmacyScreen() {
               <p className="t-m-caption m-0 text-(--ml-text-secondary)">
                 {web ? t("pharmacy.yourRequest") : t("pharmacy.searchedFor")}
               </p>
-              <h2 id={`${ids}-req`} className="t-m-h3 lg:t-d-h2 m-0 text-(--ml-text-primary)">
+              <h2 id={`${ids}-req`} className="t-m-body-strong lg:t-d-h2 m-0 text-(--ml-text-primary)">
                 {variantTitle(variant, locale)}
               </h2>
               {variant.rx && (
@@ -407,7 +407,7 @@ export function PharmacyScreen() {
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between gap-(--ml-space-12) pt-(--ml-space-4)">
+              <div className="flex items-center justify-between gap-(--ml-space-12)">
                 <span className="t-m-label-strong text-(--ml-text-primary)" aria-hidden>
                   {t("pharmacy.quantity")}
                 </span>
@@ -554,7 +554,7 @@ export function PharmacyScreen() {
                   {t("pharmacy.orderSummary")}
                 </h2>
                 {q && variant && enough ? (
-                  <dl className="m-0 flex flex-col gap-(--ml-space-4)">
+                  <dl className="m-0 flex flex-col gap-(--ml-space-12)">
                     <SummaryRow
                       label={t("pharmacy.lineItem", {
                         name: medicineName(variant, locale),
@@ -573,7 +573,7 @@ export function PharmacyScreen() {
                       emphasis="total"
                       label={<span className="t-m-label-strong">{t("pharmacy.total")}</span>}
                       value={<span className="t-d-h3">{money(q.total, locale)}</span>}
-                      className="mt-(--ml-space-8) items-center"
+                      className="items-center pb-0!"
                     />
                   </dl>
                 ) : (
@@ -592,7 +592,7 @@ export function PharmacyScreen() {
                 className="overflow-hidden rounded-(--ml-radius-xl) border border-(--ml-border-default) bg-(--ml-bg-base)"
               >
                 {map}
-                <div className="flex flex-col gap-(--ml-space-12) p-(--ml-space-16)">
+                <div className="flex flex-col gap-(--ml-space-8) p-(--ml-space-16)">
                   <p className="t-m-label m-0 flex items-start gap-(--ml-space-8) text-(--ml-text-primary)">
                     <Icon name="location" size={18} className="shrink-0 text-(--ml-icon-secondary)" />
                     {t("pharmacy.addressFrom", { address: pharmacy.address, km, area })}
@@ -631,16 +631,18 @@ export function PharmacyScreen() {
           title={t("pharmacy.title")}
           backHref="history"
           className="pb-0!"
+          roleSwitcher={false}
           actions={
             <IconButton
               icon="more"
               label={t("pharmacy.more")}
               variant="ghost"
+              className="-mr-[8px]"
               onClick={() => setSheet("more")}
             />
           }
         />
-        <div className="flex flex-col gap-(--ml-space-8)">
+        <div className="-mt-(--ml-space-4) flex flex-col gap-(--ml-space-8)">
           <div className="flex items-center gap-(--ml-space-12)">
             <span className="flex size-[52px] shrink-0 items-center justify-center rounded-(--ml-radius-lg) bg-(--ml-bg-brand-subtle)">
               <Icon name="pharmacy" size={28} className="text-(--ml-icon-brand)" />
@@ -733,7 +735,7 @@ export function PharmacyScreen() {
 
 function SummaryRow({ label, value }: { label: ReactNode; value: ReactNode }) {
   return (
-    <div className="t-m-label flex items-start justify-between gap-(--ml-space-12) py-(--ml-space-4)">
+    <div className="t-m-label flex items-start justify-between gap-(--ml-space-12)">
       <dt className="text-(--ml-text-secondary)">{label}</dt>
       <dd className="m-0 text-right text-(--ml-text-primary)">{value}</dd>
     </div>
