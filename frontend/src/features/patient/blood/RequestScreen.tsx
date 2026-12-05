@@ -459,8 +459,9 @@ export function RequestScreen() {
                     ))}
                   </div>
                 </div>
-                <div className="flex items-start justify-between gap-(--ml-space-12) lg:flex-col lg:gap-(--ml-space-8)">
-                  <div className="flex flex-col">
+                <div className="flex flex-wrap items-start justify-between gap-(--ml-space-12) gap-y-(--ml-space-8) lg:flex-col lg:gap-(--ml-space-8)">
+                  {/* Wraps the stepper under its label below ~330 px of content width (320 px phones). */}
+                  <div className="flex min-w-0 flex-1 basis-[100px] flex-col lg:flex-none lg:basis-auto">
                     <p className="t-m-label-strong m-0 text-(--ml-text-primary)">
                       <span className="lg:hidden">{t("blood.req.unitsNeeded")}</span>
                       <span className="hidden lg:inline">{t("blood.req.unitsWeb")}</span>

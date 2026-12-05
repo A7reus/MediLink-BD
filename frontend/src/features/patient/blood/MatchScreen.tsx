@@ -562,7 +562,7 @@ function MapView({
     switch (stage) {
       case "pending":
         return (
-          <div className="flex items-center gap-(--ml-space-8) lg:gap-(--ml-space-16)">
+          <div className="flex flex-wrap items-center gap-(--ml-space-8) lg:gap-(--ml-space-16)">
             <Button variant="secondary" className="flex-1 lg:flex-none" onClick={actions.askCancel}>
               {t("blood.match.cancel")}
             </Button>
@@ -579,7 +579,7 @@ function MapView({
       case "searching":
       case "accepted":
         return (
-          <div className="flex items-center gap-(--ml-space-8) lg:gap-(--ml-space-16)">
+          <div className="flex flex-wrap items-center gap-(--ml-space-8) lg:gap-(--ml-space-16)">
             {expandBtn("secondary", "flex-1 lg:flex-none")}
             <Button variant="quiet" className="flex-1 lg:flex-none" onClick={actions.askCancel}>
               {t("blood.match.cancel")}
@@ -595,7 +595,7 @@ function MapView({
       case "no_match":
         return (
           <div className="flex flex-col gap-(--ml-space-8)">
-            <div className="flex items-center gap-(--ml-space-8)">
+            <div className="flex flex-wrap items-center gap-(--ml-space-8)">
               {expandBtn("primary", "flex-1")}
               <Button
                 variant="secondary"
