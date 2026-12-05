@@ -15,7 +15,7 @@ export function Chip({ selected = false, icon, type = "button", className, child
       type={type}
       aria-pressed={selected}
       className={cx(
-        "t-m-label relative inline-flex h-[36px] shrink-0 cursor-pointer items-center gap-[6px] rounded-(--ml-radius-md) border px-(--ml-space-12) whitespace-nowrap",
+        "t-m-label ml-press relative inline-flex h-[36px] shrink-0 cursor-pointer items-center gap-[6px] rounded-(--ml-radius-md) border px-(--ml-space-12) whitespace-nowrap",
         "after:absolute after:inset-x-0 after:-inset-y-1 after:content-['']",
         "disabled:cursor-not-allowed disabled:text-(--ml-text-disabled)",
         selected

@@ -3,6 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import { nextRovingIndex } from "./roving";
+import { useSlidingIndicator } from "./useSlidingIndicator";
 
 /**
  * Figma 12:366 "Tab" — underline tab with optional count. `Tabs` renders a WAI-ARIA tablist:
@@ -38,12 +39,27 @@ export function Tabs<V extends string>({
   ...aria
 }: TabsProps<V>) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const listRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const selectedIndex = items.findIndex((t) => t.value === value);
+  useSlidingIndicator(
+    listRef,
+    indicatorRef,
+    selectedIndex < 0 ? null : `[data-tab-index="${selectedIndex}"]`,
+  );
   return (
     <div
+      ref={listRef}
       role="tablist"
       aria-label={aria["aria-label"]}
-      className={cx("flex items-end gap-(--ml-space-20) overflow-x-auto", className)}
+      className={cx("group/tabs relative flex items-end gap-(--ml-space-20) overflow-x-auto", className)}
     >
+      {/* Sliding underline; the selected tab keeps its own 2px border until this is placed. */}
+      <span
+        ref={indicatorRef}
+        aria-hidden
+        className="ml-indicator pointer-events-none absolute top-0 left-0 border-b-2 border-(--ml-border-brand) opacity-0"
+      />
       {items.map((t, i) => {
         const selected = t.value === value;
         return (
@@ -54,6 +70,7 @@ export function Tabs<V extends string>({
             }}
             type="button"
             role="tab"
+            data-tab-index={i}
             id={tabId(idBase, t.value)}
             aria-selected={selected}
             aria-controls={tabPanelId(idBase, t.value)}
@@ -67,10 +84,10 @@ export function Tabs<V extends string>({
               onChange(items[next].value);
             }}
             className={cx(
-              "t-d-label-strong inline-flex shrink-0 cursor-pointer items-center gap-[6px] border-b-2 px-(--ml-space-4) py-(--ml-space-12) whitespace-nowrap",
+              "t-d-label-strong ml-select inline-flex shrink-0 cursor-pointer items-center gap-[6px] border-b-2 px-(--ml-space-4) py-(--ml-space-12) whitespace-nowrap",
               "disabled:cursor-not-allowed disabled:text-(--ml-text-disabled)",
               selected
-                ? "border-(--ml-border-brand) text-(--ml-text-primary)"
+                ? "border-(--ml-border-brand) text-(--ml-text-primary) group-data-[indicator=ready]/tabs:border-transparent"
                 : "border-transparent text-(--ml-text-secondary) hover:text-(--ml-text-primary)",
             )}
           >

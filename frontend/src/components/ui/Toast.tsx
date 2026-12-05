@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { Children, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { cx } from "@/lib/cx";
+import { DURATION, usePresence } from "@/lib/motion";
 
 /** Figma 17:1288 "Toast" — dark surface, icon + text + one action. Tone Success | Info | Critical. */
 export type ToastTone = "success" | "info" | "critical";
@@ -24,6 +27,7 @@ export function Toast({ tone = "success", children, actionLabel, onAction, class
   return (
     <div
       role={tone === "critical" ? "alert" : "status"}
+      data-motion="toast"
       className={cx(
         "shadow-ml-2 flex w-[358px] max-w-full items-center gap-(--ml-space-12) rounded-(--ml-radius-md) bg-(--ml-bg-inverse) px-[14px] py-(--ml-space-12)",
         className,
@@ -44,8 +48,15 @@ export function Toast({ tone = "success", children, actionLabel, onAction, class
   );
 }
 
-/** Fixed live region where toasts stack (bottom centre on mobile, bottom right on desktop). */
+/**
+ * Fixed live region where toasts stack (bottom centre on mobile, bottom right on desktop).
+ * A toast enters with a short rise; when the region's children become empty the last toast
+ * plays its exit (inert, hidden from assistive tech) before it is removed.
+ */
 export function ToastRegion({ children, className }: { children: ReactNode; className?: string }) {
+  const hasToast = Children.toArray(children).length > 0;
+  const presence = usePresence(hasToast ? children : null, DURATION.toastExit);
+  const closing = presence.state === "closed" && presence.present;
   return (
     <div
       aria-live="polite"
@@ -54,7 +65,13 @@ export function ToastRegion({ children, className }: { children: ReactNode; clas
         className,
       )}
     >
-      {children}
+      {closing ? (
+        <div data-state="closed" inert aria-hidden className="contents">
+          {presence.value}
+        </div>
+      ) : (
+        children
+      )}
     </div>
   );
 }
