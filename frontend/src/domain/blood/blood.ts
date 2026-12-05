@@ -1,4 +1,6 @@
+import { DONOR_AREAS, donorArea } from "../areas";
 import { type Ctx, fail, isPositiveInt, ok, remember, type Result } from "../core";
+import { aerialKm, type LatLng, quadrantOf } from "../geo";
 import type {
   BloodComponent,
   BloodGroup,
@@ -45,16 +47,52 @@ export function progress(state: DemoState, requestId: Id) {
 }
 
 /**
- * Simplified demo eligibility filter: opted-in, available volunteers who declared
- * the same group, are within the radius and have no other active commitment.
+ * Demo donation interval: a volunteer whose declared last donation is more recent than this is
+ * not notified yet. A simplified prototype rule, not clinical guidance — facilities screen donors.
+ */
+export const DONATION_INTERVAL_DAYS = 120;
+
+const DAY_MS = 24 * 60 * 60_000;
+
+/** Is the donor past the demo donation interval at `at` (epoch ms)? Unknown last donation → yes. */
+export function pastDonationInterval(d: Pick<Donor, "lastDonation">, at: number): boolean {
+  if (!d.lastDonation) return true;
+  const last = Date.parse(`${d.lastDonation}T00:00:00Z`);
+  if (Number.isNaN(last)) return true;
+  return at - last >= DONATION_INTERVAL_DAYS * DAY_MS;
+}
+
+/** Geographic centre of a facility (null for unknown ids). */
+export function facilityGeo(state: DemoState, institutionId: Id): LatLng | null {
+  return state.institutions.find((i) => i.id === institutionId)?.geo ?? null;
+}
+
+/**
+ * Approximate aerial distance (km, 0.1 precision) from the donor's coarse area cell to a
+ * facility. Falls back to the seeded home-facility distance when geography is missing.
+ */
+export function donorDistanceKm(state: DemoState, d: Donor, institutionId: Id): number {
+  const area = donorArea(d.areaId);
+  const geo = facilityGeo(state, institutionId);
+  return area && geo ? aerialKm(area.geo, geo) : d.distanceKm;
+}
+
+/**
+ * Simplified demo eligibility filter: opted-in, available volunteers who declared the same
+ * group, are past the demo donation interval, whose area cell is within the radius of the
+ * request's facility, and who have no other active commitment.
  * Not a clinical compatibility engine — facilities screen every donor.
  */
 export function eligibleDonors(
   state: DemoState,
-  req: Pick<BloodRequest, "id" | "group" | "radiusKm">,
+  req: Pick<BloodRequest, "id" | "group" | "radiusKm"> & { institutionId?: Id },
 ): Donor[] {
+  const institutionId = req.institutionId ?? state.requests.find((r) => r.id === req.id)?.institutionId;
   return state.donors.filter((d) => {
-    if (!d.optedIn || !d.available || d.group !== req.group || d.distanceKm > req.radiusKm) return false;
+    if (!d.optedIn || !d.available || d.group !== req.group) return false;
+    if (!pastDonationInterval(d, state.seededAt)) return false;
+    const km = institutionId ? donorDistanceKm(state, d, institutionId) : d.distanceKm;
+    if (km > req.radiusKm) return false;
     const busyElsewhere = state.responses.some(
       (x) =>
         x.donorId === d.id &&
@@ -66,11 +104,45 @@ export function eligibleDonors(
   });
 }
 
-/** Approximate aggregate counts per map zone — never individual donor positions. */
+/** Approximate aggregate counts per compass zone around the facility — never individual positions. */
 export function donorZones(state: DemoState, req: BloodRequest) {
   const zones: Record<Donor["zone"], number> = { north: 0, east: 0, south: 0, west: 0 };
-  for (const d of eligibleDonors(state, req)) zones[d.zone]++;
+  const geo = facilityGeo(state, req.institutionId);
+  for (const d of eligibleDonors(state, req)) {
+    const area = donorArea(d.areaId);
+    zones[area && geo ? quadrantOf(geo, area.geo) : d.zone]++;
+  }
   return zones;
+}
+
+export interface DonorAreaCluster {
+  areaId: Id;
+  name: string;
+  /** Centre of the coarse cell (a locality centre, never a donor's home). */
+  geo: LatLng;
+  /** Aerial distance from the facility to the cell centre, km. */
+  km: number;
+  /** Eligible volunteers in the cell for this request. */
+  count: number;
+}
+
+/**
+ * Eligible volunteers aggregated per coarse area cell (for maps): only cells with at least one
+ * eligible donor, nearest first. Individual donors are never exposed.
+ */
+export function donorAreaClusters(state: DemoState, req: BloodRequest): DonorAreaCluster[] {
+  const counts = new Map<Id, number>();
+  for (const d of eligibleDonors(state, req)) counts.set(d.areaId, (counts.get(d.areaId) ?? 0) + 1);
+  const geo = facilityGeo(state, req.institutionId);
+  return DONOR_AREAS.filter((a) => counts.has(a.id))
+    .map((a) => ({
+      areaId: a.id,
+      name: a.name,
+      geo: a.geo,
+      km: geo ? aerialKm(a.geo, geo) : 0,
+      count: counts.get(a.id)!,
+    }))
+    .sort((a, b) => a.km - b.km);
 }
 
 /** Display stage for U08 (patient matching screen). */

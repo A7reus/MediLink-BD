@@ -25,6 +25,7 @@ import {
   areaShortLabel,
   clockLabel,
   descriptorLabel,
+  aerialDistanceLabel,
   distanceLabel,
   etaLabel,
   localMoney,
@@ -180,6 +181,7 @@ export function PharmacyScreen() {
   const shortName = shortPharmacyName(name);
   const area = areaShortLabel(state.profile.area, locale);
   const km = distanceLabel(pharmacy.distanceKm, locale);
+  const aerial = aerialDistanceLabel(pharmacy.distanceKm, locale);
   // Figma writes the full time ("11:00 pm"); Bangla uses the spoken form.
   const closes = locale === "en" ? pharmacy.closesAt : clockLabel(pharmacy.closesAt, locale);
   const href = canContinue
@@ -595,7 +597,7 @@ export function PharmacyScreen() {
                 <div className="flex flex-col gap-(--ml-space-8) p-(--ml-space-16)">
                   <p className="t-m-label m-0 flex items-start gap-(--ml-space-8) text-(--ml-text-primary)">
                     <Icon name="location" size={18} className="shrink-0 text-(--ml-icon-secondary)" />
-                    {t("pharmacy.addressFrom", { address: pharmacy.address, km, area })}
+                    {t("pharmacy.addressFrom", { address: pharmacy.address, km: aerial, area })}
                   </p>
                   <div className="flex items-center gap-(--ml-space-8)">
                     <Button
@@ -659,7 +661,7 @@ export function PharmacyScreen() {
           </div>
           <span className="t-m-caption flex items-center gap-[6px] text-(--ml-text-secondary)">
             <Icon name="location" size={16} className="shrink-0" />
-            {t("pharmacy.addressDistance", { address: pharmacy.address, km })}
+            {t("pharmacy.addressDistance", { address: pharmacy.address, km: aerial })}
           </span>
           {openLine}
         </div>

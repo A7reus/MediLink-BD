@@ -4,6 +4,9 @@
  * All money is integer BDT minor units (paisa: ৳1 = 100). All times are epoch ms.
  */
 
+import type { LatLng } from "./geo";
+
+export type { LatLng };
 export type Id = string;
 export type Money = number; // paisa
 export type Timestamp = number; // epoch ms
@@ -39,7 +42,12 @@ export interface Pharmacy {
   address: string;
   /** Short locality shown in compact rows (Figma "Dhamrai Bazar"); falls back to `address`. */
   shortAddress?: string;
-  /** Demo straight-line distance from the patient's default area (Savar), km. */
+  /** Real coordinates of this fictional pharmacy (demo data). */
+  geo: LatLng;
+  /**
+   * Approximate aerial (straight-line) distance from the demo patient location (DEMO_ORIGIN), km,
+   * computed from `geo` with haversine at seed time — never a road distance.
+   */
   distanceKm: number;
   closesAt: string; // "11:00 pm"
   openNow: boolean;
@@ -49,7 +57,7 @@ export interface Pharmacy {
   pickupHoldHours: number;
   /** Minutes since last stock sync at seed time; > 24h is shown as stale. */
   syncAgeMinutes: number;
-  /** Position on the bundled OSM reference image (1536² px). */
+  /** Position on the legacy bundled OSM reference image (1536² px); derived from `geo` for new records. */
   map: { x: number; y: number };
 }
 
@@ -237,7 +245,23 @@ export interface Institution {
   kind: string;
   verified: boolean;
   officer: string;
+  /** Locality label ("Savar", "Dhamrai"…). */
+  area: string;
+  /** Real coordinates of this fictional facility (demo data); the meeting point for donors. */
+  geo: LatLng;
+  /** Position on the legacy static map image. */
   map: { x: number; y: number };
+}
+
+/**
+ * Coarse synthetic donor availability cell (a named locality with a centre point). Donors only
+ * ever reference a cell — never a home location — and are shown as aggregates per cell.
+ */
+export interface DonorArea {
+  id: Id;
+  name: string;
+  /** Centre of the cell (a locality centre, not anyone's address). */
+  geo: LatLng;
 }
 
 export interface Donor {
@@ -246,8 +270,14 @@ export interface Donor {
   group: BloodGroup;
   optedIn: boolean;
   available: boolean;
-  /** Approximate distance to the facility (km), never exact location. */
+  /** Coarse availability cell (see DONOR_AREAS); never an exact location. */
+  areaId: Id;
+  /**
+   * Approximate aerial distance (km) from the donor's area cell centre to the home facility
+   * (MY_INSTITUTION_ID), computed at seed time. Use `donorDistanceKm` for other facilities.
+   */
   distanceKm: number;
+  /** Compass quadrant of the area cell as seen from the home facility (aggregate zones only). */
   zone: "north" | "east" | "south" | "west";
   lastDonation?: string; // ISO date
   history: { date: string; facility: string }[];
