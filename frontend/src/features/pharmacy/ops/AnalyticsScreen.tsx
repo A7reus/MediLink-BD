@@ -7,6 +7,7 @@ import { Icon } from "@/components/icons/Icon";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { ChartLegendItem, Kpi } from "@/components/ui/DataDisplay";
+import { AnimatedNumber } from "@/components/ui/motion";
 import { DemoTag } from "@/components/ui/DemoTag";
 import { IconButton } from "@/components/ui/IconButton";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -155,7 +156,14 @@ export function AnalyticsScreen() {
       <div className="grid grid-cols-1 items-start gap-(--ml-space-12) sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Kpi
           label={t("ph.an.kpiSales", { days: period })}
-          value={money(s.total)}
+          value={
+            <AnimatedNumber
+              value={s.total}
+              format={(v) => money(Math.round(v))}
+              mode="count"
+              enabled={hydrated}
+            />
+          }
           meta={t("ph.an.kpiSalesMeta", {
             pct: `${s.changePct >= 0 ? "+" : "−"}${num(Math.abs(s.changePct))}%`,
             days: period,
@@ -164,10 +172,28 @@ export function AnalyticsScreen() {
         />
         <Kpi
           label={t("ph.an.kpiOrders")}
-          value={num(s.orders)}
+          value={
+            <AnimatedNumber
+              value={s.orders}
+              format={(v) => num(Math.round(v))}
+              mode="count"
+              enabled={hydrated}
+            />
+          }
           meta={t("ph.an.kpiOrdersMeta", { pos: num(s.posOrders), online: num(s.onlineOrders) })}
         />
-        <Kpi label={t("ph.an.kpiBasket")} value={money(s.basket)} meta={t("ph.an.kpiBasketMeta")} />
+        <Kpi
+          label={t("ph.an.kpiBasket")}
+          value={
+            <AnimatedNumber
+              value={s.basket}
+              format={(v) => money(Math.round(v))}
+              mode="count"
+              enabled={hydrated}
+            />
+          }
+          meta={t("ph.an.kpiBasketMeta")}
+        />
         <Kpi label={t("ph.an.kpiTurnover")} value={`${num(4.2)}×`} meta={t("ph.an.kpiTurnoverMeta")} />
         <Kpi
           label={t("ph.an.kpiLow")}
@@ -191,6 +217,12 @@ export function AnalyticsScreen() {
               xLabels={cleanLabels}
               forecastLabel={t("ph.an.forecastArea")}
               label={t("ph.an.dailySummary", { days: period, total: money(s.total) })}
+              tooltip={{
+                pointLabel: (i) =>
+                  fmtDate(now - (actual.length - 1 - i) * DAY, { day: "numeric", month: "short" }),
+                formatValue: money,
+                hint: t("ph.an.chartHint"),
+              }}
             />
             <ChartTable
               caption={t("ph.an.dailyTitle")}
@@ -556,7 +588,12 @@ function ProModal({
   ];
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-(--ml-space-16)">
-      <div className="absolute inset-0 bg-(--ml-bg-inverse)/40" aria-hidden onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-(--ml-bg-inverse)/40"
+        aria-hidden
+        data-motion="scrim"
+        onClick={onClose}
+      />
       <div
         ref={ref}
         role="dialog"
@@ -565,6 +602,7 @@ function ProModal({
         aria-describedby={`${id}-d`}
         tabIndex={-1}
         data-testid="pro-modal"
+        data-motion="dialog"
         className="shadow-ml-2 relative flex max-h-full w-[480px] max-w-full flex-col gap-(--ml-space-16) overflow-y-auto rounded-(--ml-radius-lg) bg-(--ml-bg-base) p-(--ml-space-24) outline-none"
       >
         <div className="flex items-start gap-(--ml-space-12)">
