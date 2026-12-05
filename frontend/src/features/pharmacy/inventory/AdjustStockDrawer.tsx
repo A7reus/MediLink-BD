@@ -2,7 +2,6 @@
 
 import { useId, useMemo, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
-import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { Field, SelectField } from "@/components/ui/Field";
 import { IconButton } from "@/components/ui/IconButton";
@@ -106,18 +105,10 @@ export function AdjustStockDrawer({
       <div
         data-testid="adjust-drawer"
         data-density="compact"
-        className="flex min-h-full flex-col gap-(--ml-space-16) px-(--ml-space-24) pt-(--ml-space-16) pb-(--ml-space-20)"
+        className="flex min-h-full flex-col gap-(--ml-space-16) px-(--ml-space-24) pt-[20px] pb-(--ml-space-20) max-sm:[&_a]:min-h-[44px] max-sm:[&_button]:min-h-[44px] max-sm:[&_button]:min-w-[44px]"
       >
         <div className="flex items-start gap-(--ml-space-12)">
           <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
-            <Breadcrumbs
-              className="[&_*]:t-s-caption"
-              items={[
-                { label: t("adj.crumbInventory"), href: "/pharmacy/inventory/" },
-                { label: medicineName(v, locale) },
-                { label: b.batchNo },
-              ]}
-            />
             <p aria-hidden className="t-s-page-title m-0 text-(--ml-text-primary)">
               {t("adj.title")}
             </p>
@@ -225,7 +216,7 @@ export function AdjustStockDrawer({
           helper={t("adj.noteHelp")}
         />
 
-        <HintRow icon="info" tone="muted">
+        <HintRow icon="info" tone="muted" className="[--ml-bg-muted:var(--ml-bg-staff-subtle)]">
           {holds.length
             ? t("adj.ruleHeld", { n: row.reserved, orders: holds.map((h) => h.orderId).join(", ") })
             : t("adj.rule")}

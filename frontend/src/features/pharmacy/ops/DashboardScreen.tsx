@@ -87,11 +87,14 @@ export function DashboardScreen() {
 
   return (
     <StaffPage>
-      <div data-testid="screen-pharmacy-dashboard" className="flex flex-col gap-(--ml-space-16)">
-        <div className="flex flex-wrap items-start gap-(--ml-space-12)">
+      <div
+        data-testid="screen-pharmacy-dashboard"
+        className="flex flex-col gap-(--ml-space-16) max-sm:[&_a]:min-h-[44px] max-sm:[&_button]:min-h-[44px] max-sm:[&_button]:min-w-[44px]"
+      >
+        <div className="flex flex-wrap items-center gap-(--ml-space-12)">
           <div className="min-w-0 flex-1">
             <h2 className="t-d-h3 m-0 text-(--ml-text-primary)">{t(greetKey, { name: firstName })}</h2>
-            <p className="t-s-label m-0 mt-[4px] text-(--ml-text-secondary)">
+            <p className="t-s-label m-0 text-(--ml-text-secondary)">
               {t("ph.dash.dateLine", {
                 date: dateText,
                 pharmacy: pharmacy.name,
@@ -107,7 +110,7 @@ export function DashboardScreen() {
               })}
             </Pill>
           )}
-          <DemoTag label={t("ph.seeded").toUpperCase()} className="mt-[3px]" />
+          <DemoTag label={t("ph.seeded").toUpperCase()} />
         </div>
         {hydrated && stale && (
           <div
@@ -144,174 +147,183 @@ export function DashboardScreen() {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-(--ml-space-16) xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="grid min-w-0 grid-cols-1 gap-(--ml-space-16) lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)]">
-            <Panel aria-labelledby="dash-trend">
-              <PanelTitle id="dash-trend" title={t("ph.trend.title")} sub={t("ph.trend.sub")} />
-              <div className="mt-(--ml-space-16)">
-                <BarChart
-                  values={data.week}
-                  labels={dayLabels}
-                  max={800_000}
-                  ticks={[0, 200_000, 400_000, 600_000, 800_000]}
-                  formatTick={(x) => kTaka(x, locale)}
-                  valueLabel={money(data.sales.total)}
-                  label={t("ph.trend.summary", { amount: money(data.sales.total) })}
-                />
-                <ChartTable
-                  caption={t("ph.trend.title")}
-                  headers={[t("ph.chartData"), t("ph.trend.legend")]}
-                  rows={data.week.map((x, i) => [dayLabels[i], money(x)])}
-                />
+        <div className="grid grid-cols-1 items-start gap-(--ml-space-16) xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="flex min-w-0 flex-col gap-(--ml-space-16)">
+            <div className="grid min-w-0 grid-cols-1 items-start gap-(--ml-space-16) lg:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)]">
+              <Panel aria-labelledby="dash-trend">
+                <PanelTitle id="dash-trend" title={t("ph.trend.title")} sub={t("ph.trend.sub")} />
+                {/* Figma 29:1770: resting bars are teal-200, the plot is drawn 1:1 in the 416 px card. */}
+                <div
+                  className="mt-(--ml-space-16)"
+                  style={{ "--ml-teal-100": "var(--ml-teal-200)" } as React.CSSProperties}
+                >
+                  <BarChart
+                    width={416}
+                    height={176}
+                    values={data.week}
+                    labels={dayLabels}
+                    max={800_000}
+                    ticks={[0, 200_000, 400_000, 600_000, 800_000]}
+                    formatTick={(x) => kTaka(x, locale)}
+                    valueLabel={money(data.sales.total)}
+                    label={t("ph.trend.summary", { amount: money(data.sales.total) })}
+                  />
+                  <ChartTable
+                    caption={t("ph.trend.title")}
+                    headers={[t("ph.chartData"), t("ph.trend.legend")]}
+                    rows={data.week.map((x, i) => [dayLabels[i], money(x)])}
+                  />
+                </div>
+              </Panel>
+              <Panel aria-labelledby="dash-cat">
+                <PanelTitle id="dash-cat" title={t("ph.cat.title")} sub={t("ph.cat.sub")} />
+                <dl className="m-0 mt-(--ml-space-12) flex flex-col gap-[10px]">
+                  {CATEGORIES.map(([key, value]) => (
+                    <div
+                      key={key}
+                      className="grid grid-cols-[110px_minmax(0,1fr)_56px] items-center gap-(--ml-space-8)"
+                    >
+                      <dt className="t-s-caption truncate text-(--ml-text-secondary)">{t(key)}</dt>
+                      <dd className="m-0 h-[12px]">
+                        <span
+                          aria-hidden
+                          className="block h-full bg-(--ml-teal-200)"
+                          style={{ width: `${(value / CATEGORIES[0][1]) * 100}%` }}
+                        />
+                      </dd>
+                      <dd className="t-s-numeric m-0 text-right text-(--ml-text-primary)">
+                        {localizeDigits(`৳${(value / 100_000).toFixed(1)}k`, locale)}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="t-s-caption m-0 mt-(--ml-space-12) text-(--ml-text-secondary)">
+                  {t("ph.cat.foot")}
+                </p>
+              </Panel>
+            </div>
+            <Panel aria-labelledby="dash-att">
+              <PanelTitle
+                id="dash-att"
+                title={t("ph.att.title")}
+                sub={t("ph.att.sub")}
+                action={
+                  <Link
+                    href="/pharmacy/inventory/"
+                    className="t-s-button inline-flex min-h-[34px] items-center gap-(--ml-space-8) px-(--ml-space-12) text-(--ml-text-brand) hover:underline"
+                  >
+                    <Icon name="arrow-right" size={16} />
+                    {t("ph.att.open")}
+                  </Link>
+                }
+              />
+              <div className="relative mt-(--ml-space-12) overflow-hidden rounded-(--ml-radius-sm) border border-(--ml-border-staff)">
+                <Table caption={t("ph.att.title")}>
+                  <thead>
+                    <tr>
+                      <TableHeaderCell>{t("ph.att.product")}</TableHeaderCell>
+                      <TableHeaderCell className="w-[114px]">{t("ph.att.batch")}</TableHeaderCell>
+                      <TableHeaderCell align="right" className="w-[86px]">
+                        {t("ph.att.available")}
+                      </TableHeaderCell>
+                      <TableHeaderCell className="w-[150px]">{t("ph.att.issue")}</TableHeaderCell>
+                      <TableHeaderCell className="w-[86px]">
+                        <span className="sr-only">{t("ph.reorder")}</span>
+                      </TableHeaderCell>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {hydrated &&
+                      data.attention.map((r) => {
+                        const name = medicineName(r.variant, locale);
+                        const action = t(r.action === "reorder" ? "ph.reorder" : "ph.review");
+                        return (
+                          <tr key={r.key} data-testid={`attention-${r.key}`}>
+                            <TableCell rowHeader>{name}</TableCell>
+                            <TableCell>{r.batchNo}</TableCell>
+                            <TableCell kind="numeric">{r.available}</TableCell>
+                            <TableCell>
+                              <IssueLabel issue={r.issue} />
+                            </TableCell>
+                            <TableCell>
+                              <Link
+                                href={
+                                  r.action === "reorder" ? "/pharmacy/procurement/" : "/pharmacy/inventory/"
+                                }
+                                aria-label={t("ph.att.actionFor", { action, name })}
+                                className="t-s-button inline-flex items-center text-(--ml-text-brand) hover:underline"
+                              >
+                                {action}
+                              </Link>
+                            </TableCell>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </Table>
+                {hydrated && data.attention.length === 0 && (
+                  <p className="t-s-label m-0 p-(--ml-space-16) text-(--ml-text-secondary)">
+                    {t("ph.att.empty")}
+                  </p>
+                )}
               </div>
             </Panel>
-            <Panel aria-labelledby="dash-cat">
-              <PanelTitle id="dash-cat" title={t("ph.cat.title")} sub={t("ph.cat.sub")} />
-              <dl className="m-0 mt-(--ml-space-16) flex flex-col gap-[12px]">
-                {CATEGORIES.map(([key, value]) => (
-                  <div
-                    key={key}
-                    className="grid grid-cols-[110px_minmax(0,1fr)_56px] items-center gap-(--ml-space-8)"
-                  >
-                    <dt className="t-s-caption truncate text-(--ml-text-secondary)">{t(key)}</dt>
-                    <dd className="m-0 h-[12px]">
-                      <span
-                        aria-hidden
-                        className="block h-full bg-(--ml-teal-100)"
-                        style={{ width: `${(value / CATEGORIES[0][1]) * 100}%` }}
-                      />
-                    </dd>
-                    <dd className="t-s-numeric m-0 text-right text-(--ml-text-primary)">
-                      {localizeDigits(`৳${(value / 100_000).toFixed(1)}k`, locale)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="t-s-caption m-0 mt-(--ml-space-16) text-(--ml-text-secondary)">
-                {t("ph.cat.foot")}
-              </p>
+          </div>
+          <div className="flex min-w-0 flex-col gap-(--ml-space-16)">
+            <Panel aria-labelledby="dash-qa" className="gap-(--ml-space-12)">
+              <PanelTitle id="dash-qa" title={t("ph.qa.title")} />
+              <QuickAction href="/pharmacy/pos/" icon="barcode" label={t("ph.qa.newSale")} kbd="F2" />
+              <QuickAction href="/pharmacy/inventory/" icon="inventory" label={t("ph.qa.adjust")} />
+              <QuickAction href="/pharmacy/orders/" icon="order" label={t("ph.qa.orders")} />
+              <QuickAction href="/pharmacy/procurement/" icon="purchase-order" label={t("ph.qa.po")} />
+            </Panel>
+            <Panel aria-labelledby="dash-queue">
+              <PanelTitle
+                id="dash-queue"
+                title={t("ph.queue.title")}
+                sub={hydrated ? t("ph.queue.open", { count: data.queue.open.length }) : " "}
+              />
+              <ul className="m-0 mt-(--ml-space-12) list-none p-0">
+                {hydrated &&
+                  data.queue.open.slice(0, 3).map((o) => {
+                    const first = o.items[0];
+                    const variant = state.variants.find((x) => x.id === first?.variantId);
+                    return (
+                      <li key={o.id} className="border-t border-(--ml-border-staff)">
+                        <Link
+                          href={`/pharmacy/orders/?id=${o.id}`}
+                          data-testid={`queue-${o.id}`}
+                          className="flex items-center gap-(--ml-space-12) py-[16px] hover:bg-(--ml-bg-staff)"
+                        >
+                          <Icon
+                            name={o.fulfilment === "courier" ? "delivery" : "pickup"}
+                            size={18}
+                            className="text-(--ml-icon-secondary)"
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="t-s-table-strong block text-(--ml-text-primary)">
+                              {t("ph.queue.item", {
+                                id: o.id,
+                                mode: t(o.fulfilment === "courier" ? "ph.courier" : "ph.pickup"),
+                              })}
+                            </span>
+                            {variant && (
+                              <span className="t-s-caption block text-(--ml-text-secondary)">
+                                {medicineName(variant, locale)} × {first.qty}
+                              </span>
+                            )}
+                          </span>
+                          <Pill tone={ORDER_TONE[o.status]}>{t(`ph.status.${o.status}` as MessageKey)}</Pill>
+                        </Link>
+                      </li>
+                    );
+                  })}
+              </ul>
+              {hydrated && data.queue.open.length === 0 && (
+                <p className="t-s-label m-0 text-(--ml-text-secondary)">{t("ph.queue.empty")}</p>
+              )}
             </Panel>
           </div>
-          <Panel aria-labelledby="dash-qa" className="gap-(--ml-space-12)">
-            <PanelTitle id="dash-qa" title={t("ph.qa.title")} />
-            <QuickAction href="/pharmacy/pos/" icon="barcode" label={t("ph.qa.newSale")} kbd="F2" />
-            <QuickAction href="/pharmacy/inventory/" icon="inventory" label={t("ph.qa.adjust")} />
-            <QuickAction href="/pharmacy/orders/" icon="order" label={t("ph.qa.orders")} />
-            <QuickAction href="/pharmacy/procurement/" icon="purchase-order" label={t("ph.qa.po")} />
-          </Panel>
-        </div>
-
-        <div className="grid grid-cols-1 items-start gap-(--ml-space-16) xl:grid-cols-[minmax(0,1fr)_340px]">
-          <Panel aria-labelledby="dash-att">
-            <PanelTitle
-              id="dash-att"
-              title={t("ph.att.title")}
-              sub={t("ph.att.sub")}
-              action={
-                <Link
-                  href="/pharmacy/inventory/"
-                  className="t-s-button inline-flex min-h-[34px] items-center gap-(--ml-space-8) px-(--ml-space-12) text-(--ml-text-brand) hover:underline"
-                >
-                  <Icon name="arrow-right" size={16} />
-                  {t("ph.att.open")}
-                </Link>
-              }
-            />
-            <div className="relative mt-(--ml-space-12) overflow-hidden rounded-(--ml-radius-sm) border border-(--ml-border-staff)">
-              <Table caption={t("ph.att.title")}>
-                <thead>
-                  <tr>
-                    <TableHeaderCell>{t("ph.att.product")}</TableHeaderCell>
-                    <TableHeaderCell>{t("ph.att.batch")}</TableHeaderCell>
-                    <TableHeaderCell align="right">{t("ph.att.available")}</TableHeaderCell>
-                    <TableHeaderCell>{t("ph.att.issue")}</TableHeaderCell>
-                    <TableHeaderCell>
-                      <span className="sr-only">{t("ph.reorder")}</span>
-                    </TableHeaderCell>
-                  </tr>
-                </thead>
-                <tbody>
-                  {hydrated &&
-                    data.attention.map((r) => {
-                      const name = medicineName(r.variant, locale);
-                      const action = t(r.action === "reorder" ? "ph.reorder" : "ph.review");
-                      return (
-                        <tr key={r.key} data-testid={`attention-${r.key}`}>
-                          <TableCell rowHeader>{name}</TableCell>
-                          <TableCell>{r.batchNo}</TableCell>
-                          <TableCell kind="numeric">{r.available}</TableCell>
-                          <TableCell>
-                            <IssueLabel issue={r.issue} />
-                          </TableCell>
-                          <TableCell>
-                            <Link
-                              href={
-                                r.action === "reorder" ? "/pharmacy/procurement/" : "/pharmacy/inventory/"
-                              }
-                              aria-label={t("ph.att.actionFor", { action, name })}
-                              className="t-s-button text-(--ml-text-brand) hover:underline"
-                            >
-                              {action}
-                            </Link>
-                          </TableCell>
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              </Table>
-              {hydrated && data.attention.length === 0 && (
-                <p className="t-s-label m-0 p-(--ml-space-16) text-(--ml-text-secondary)">
-                  {t("ph.att.empty")}
-                </p>
-              )}
-            </div>
-          </Panel>
-          <Panel aria-labelledby="dash-queue">
-            <PanelTitle
-              id="dash-queue"
-              title={t("ph.queue.title")}
-              sub={hydrated ? t("ph.queue.open", { count: data.queue.open.length }) : " "}
-            />
-            <ul className="m-0 mt-(--ml-space-12) list-none p-0">
-              {hydrated &&
-                data.queue.open.slice(0, 3).map((o) => {
-                  const first = o.items[0];
-                  const variant = state.variants.find((x) => x.id === first?.variantId);
-                  return (
-                    <li key={o.id} className="border-t border-(--ml-border-staff)">
-                      <Link
-                        href={`/pharmacy/orders/?id=${o.id}`}
-                        data-testid={`queue-${o.id}`}
-                        className="flex items-center gap-(--ml-space-12) py-[14px] hover:bg-(--ml-bg-staff)"
-                      >
-                        <Icon
-                          name={o.fulfilment === "courier" ? "delivery" : "pickup"}
-                          size={18}
-                          className="text-(--ml-icon-secondary)"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="t-s-table-strong block text-(--ml-text-primary)">
-                            {t("ph.queue.item", {
-                              id: o.id,
-                              mode: t(o.fulfilment === "courier" ? "ph.courier" : "ph.pickup"),
-                            })}
-                          </span>
-                          {variant && (
-                            <span className="t-s-caption block text-(--ml-text-secondary)">
-                              {medicineName(variant, locale)} × {first.qty}
-                            </span>
-                          )}
-                        </span>
-                        <Pill tone={ORDER_TONE[o.status]}>{t(`ph.status.${o.status}` as MessageKey)}</Pill>
-                      </Link>
-                    </li>
-                  );
-                })}
-            </ul>
-            {hydrated && data.queue.open.length === 0 && (
-              <p className="t-s-label m-0 text-(--ml-text-secondary)">{t("ph.queue.empty")}</p>
-            )}
-          </Panel>
         </div>
       </div>
     </StaffPage>
@@ -362,7 +374,7 @@ function IssueLabel({ issue }: { issue: AttentionIssue }) {
   return (
     <span
       className={cx(
-        "t-s-table inline-flex items-center gap-[6px]",
+        "t-s-caption inline-flex items-center gap-[6px]",
         critical ? "text-(--ml-status-critical-fg)" : "text-(--ml-status-warning-fg)",
       )}
     >
