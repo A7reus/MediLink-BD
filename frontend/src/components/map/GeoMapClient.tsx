@@ -325,6 +325,14 @@ export function GeoMapClient(props: GeoMapClientProps) {
         interactive: false,
         radius: ring.radiusM,
       }).addTo(group);
+      // Calm "active search" cue: one ring that grows from the centre to the edge and fades.
+      // Static (hidden) under reduced motion via geo-map.css.
+      if (ring.pulse)
+        L.circle(toLatLng(ring.center), {
+          className: "ml-geo-pulse",
+          interactive: false,
+          radius: ring.radiusM,
+        }).addTo(group);
     }
     return () => {
       group.remove();
@@ -525,9 +533,11 @@ export function GeoMapClient(props: GeoMapClientProps) {
         className="pointer-events-none absolute left-(--ml-space-8) z-[1100] flex max-w-[calc(100%-72px)] flex-col items-start gap-(--ml-space-8)"
         style={{ top: insets.top + 8 }}
       >
-        <span className="shadow-ml-1 t-m-caption-strong rounded-(--ml-radius-xs) bg-(--ml-bg-base) px-(--ml-space-8) py-(--ml-space-4) text-(--ml-text-secondary)">
-          {here.source === "demo" ? t("geoMap.demoLocation") : t("geoMap.deviceLocation")}
-        </span>
+        {props.showLocation !== false && (
+          <span className="shadow-ml-1 t-m-caption-strong rounded-(--ml-radius-xs) bg-(--ml-bg-base) px-(--ml-space-8) py-(--ml-space-4) text-(--ml-text-secondary)">
+            {here.source === "demo" ? t("geoMap.demoLocation") : t("geoMap.deviceLocation")}
+          </span>
+        )}
         <div role="status" aria-live="polite" className="pointer-events-auto">
           {loc && (
             <div

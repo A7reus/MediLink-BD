@@ -11,7 +11,9 @@ import { pharmacyInvEn } from "./messages/pharmacyInv";
 import { institutionEn } from "./messages/institution";
 import { donorEn } from "./messages/donor";
 import { bloodEn } from "./messages/blood";
+import { bloodMapEn } from "./messages/bloodMap";
 import { geoMapEn } from "./messages/geoMap";
+import { pharmacyMapEn } from "./messages/pharmacyMap";
 
 export const en = {
   // ---------------------------------------------------------------- shell
@@ -363,7 +365,7 @@ export const en = {
   "results.mapUnavailableBody": "Same results, sorted by availability and distance.",
   "results.mapLabel": "Map of pharmacies near {area}",
   "results.mapHelp":
-    "Drag or use the arrow keys to move the map; + and − zoom. Pins are synthetic demo positions.",
+    "Drag or use the arrow keys to move the map; + and − zoom. Pharmacies and stock are fictional demo data at real locations.",
   "results.zoomIn": "Zoom in",
   "results.zoomOut": "Zoom out",
   "results.recenter": "Recenter on my location",
@@ -378,7 +380,7 @@ export const en = {
   "results.legendFull": "Full",
   "results.legendPartial": "Partial",
   "results.legendNone": "None",
-  "results.legendNote": "Pins are synthetic demo positions",
+  "results.legendNote": "Fictional demo pharmacies · aerial distances",
   "results.ring": "{km} km",
   "results.ringExpanded": "{km} km · expanded",
   "results.you": "You · {area}",
@@ -744,6 +746,8 @@ export const en = {
   ...bloodEn,
   ...pharmacyInvEn,
   ...geoMapEn,
+  ...pharmacyMapEn,
+  ...bloodMapEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
