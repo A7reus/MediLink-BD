@@ -527,6 +527,11 @@ export const bn: Messages = {
   "checkout.rxDisclaimer": "শুধু ডেমো — আসল প্রেসক্রিপশন বা রোগীর ফাইল আপলোড করবেন না।",
   "checkout.rxChange": "অন্য নমুনা বেছে নিন",
   "checkout.rxMissing": "অর্ডার দিতে একটি নমুনা প্রেসক্রিপশন যোগ করুন।",
+  // U6 · checkout prescription upload states
+  "checkout.rxUploading": "{file} আপলোড হচ্ছে… (ডেমো, কোনো আসল ফাইল পাঠানো হয় না)",
+  "checkout.rxUploadFailed": "আপলোড হয়নি (ডেমো)। কিছুই পাঠানো হয়নি — আবার চেষ্টা করুন।",
+  "checkout.rxRetry": "আবার চেষ্টা করুন",
+  "checkout.rxUploadWait": "প্রেসক্রিপশন আপলোড শেষ হওয়া পর্যন্ত অপেক্ষা করুন।",
   "checkout.sampleTitle": "নমুনা প্রেসক্রিপশন বেছে নিন",
   "checkout.sampleBody":
     "ডেমো আপনার ডিভাইসের কোনো ফাইল খোলে না। সংযুক্ত কাল্পনিক নমুনা থেকে একটি বেছে নিন — শুধু ফাইলের নাম যুক্ত হয়।",
