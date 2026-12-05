@@ -299,10 +299,11 @@ describe("institution views (I01–I03)", () => {
   it("orders the facility queue by urgency then required-by time, closed last", () => {
     const seed = submit();
     const ids = institutionQueue(seed, MY_INSTITUTION_ID).map((r) => r.id);
-    expect(ids.slice(0, 6)).toEqual(["REQ-2412", "REQ-2409", "REQ-2405", "REQ-2398", "REQ-2391", "REQ-2388"]);
+    // REQ-2410 is the verified B+ request seeded for donor mode (U09).
+    expect(ids).toEqual(["REQ-2412", "REQ-2410", "REQ-2409", "REQ-2405", "REQ-2398", "REQ-2391", "REQ-2388"]);
     const buckets = institutionQueue(seed, MY_INSTITUTION_ID).map(requestBucket);
     expect(buckets.filter((b) => b === "verification")).toHaveLength(1);
-    expect(buckets.filter((b) => b === "coordinating")).toHaveLength(3);
+    expect(buckets.filter((b) => b === "coordinating")).toHaveLength(4);
     expect(buckets.filter((b) => b === "closed")).toHaveLength(2);
   });
 
