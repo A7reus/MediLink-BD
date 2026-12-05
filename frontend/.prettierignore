@@ -1,0 +1,11 @@
+.next
+out
+node_modules
+.figma-ref
+docs
+public
+playwright-report
+test-results
+package-lock.json
+src/components/icons/icon-data.ts
+*.md
