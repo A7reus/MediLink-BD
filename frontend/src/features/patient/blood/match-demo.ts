@@ -24,7 +24,8 @@ export function eligibleByRadius(state: DemoState, req: BloodRequest): Array<{ k
 }
 
 /**
- * Next simulated volunteer to answer "yes": nearest eligible, not the user's own donor profile,
+ * Next simulated volunteer to answer "yes": scripted responders first, then the nearest eligible;
+ * never the user's own donor profile,
  * not already responded, ties by id. Null when nobody is left or the request is not searching
  * (nothing is broadcast before facility verification) or enough volunteers are committed.
  */
@@ -45,8 +46,12 @@ export function nextDemoVolunteer(state: DemoState, req: BloodRequest): Donor | 
   const pool = eligibleDonors(state, req).filter(
     (d) => !d.isMe && !answered.has(d.id) && !withdrawn.has(d.id),
   );
+  // Scripted volunteers (seed `sim.response: "accept"`) answer first — the demo just brings their
+  // ticker response forward — then the nearest area cell, ties by id.
+  const scripted = (d: Donor) => (d.sim?.response === "accept" ? 0 : 1);
   pool.sort(
     (a, b) =>
+      scripted(a) - scripted(b) ||
       donorDistanceKm(state, a, req.institutionId) - donorDistanceKm(state, b, req.institutionId) ||
       a.id.localeCompare(b.id),
   );

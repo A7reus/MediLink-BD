@@ -45,6 +45,7 @@ export function MatchMap({
   zones,
   zoneLabel,
   dimmed = false,
+  live = true,
   label,
   padding,
   className,
@@ -66,6 +67,8 @@ export function MatchMap({
   zones: DonorAreaCluster[] | null;
   zoneLabel: (n: number) => string;
   dimmed?: boolean;
+  /** Mount the live map (false for the layout that is hidden at this width). */
+  live?: boolean;
   label: string;
   padding?: Partial<Insets>;
   className?: string;
@@ -78,12 +81,13 @@ export function MatchMap({
         id: FACILITY_ID,
         position: facility,
         pin: "hospital",
+        label: meet ? meetLabel : undefined,
         selectedLabel: `${meetLabel} · ${facilityName}`,
         accessibleName: facilityLabel,
         clusterable: false,
       },
     ],
-    [facility, facilityName, facilityLabel, meetLabel],
+    [facility, facilityName, facilityLabel, meet, meetLabel],
   );
   const circles = useMemo<GeoCircle[]>(
     () =>
@@ -118,22 +122,24 @@ export function MatchMap({
       data-meet={meet ? "true" : "false"}
       className={cx("relative overflow-hidden bg-(--ml-bg-subtle)", className)}
     >
-      <GeoMap
-        ref={ref}
-        label={label}
-        className="absolute inset-0"
-        center={facility}
-        zoom={radiusKm <= 2 ? 14 : radiusKm <= 5 ? 13 : radiusKm <= 10 ? 12 : 11}
-        markers={markers}
-        selectedId={meet ? FACILITY_ID : null}
-        cluster={false}
-        circles={circles}
-        zones={geoZones}
-        padding={padding}
-        controls={{ zoom: true, fit: false, recenter: false, locate: false }}
-        showLocation={false}
-        onReady={(h) => h.fitBounds(ringPoints(facility, radiusKm))}
-      />
+      {live && (
+        <GeoMap
+          ref={ref}
+          label={label}
+          className="h-full w-full"
+          center={facility}
+          zoom={radiusKm <= 2 ? 14 : radiusKm <= 5 ? 13 : radiusKm <= 10 ? 12 : 11}
+          markers={markers}
+          selectedId={meet ? FACILITY_ID : null}
+          cluster={false}
+          circles={circles}
+          zones={geoZones}
+          padding={padding}
+          controls={{ zoom: true, fit: false, recenter: false, locate: false }}
+          showLocation={false}
+          onReady={(h) => h.fitBounds(ringPoints(facility, radiusKm))}
+        />
+      )}
       {dimmed && (
         <span aria-hidden className="pointer-events-none absolute inset-0 z-[500] bg-(--ml-bg-base)/25" />
       )}

@@ -30,6 +30,7 @@ import {
 import type { BloodRequest, DemoState, DonorResponse, Institution } from "@/domain/types";
 import { formatNumber, useLocale, useT, type Locale, type MessageKey, type TFunction } from "@/i18n";
 import { cx } from "@/lib/cx";
+import { useMediaQuery, WEB_QUERY } from "@/lib/use-media-query";
 import { useNow } from "@/store/DemoProvider";
 import { useDemoState, useHydrated } from "@/store/demo-store";
 import { useApi } from "@/store/use-api";
@@ -393,6 +394,8 @@ function MapView({
     .filter((r) => SHOWN_RESPONSES.includes(r.status))
     .sort((a, b) => a.respondedAt - b.respondedAt);
   const hydrated = useHydrated();
+  // One live map at a time: a hidden (0 × 0) Leaflet map can't fit bounds.
+  const web = useMediaQuery(WEB_QUERY);
   const clusters = donorAreaClusters(state, req);
   const broadcast = stage !== "pending";
   const cardRows = useListPresence(responses, (r) => r.id, { enabled: hydrated });
@@ -873,7 +876,12 @@ function MapView({
       {/* ---------------------------------------------------- mobile / tablet (22:745 … 22:1283) */}
       <div className="flex flex-col lg:hidden">
         <div className="relative">
-          <MatchMap {...mapProps} className="h-[520px]" padding={{ top: 72, bottom: 98, left: 8, right: 56 }}>
+          <MatchMap
+            {...mapProps}
+            live={!web}
+            className="h-[520px]"
+            padding={{ top: 72, bottom: 98, left: 8, right: 56 }}
+          >
             {statusChip && (
               <div className="pointer-events-none absolute inset-x-0 bottom-[132px] z-[1150] flex justify-center px-(--ml-space-12)">
                 {statusChip}
@@ -998,6 +1006,7 @@ function MapView({
         <div className="flex min-w-0 flex-1 flex-col">
           <MatchMap
             {...mapProps}
+            live={web}
             dimmed={fulfilled}
             className="min-h-0 flex-1"
             padding={{ top: 24, left: 312, right: 64, bottom: 24 }}

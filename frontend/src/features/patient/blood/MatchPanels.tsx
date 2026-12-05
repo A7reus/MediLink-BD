@@ -269,7 +269,7 @@ export function DemoControls({
           className="flex flex-col gap-(--ml-space-8) px-(--ml-space-12) pb-(--ml-space-12)"
         >
           <p className="t-m-caption m-0 text-(--ml-text-secondary)">{t("bloodMap.demoHint")}</p>
-          <div className="grid grid-cols-1 gap-(--ml-space-8) sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-(--ml-space-8) sm:grid-cols-2 lg:grid-cols-1">
             {steps.map((s) => (
               <Button
                 key={s.step}
