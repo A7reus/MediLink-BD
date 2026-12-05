@@ -1,9 +1,461 @@
 @import "tailwindcss";
 
-/* Design tokens are added in feature/design-foundations (F01). */
+/* Self-hosted fonts (OFL). Weights match the Figma text styles. */
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/noto-sans-bengali/400.css";
+@import "@fontsource/noto-sans-bengali/500.css";
+@import "@fontsource/noto-sans-bengali/600.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+/* ------------------------------------------------------------------------
+ * Design tokens — generated from Figma variable collections
+ * (Primitives, Color, Spacing, Radius, Density). Names follow the Figma
+ * WEB code syntax `var(--ml-*)`. Use them in Tailwind as `bg-(--ml-bg-base)`.
+ * --------------------------------------------------------------------- */
+:root {
+  /* Primitives */
+  --ml-teal-950: #0b2a28;
+  --ml-teal-900: #103c39;
+  --ml-teal-800: #0b5f59;
+  --ml-teal-700: #087f78;
+  --ml-teal-600: #0d8a80;
+  --ml-teal-400: #4db3a6;
+  --ml-teal-200: #b9e0d7;
+  --ml-teal-100: #ddf1ec;
+  --ml-teal-50: #eff8f5;
+  --ml-ink-900: #172b35;
+  --ml-ink-700: #3a4e57;
+  --ml-ink-600: #51636b;
+  --ml-ink-500: #637279;
+  --ml-ink-400: #8496a0;
+  --ml-ink-300: #b4c1c6;
+  --ml-stone-500: #8a9290;
+  --ml-stone-300: #b7c6c3;
+  --ml-stone-200: #d8e2e0;
+  --ml-stone-150: #e4ecea;
+  --ml-stone-100: #edf3f1;
+  --ml-stone-50: #f5f8f6;
+  --ml-slate-50: #f5f7fa;
+  --ml-slate-100: #ebeff4;
+  --ml-slate-200: #dce2ea;
+  --ml-white: #ffffff;
+  --ml-green-700: #176b46;
+  --ml-green-200: #bfe0cc;
+  --ml-green-100: #e3f2e9;
+  --ml-amber-700: #925a12;
+  --ml-amber-400: #e0a43b;
+  --ml-amber-200: #f0d6a6;
+  --ml-amber-100: #fbf0dc;
+  --ml-red-800: #8f1c13;
+  --ml-red-700: #b42318;
+  --ml-red-200: #f6c9c4;
+  --ml-red-100: #fdecea;
+  --ml-blue-700: #275a97;
+  --ml-blue-200: #c4d6ee;
+  --ml-blue-100: #e7eff9;
+  --ml-sand-400: #d9c3a0;
+  --ml-sand-200: #efe4d2;
+  --ml-clay-500: #c0764a;
+
+  /* Semantic colour (mode: Light) */
+  --ml-bg-base: var(--ml-white);
+  --ml-bg-patient: var(--ml-stone-50);
+  --ml-bg-staff: var(--ml-slate-50);
+  --ml-bg-subtle: var(--ml-stone-100);
+  --ml-bg-muted: var(--ml-stone-150);
+  --ml-bg-staff-subtle: var(--ml-slate-100);
+  --ml-bg-brand: var(--ml-teal-700);
+  --ml-bg-brand-strong: var(--ml-teal-900);
+  --ml-bg-brand-hover: var(--ml-teal-800);
+  --ml-bg-brand-subtle: var(--ml-teal-100);
+  --ml-bg-brand-faint: var(--ml-teal-50);
+  --ml-bg-inverse: var(--ml-ink-900);
+  --ml-bg-warm: var(--ml-sand-200);
+  --ml-text-primary: var(--ml-ink-900);
+  --ml-text-secondary: var(--ml-ink-600);
+  --ml-text-tertiary: var(--ml-ink-500);
+  --ml-text-on-brand: var(--ml-white);
+  --ml-text-brand: var(--ml-teal-800);
+  --ml-text-brand-strong: var(--ml-teal-900);
+  --ml-text-disabled: var(--ml-ink-400);
+  --ml-icon-primary: var(--ml-ink-900);
+  --ml-icon-secondary: var(--ml-ink-600);
+  --ml-icon-brand: var(--ml-teal-700);
+  --ml-icon-on-brand: var(--ml-white);
+  --ml-icon-disabled: var(--ml-ink-300);
+  --ml-border-default: var(--ml-stone-200);
+  --ml-border-strong: var(--ml-stone-500);
+  --ml-border-staff: var(--ml-slate-200);
+  --ml-border-brand: var(--ml-teal-700);
+  --ml-border-focus: var(--ml-teal-600);
+  --ml-status-success-fg: var(--ml-green-700);
+  --ml-status-success-bg: var(--ml-green-100);
+  --ml-status-success-border: var(--ml-green-200);
+  --ml-status-warning-fg: var(--ml-amber-700);
+  --ml-status-warning-bg: var(--ml-amber-100);
+  --ml-status-warning-border: var(--ml-amber-200);
+  --ml-status-critical-fg: var(--ml-red-700);
+  --ml-status-critical-bg: var(--ml-red-100);
+  --ml-status-critical-border: var(--ml-red-200);
+  --ml-status-critical-strong: var(--ml-red-800);
+  --ml-status-info-fg: var(--ml-blue-700);
+  --ml-status-info-bg: var(--ml-blue-100);
+  --ml-status-info-border: var(--ml-blue-200);
+  --ml-accent-recognition: var(--ml-amber-400);
+  --ml-accent-sand: var(--ml-sand-400);
+  --ml-accent-clay: var(--ml-clay-500);
+
+  /* Spacing */
+  --ml-space-0: 0px;
+  --ml-space-2: 2px;
+  --ml-space-4: 4px;
+  --ml-space-8: 8px;
+  --ml-space-12: 12px;
+  --ml-space-16: 16px;
+  --ml-space-20: 20px;
+  --ml-space-24: 24px;
+  --ml-space-32: 32px;
+  --ml-space-40: 40px;
+  --ml-space-48: 48px;
+  --ml-space-64: 64px;
+  /* Figma safe-area tokens are the design minimum; real devices add env() insets. */
+  --ml-safe-area-top: max(24px, env(safe-area-inset-top));
+  --ml-safe-area-bottom: max(16px, env(safe-area-inset-bottom));
+
+  /* Radius */
+  --ml-radius-xs: 4px;
+  --ml-radius-sm: 6px;
+  --ml-radius-md: 8px;
+  --ml-radius-lg: 12px;
+  --ml-radius-xl: 16px;
+  --ml-radius-full: 999px;
+
+  /* Elevation & focus (Figma effect styles) */
+  --ml-elevation-1: 0px 1px 2px rgba(23, 43, 53, 0.06), 0px 1px 1px rgba(23, 43, 53, 0.04);
+  --ml-elevation-2: 0px 8px 24px -4px rgba(23, 43, 53, 0.14), 0px 2px 6px rgba(23, 43, 53, 0.06);
+  --ml-elevation-3: 0px -6px 24px rgba(23, 43, 53, 0.1);
+  --ml-focus-ring: 0 0 0 3px rgba(13, 138, 128, 0.35);
+
+  /* Density — Comfortable (patient) is the default mode */
+  --ml-control-height: 48px;
+  --ml-control-pad-x: 16px;
+  --ml-control-gap: 8px;
+  --ml-control-radius: 10px;
+  --ml-row-height: 64px;
+  --ml-card-pad: 16px;
+
+  --ml-font-sans: "Inter", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+  --ml-font-bangla: "Noto Sans Bengali", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --ml-font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+[data-density="compact"] {
+  --ml-control-height: 36px;
+  --ml-control-pad-x: 12px;
+  --ml-control-gap: 6px;
+  --ml-control-radius: 6px;
+  --ml-row-height: 40px;
+  --ml-card-pad: 12px;
+}
+
+@theme inline {
+  --font-sans: var(--ml-font-sans);
+  --font-bangla: var(--ml-font-bangla);
+  --font-mono: var(--ml-font-mono);
+  --shadow-ml-1: var(--ml-elevation-1);
+  --shadow-ml-2: var(--ml-elevation-2);
+  --shadow-ml-3: var(--ml-elevation-3);
+  --shadow-ml-focus: var(--ml-focus-ring);
+  /* Breakpoints derived from the Figma frames: 360/390 mobile, 768 tablet,
+     1024 compact desktop, 1440 web/staff. */
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1440px;
+}
+
+/* ------------------------------------------------------------------------
+ * Text styles — exact Figma type ramp (size / line-height / tracking / weight)
+ * --------------------------------------------------------------------- */
+@utility t-m-display {
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.6px;
+  font-weight: 700;
+}
+@utility t-m-h1 {
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.4px;
+  font-weight: 600;
+}
+@utility t-m-h2 {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.2px;
+  font-weight: 600;
+}
+@utility t-m-h3 {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+@utility t-m-body {
+  font-size: 15px;
+  line-height: 23px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+@utility t-m-body-strong {
+  font-size: 15px;
+  line-height: 23px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+@utility t-m-label {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+@utility t-m-label-strong {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+@utility t-m-caption {
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+@utility t-m-caption-strong {
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+@utility t-m-button {
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+@utility t-d-display {
+  font-size: 36px;
+  line-height: 44px;
+  letter-spacing: -0.8px;
+  font-weight: 700;
+}
+@utility t-d-h1 {
+  font-size: 28px;
+  line-height: 36px;
+  letter-spacing: -0.5px;
+  font-weight: 600;
+}
+@utility t-d-h2 {
+  font-size: 22px;
+  line-height: 30px;
+  letter-spacing: -0.3px;
+  font-weight: 600;
+}
+@utility t-d-h3 {
+  font-size: 18px;
+  line-height: 26px;
+  letter-spacing: -0.1px;
+  font-weight: 600;
+}
+@utility t-d-body {
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+@utility t-d-body-strong {
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+@utility t-d-label {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+@utility t-d-label-strong {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+@utility t-d-caption {
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+@utility t-d-caption-strong {
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+@utility t-d-button {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+@utility t-s-page-title {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.2px;
+  font-weight: 600;
+}
+@utility t-s-section {
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+@utility t-s-table {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+@utility t-s-table-strong {
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+@utility t-s-table-header {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.2px;
+  font-weight: 500;
+}
+@utility t-s-numeric {
+  font-family: var(--ml-font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+@utility t-s-numeric-large {
+  font-family: var(--ml-font-mono);
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.4px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@utility t-s-label {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+@utility t-s-caption {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+@utility t-s-button {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+@utility t-bn-h1 {
+  font-family: var(--ml-font-bangla);
+  font-size: 24px;
+  line-height: 36px;
+  font-weight: 600;
+}
+@utility t-bn-h3 {
+  font-family: var(--ml-font-bangla);
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 600;
+}
+@utility t-bn-body {
+  font-family: var(--ml-font-bangla);
+  font-size: 15px;
+  line-height: 25px;
+  font-weight: 400;
+}
+@utility t-bn-label {
+  font-family: var(--ml-font-bangla);
+  font-size: 13px;
+  line-height: 21px;
+  font-weight: 500;
+}
+@utility t-bn-button {
+  font-family: var(--ml-font-bangla);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 600;
+}
+@utility t-bn-caption {
+  font-family: var(--ml-font-bangla);
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------------------
+ * Base
+ * --------------------------------------------------------------------- */
 html {
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 body {
   margin: 0;
+  font-family: var(--ml-font-sans);
+  color: var(--ml-text-primary);
+  background: var(--ml-bg-base);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv11" 0;
+}
+/* Bangla UI: Noto Sans Bengali first, with its taller line heights. */
+:lang(bn) {
+  font-family: var(--ml-font-bangla);
+}
+:where(button, [role="button"], a, input, select, textarea, summary):focus-visible {
+  outline: none;
+  box-shadow: var(--ml-focus-ring);
+}
+::selection {
+  background: var(--ml-teal-100);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
