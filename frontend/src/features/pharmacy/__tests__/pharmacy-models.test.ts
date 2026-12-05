@@ -52,7 +52,6 @@ describe("P03 inventory model", () => {
     expect(filterRows(rows, { ...q, status: "reserved" }).map((r) => r.batch.batchNo)).toEqual([
       "B-ORS77",
       "B-AML09",
-      "B-OMP12",
     ]);
     expect(filterRows(rows, { ...q, q: "ctz" })).toHaveLength(2);
     const c = summaryCounts(rows, 214);
@@ -64,12 +63,12 @@ describe("P03 inventory model", () => {
 describe("P04 orders model", () => {
   it("counts tabs and adds completed orders to the seeded aggregate", () => {
     let s = placeParacetamol(seed());
-    expect(tabCounts(s, MY_PHARMACY_ID)).toEqual({ open: 4, rx: 1, ready: 0, completed: 12, cancelled: 1 });
+    expect(tabCounts(s, MY_PHARMACY_ID)).toEqual({ open: 3, rx: 1, ready: 0, completed: 12, cancelled: 1 });
     s = act(s, { type: "order/transition", orderId: "ML-ORD-1042", action: { type: "accept" } });
     s = act(s, { type: "order/transition", orderId: "ML-ORD-1042", action: { type: "dispatch" } });
     expect(tabCounts(s, MY_PHARMACY_ID).ready).toBe(1);
     s = act(s, { type: "order/transition", orderId: "ML-ORD-1042", action: { type: "complete" } });
-    expect(tabCounts(s, MY_PHARMACY_ID)).toMatchObject({ open: 3, completed: 13 });
+    expect(tabCounts(s, MY_PHARMACY_ID)).toMatchObject({ open: 2, completed: 13 });
     expect(queue(s, MY_PHARMACY_ID, { tab: "open", method: "all", q: "", now: NOW })[0].id).toBe(
       "ML-ORD-1042",
     );

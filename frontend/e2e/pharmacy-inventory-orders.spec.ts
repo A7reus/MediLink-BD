@@ -91,7 +91,7 @@ test.describe("P03 inventory", () => {
     await shot(page, "p03-default");
 
     await page.getByRole("combobox", { name: "Filter by status" }).selectOption("reserved");
-    await expect(page.locator("tbody tr")).toHaveCount(4);
+    await expect(page.locator("tbody tr")).toHaveCount(3);
     await page.getByTestId("chip-expired").click();
     await expect(page.locator("tbody tr")).toHaveCount(1);
     await page.getByTestId("chip-expired").click();
@@ -176,11 +176,11 @@ test.describe("P04 online orders", () => {
   }) => {
     const errors = watchErrors(page);
     await page.goto("/pharmacy/orders/");
-    await expect(page.getByRole("tab", { name: /Open/ })).toContainText("3");
+    await expect(page.getByRole("tab", { name: /Open/ })).toContainText("2");
     await placePatientOrder(page);
     await page.goto(`/pharmacy/orders/?id=${ORDER}`);
     const detail = page.getByTestId("order-detail");
-    await expect(page.getByRole("tab", { name: /Open/ })).toContainText("4");
+    await expect(page.getByRole("tab", { name: /Open/ })).toContainText("3");
     await expect(page.getByTestId("detail-status")).toHaveText("Reserved · new");
     await expect(detail).toContainText("R*** A***");
     await expect(detail).toContainText("Paracetamol 500 mg · tablet · B-2411");
@@ -211,7 +211,7 @@ test.describe("P04 online orders", () => {
       "Stock consumed once: on hand 40 → 20, reserved 20 → 0, available stays 20.",
     );
     await expect(page.getByRole("tab", { name: /Completed/ })).toContainText("13");
-    await expect(page.getByRole("tab", { name: /Open/ })).toContainText("3");
+    await expect(page.getByRole("tab", { name: /Open/ })).toContainText("2");
     await shot(page, "p04-completed");
     expect((await storedOrder(page, ORDER)).status).toBe("completed");
 

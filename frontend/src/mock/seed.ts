@@ -437,22 +437,6 @@ function seededOrders(now: number): { orders: Order[]; reservations: Reservation
       timeline: [ev("reserved", 5 * HOUR, "patient"), ev("cancelled", 290 * MIN, "patient")],
       placedAt: now - 5 * HOUR,
     },
-    // Third open order in the P04 queue (sidebar badge "3" before the patient places ML-ORD-1042).
-    {
-      id: "ML-ORD-1041",
-      customer: masked("F*** R***"),
-      pharmacyId: "ph-riverside",
-      items: [{ variantId: "omeprazole-20", qty: 14, unitPrice: taka(7) }],
-      fulfilment: "courier",
-      courierFee: taka(60),
-      serviceFee: 0,
-      payment: "cod",
-      address: { recipient: "F*** R***", phone: "01X-XXXX-7310", line: "Savar Bazar (masked)" },
-      rx: { required: false, status: "not_required" },
-      status: "reserved",
-      timeline: [{ status: "reserved", at: now - 26 * MIN, by: "patient", note: "placed" }],
-      placedAt: now - 26 * MIN,
-    },
     // The demo patient's history (U06 "Earlier")
     {
       id: "ML-ORD-0987",
@@ -544,15 +528,6 @@ function seededOrders(now: number): { orders: Order[]; reservations: Reservation
       status: "released",
       createdAt: now - 5 * HOUR,
       settledAt: now - 290 * MIN,
-    },
-    {
-      id: "RSV-ML-ORD-1041",
-      orderId: "ML-ORD-1041",
-      pharmacyId: "ph-riverside",
-      variantId: "omeprazole-20",
-      qty: 14,
-      status: "active",
-      createdAt: now - 26 * MIN,
     },
   ];
   return { orders, reservations };
