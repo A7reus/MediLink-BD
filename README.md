@@ -4,6 +4,7 @@
 
 Aethermind 2026 · National Innovation Challenge · Round 1 submission
 Category: **Medical and Healthcare** · UN SDG **3, Target 3.8**
+Round 1 submission deadline: **December 6, 2026, 11:59 AM (BST, UTC+6)**
 
 ## Team JU_MergeConflict
 
@@ -20,7 +21,6 @@ Category: **Medical and Healthcare** · UN SDG **3, Target 3.8**
 | Public GitHub repository                     | https://github.com/A7reus/MediLink-BD                                                             |
 | Proposal doc / Lean Canvas (PDF)             | https://drive.google.com/file/d/19YSvjW8BOTtdCGUEXxBk6L7-CWYGSeKM/view?usp=sharing                |
 | Video pitch (YouTube)                        | https://youtu.be/YuZxkC220DM                                                                      |
-| Figma prototype (secondary design reference) | https://www.figma.com/proto/IIBuN9buLWRTCKatPywJUd/medilink?node-id=42-21803&t=ssLRceMInliNpQCS-1 |
 
 ## The problem
 
@@ -45,7 +45,7 @@ More detail is in [`docs/`](docs/):
 
 ## Repository status
 
-This repository contains the **complete, working front-end prototype** of MediLink BD in [`frontend/`](frontend/). The deployed frontend is the primary prototype; the Figma file is kept as a secondary design reference:
+This repository contains the **complete, working front-end prototype** of MediLink BD in [`frontend/`](frontend/). The deployed frontend is the primary prototype:
 
 - **Patient app:** medicine search, pharmacy results with map, pharmacy details, checkout, order tracking, blood request, live donor matching, donor mode and profile.
 - **Pharmacy portal:** dashboard, point of sale, inventory, online orders, procurement, and analytics with plan upgrade.
@@ -59,12 +59,8 @@ Per rulebook Section 7.2, tools used are listed here and will be kept up to date
 
 **AI tools**
 
-- **Claude (Anthropic)** — drafting the pitch deck and documentation, code assistance and demo data preparation, including design-context extraction through the Figma MCP server. All output was reviewed and tested by the team.
+- **Claude (Anthropic)** — drafting the pitch deck and documentation, code assistance, demo data preparation and design-context extraction. All output was reviewed and tested by the team.
 - **OpenCode (DeepSeek V4.1 Flash)** — documentation updates and repository review for this submission.
-
-**Third-party design tools**
-
-- **Figma** — design source and secondary prototype reference.
 
 **Outside APIs and services**
 

@@ -1,6 +1,6 @@
 # MediLink BD — frontend prototype
 
-A working, fully client-side prototype of MediLink BD built against the Figma design reference: a **patient app** (medicine discovery, checkout and orders, blood requests, donor mode, profile), a **pharmacy portal** (dashboard, POS, inventory, online orders, procurement, analytics and plan) and an **institution portal** (blood bank dashboard, blood inventory, request verification and donation confirmation). This deployed frontend is the primary prototype; the Figma file is kept as a secondary design reference.
+A working, fully client-side prototype of MediLink BD: a **patient app** (medicine discovery, checkout and orders, blood requests, donor mode, profile), a **pharmacy portal** (dashboard, POS, inventory, online orders, procurement, analytics and plan) and an **institution portal** (blood bank dashboard, blood inventory, request verification and donation confirmation). This deployed frontend is the primary prototype.
 
 **Live demo:** https://medilink.cseju.cloud/ · **Source:** https://github.com/A7reus/MediLink-BD
 
@@ -59,14 +59,14 @@ Language: switch **EN / বাং** in the header (Bangla uses Bangla digits). T
 
 ## Architecture
 
-- **Next.js 16 App Router**, static export (`output: "export"`, `trailingSlash`), React 19, TypeScript strict, Tailwind CSS v4 with the Figma variables as `--ml-*` tokens, Zustand.
+- **Next.js 16 App Router**, static export (`output: "export"`, `trailingSlash`), React 19, TypeScript strict, Tailwind CSS v4 with the `--ml-*` design tokens, Zustand.
 - `src/domain/` — pure business rules (`(state, input, {now}) → Result`): stock (available = sellable on hand − active holds; one hold per order; consumed or released exactly once; FEFO), orders, POS, procurement, blood requests (no broadcast before verification; acceptances are commitments, confirmations are units; units never exceed the request; recognition credited once).
-- `src/mock/` — Figma-consistent seed data and an async mock API (simulated latency) — the seam for a real backend.
+- `src/mock/` — deterministic demo seed data and an async mock API (simulated latency) — the seam for a real backend.
 - `src/store/` — versioned `localStorage` persistence with validation and safe reseed, cross-tab sync, 1 s ticker for hold/request expiry and simulated volunteers.
-- `src/components/` — Figma primitives (74 Figma icons, no third-party icon sets), portal shells; `src/features/` — screens; `src/i18n/` — typed EN/BN dictionaries.
+- `src/components/` — design-system primitives (74 icons, no third-party icon sets), portal shells; `src/features/` — screens; `src/i18n/` — typed EN/BN dictionaries.
 - `src/components/map/` — live map engine (Leaflet + supercluster), lazy-loaded only on map screens; see **Maps** below.
 
-More: [`docs/architecture.md`](docs/architecture.md), [`docs/conventions.md`](docs/conventions.md), [`docs/figma-inventory.md`](docs/figma-inventory.md), [`docs/IMPLEMENTATION_CHECKLIST.md`](docs/IMPLEMENTATION_CHECKLIST.md).
+More: [`docs/architecture.md`](docs/architecture.md), [`docs/conventions.md`](docs/conventions.md), [`docs/IMPLEMENTATION_CHECKLIST.md`](docs/IMPLEMENTATION_CHECKLIST.md).
 
 ## Maps
 
@@ -101,4 +101,4 @@ The e2e suite includes `e2e/a11y.spec.ts` (axe-core, WCAG 2 A/AA, every primary 
 - Live tiles need a network connection and depend on the public OSM tile service (no SLA); offline, maps show a labelled fallback and the list views keep working.
 - The pharmacy directions sheet shows the pharmacy on the map and links out to OpenStreetMap; it does not draw a You → pharmacy line.
 - Charts and forecasts in the pharmacy analytics are simulated and labelled as such.
-- Times use the real clock, so they differ from the fixed times shown in Figma frames.
+- Times use the real clock, so they differ from the fixed times shown in the reference screenshots.

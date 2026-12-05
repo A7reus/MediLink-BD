@@ -86,7 +86,7 @@ Presentation components never import fixtures. They read derived selectors from 
 
 ## Deployment shape
 
-`npm run build` writes a static site to `frontend/out/`. Any static host works (`npm start` serves it locally on port 3000). No environment variables, secrets, API keys, remote databases or paid services are required at build or run time. Maps use exported OpenStreetMap-derived reference images bundled with the app plus DOM/SVG pins (no live tile requests).
+`npm run build` writes a static site to `frontend/out/`. Any static host works (`npm start` serves it locally on port 3000). No environment variables, secrets, API keys, remote databases or paid services are required at build or run time. Maps use a lazily loaded Leaflet/OpenStreetMap tile layer (`NEXT_PUBLIC_MAP_TILE_URL` is optional; tiles are never cached by the service worker) with a bundled OSM-derived reference image as the offline fallback and for map snippets.
 
 ## Consequences
 
