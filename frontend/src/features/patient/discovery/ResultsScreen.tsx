@@ -235,6 +235,8 @@ export function ResultsScreen() {
   const state = useDemoState();
   const now = useNow(30_000);
   const web = useMediaQuery(WEB_QUERY);
+  /** ≥ 1280: the preview sits beside the pins (left); narrower split maps take it at the bottom. */
+  const wideMap = useMediaQuery("(min-width: 1280px)");
   const p = parseResultsParams(params);
   const variant = state.variants.find((v) => v.id === p.variant) ?? null;
   const qty = p.qty ?? 1;
@@ -826,7 +828,12 @@ export function ResultsScreen() {
             ) : (
               variant &&
               !loading && (
-                <ResultsMap {...mapProps} padding={WEB_MAP_PADDING} className="h-full">
+                <ResultsMap
+                  {...mapProps}
+                  padding={wideMap ? WEB_MAP_PADDING_WIDE : WEB_MAP_PADDING}
+                  attributionOffset={0}
+                  className="h-full"
+                >
                   <Legend
                     t={t}
                     qty={qtyText}
@@ -837,7 +844,12 @@ export function ResultsScreen() {
                       key={preview.id}
                       data={preview}
                       onClose={() => go({ selected: "none" })}
-                      className="shadow-ml-3 absolute top-(--ml-space-16) left-(--ml-space-16) z-[1200] w-[340px]"
+                      className={cx(
+                        "shadow-ml-3 absolute z-[1200] w-[340px]",
+                        wideMap
+                          ? "top-(--ml-space-16) left-(--ml-space-16)"
+                          : "bottom-[40px] left-(--ml-space-16)",
+                      )}
                     />
                   )}
                 </ResultsMap>
@@ -986,7 +998,8 @@ export function ResultsScreen() {
 
 // ---------------------------------------------------------------- pieces
 
-const WEB_MAP_PADDING = { top: 0, right: 56, bottom: 0, left: 360 };
+const WEB_MAP_PADDING_WIDE = { top: 0, right: 56, bottom: 0, left: 360 };
+const WEB_MAP_PADDING = { top: 120, right: 56, bottom: 230, left: 0 };
 
 /** Reports its parent's height (the mobile map box) so the sheet can compute its snap points. */
 function MeasureHeight({ onHeight }: { onHeight: (h: number) => void }) {
