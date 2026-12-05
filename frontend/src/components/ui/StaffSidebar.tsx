@@ -263,18 +263,13 @@ export function StaffNavigation({
 }) {
   return (
     <>
-      <StaffSidebar
-        data={data}
-        active={active}
-        collapsed
-        className="sticky top-0 hidden h-dvh lg:flex xl:hidden"
-      />
-      <StaffSidebar
-        data={data}
-        active={active}
-        onSiteClick={onSiteClick}
-        className="sticky top-0 hidden h-dvh xl:flex"
-      />
+      {/* Wrappers own visibility + stickiness so they don't fight the sidebar's own classes. */}
+      <div className="sticky top-0 hidden h-dvh shrink-0 lg:block xl:hidden">
+        <StaffSidebar data={data} active={active} collapsed />
+      </div>
+      <div className="sticky top-0 hidden h-dvh shrink-0 xl:block">
+        <StaffSidebar data={data} active={active} onSiteClick={onSiteClick} />
+      </div>
       <Sheet
         open={drawerOpen}
         onClose={onDrawerClose}

@@ -109,8 +109,11 @@ export function StaffTopBar({
           /
         </kbd>
       </form>
-      <DemoRoleSwitcher role={role} size="mini" hrefs={roleHrefs} className="hidden sm:inline-flex" />
-      <DemoTag className="hidden sm:inline-flex" />
+      {/* Wrapper owns visibility: `hidden` on the chip itself would fight its own display class. */}
+      <div className="hidden shrink-0 items-center gap-(--ml-space-16) sm:flex">
+        <DemoRoleSwitcher role={role} size="mini" hrefs={roleHrefs} />
+        <DemoTag />
+      </div>
       <IconButton
         icon="notification"
         label={t("shell.notifications")}

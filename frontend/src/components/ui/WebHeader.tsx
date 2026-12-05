@@ -223,7 +223,7 @@ export function PatientNavDrawer({
     >
       <div data-testid="patient-nav-drawer" className="flex min-h-full flex-col">
         <div className="flex h-[76px] shrink-0 items-center justify-between pr-(--ml-space-16) pl-(--ml-space-24)">
-          <Brand variant="lockup" height={28} />
+          <Brand variant="lockup" height={32} />
           <IconButton icon="close" label={t("shell.close")} variant="ghost" onClick={onClose} />
         </div>
         <nav

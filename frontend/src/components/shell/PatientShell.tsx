@@ -83,12 +83,9 @@ export function PatientShell({ children }: { children: ReactNode }) {
           {children}
         </main>
         {!tabBarHidden && <TabBar active={active} items={items} />}
-        <DemoRoleSwitcher
-          role="patient"
-          size="full"
-          hrefs={roleHrefs}
-          className="fixed bottom-(--ml-space-24) left-(--ml-space-24) z-30 hidden lg:inline-flex"
-        />
+        <div className="fixed bottom-(--ml-space-24) left-(--ml-space-24) z-30 hidden lg:block">
+          <DemoRoleSwitcher role="patient" size="full" hrefs={roleHrefs} />
+        </div>
         <RouteAnnouncer />
       </div>
     </PatientShellContext.Provider>

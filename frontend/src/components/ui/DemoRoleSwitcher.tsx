@@ -172,7 +172,9 @@ export function DemoRoleSwitcher({
   return (
     <>
       <Mini role={role} items={items} placement={placement} className={cx("lg:hidden", className)} />
-      <Full role={role} items={items} className={cx("hidden lg:inline-flex", className)} />
+      <div className="hidden lg:block">
+        <Full role={role} items={items} className={className} />
+      </div>
     </>
   );
 }
