@@ -102,6 +102,7 @@ export const bloodEn = {
   // ---------------------------------------------------------------- U07 review (28:5740)
   "blood.review.title": "Review request",
   "blood.review.urgencyLine": "{urgency} · needed by {when}",
+  "blood.review.urgencyLineWeb": "{urgency} · {when}",
   "blood.review.facility": "Facility",
   "blood.review.radius": "Donor radius",
   "blood.review.radiusWeb": "Radius",
@@ -360,6 +361,7 @@ export const bloodBn: Record<BloodKey, string> = {
 
   "blood.review.title": "অনুরোধটি দেখে নিন",
   "blood.review.urgencyLine": "{urgency} · লাগবে {when}",
+  "blood.review.urgencyLineWeb": "{urgency} · {when}",
   "blood.review.facility": "হাসপাতাল",
   "blood.review.radius": "দাতার দূরত্ব",
   "blood.review.radiusWeb": "দূরত্ব",
