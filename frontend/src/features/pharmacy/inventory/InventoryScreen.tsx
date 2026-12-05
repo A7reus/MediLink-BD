@@ -11,6 +11,7 @@ import { Pagination, Table, TableCell, TableHeaderCell } from "@/components/ui/D
 import { Field } from "@/components/ui/Field";
 import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { useFlashOnChange } from "@/components/ui/motion";
 import { Toast, ToastRegion } from "@/components/ui/Toast";
 import { formatBDT } from "@/domain/core";
 import type { StockStatus } from "@/domain/medicine/stock";
@@ -72,6 +73,8 @@ export function InventoryScreen() {
   const [sort, setSort] = useState<SortKey>("expiry");
   const [page, setPage] = useState(1);
   const [batchId, setBatchId] = useState<string | null>(() => params.get("batch"));
+  // Row the drawer was last opened for: stays marked after close so staff keep their place.
+  const [lastBatchId, setLastBatchId] = useState<string | null>(null);
   const [dismissedSale, setDismissedSale] = useState<string | null>(null);
   const [toast, setToast] = useFlash();
 
@@ -154,16 +157,27 @@ export function InventoryScreen() {
             label={t("inv.statusLabel")}
             display={t("inv.status", { value: t(`inv.filter.${status}` as MessageKey) })}
             value={status}
-            options={STATUS_FILTERS.map((s) => ({ value: s, label: t(`inv.filter.${s}` as MessageKey) }))}
+            active={status !== "all"}
+            options={STATUS_FILTERS.map((s) => ({
+              value: s,
+              label:
+                hydrated && s in counts
+                  ? `${t(`inv.filter.${s}` as MessageKey)} (${n(counts[s as keyof typeof counts])})`
+                  : t(`inv.filter.${s}` as MessageKey),
+            }))}
             onChange={resetPage(setStatus)}
           />
           <FilterSelect
             label={t("inv.categoryLabel")}
             display={t("inv.category", { value: category === "all" ? t("inv.filter.all") : category })}
             value={category}
+            active={category !== "all"}
             options={[
               { value: "all", label: t("inv.filter.all") },
-              ...categories.map((c) => ({ value: c, label: c })),
+              ...categories.map((c) => ({
+                value: c,
+                label: `${c} (${n(rows.filter((r) => r.variant.category === c).length)})`,
+              })),
             ]}
             onChange={resetPage(setCategory)}
           />
@@ -269,7 +283,11 @@ export function InventoryScreen() {
                       saleVariants.has(r.variant.id) && !!showSale && r.batch.updatedAt >= showSale.at
                     }
                     sync={syncText(r.batch.updatedAt)}
-                    onOpen={() => setBatchId(r.batch.id)}
+                    selected={lastBatchId === r.batch.id}
+                    onOpen={() => {
+                      setBatchId(r.batch.id);
+                      setLastBatchId(r.batch.id);
+                    }}
                   />
                 ))}
               {hydrated && shown.length === 0 && (
@@ -435,13 +453,19 @@ function InventoryTableRow({
   row: r,
   highlight,
   sync,
+  selected = false,
   onOpen,
 }: {
   row: InventoryRow;
   highlight: boolean;
   sync: string;
+  selected?: boolean;
   onOpen: () => void;
 }) {
+  // Stock cells flash once when a sale, order, receipt or adjustment (also from another tab) changes them.
+  const flashOnHand = useFlashOnChange(r.onHand);
+  const flashReserved = useFlashOnChange(r.reserved);
+  const flashAvailable = useFlashOnChange(r.available);
   const t = useT();
   const locale = useLocale();
   const n = (v: number) => formatNumber(v, locale);
@@ -456,19 +480,27 @@ function InventoryTableRow({
   const tone = STATUS_TONE[r.status];
   const expired = r.status === "expired";
   return (
-    <tr data-testid={`inv-row-${r.batch.batchNo}`} className={cx(highlight && "bg-(--ml-bg-brand-faint)")}>
+    <tr
+      data-testid={`inv-row-${r.batch.batchNo}`}
+      data-selected={selected || undefined}
+      className={cx(
+        (highlight || selected) && "bg-(--ml-bg-brand-faint)",
+        selected && "shadow-[inset_3px_0_0_var(--ml-border-focus)]",
+      )}
+    >
       <TableCell rowHeader className="py-[4px]">
         <span className="t-s-table-strong block text-(--ml-text-primary)">{medicineName(v, locale)}</span>
         <span className="t-s-caption block text-(--ml-text-secondary)">{sub}</span>
       </TableCell>
       <TableCell kind="muted">{unit}</TableCell>
       <TableCell>{r.batch.batchNo}</TableCell>
-      <TableCell kind="numeric" data-testid="cell-onhand">
+      <TableCell kind="numeric" data-testid="cell-onhand" {...flashOnHand}>
         {n(r.onHand)}
       </TableCell>
       <TableCell
         kind="numeric"
         data-testid="cell-reserved"
+        {...flashReserved}
         className={cx(r.reserved === 0 && "font-normal text-(--ml-text-secondary)")}
       >
         {n(r.reserved)}
@@ -476,6 +508,7 @@ function InventoryTableRow({
       <TableCell
         kind="numeric"
         data-testid="cell-available"
+        {...flashAvailable}
         className={cx(r.available === 0 && "font-normal text-(--ml-text-secondary)")}
       >
         {n(r.available)}
