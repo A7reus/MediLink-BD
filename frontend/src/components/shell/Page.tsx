@@ -62,7 +62,15 @@ export function PatientPageHeader({
           onClick={() => (backHref === "history" ? router.back() : router.push(backHref))}
         />
       )}
-      <h1 className="t-m-h2 lg:t-d-h1 m-0 min-w-0 flex-1 text-(--ml-text-primary)">{title}</h1>
+      {/* Figma app bar: back arrow at x=20, title at x=56 (12px after the 24px icon). */}
+      <h1
+        className={cx(
+          "t-m-h2 lg:t-d-h1 m-0 min-w-0 flex-1 text-(--ml-text-primary)",
+          backHref && "-ml-[6px] lg:ml-0",
+        )}
+      >
+        {title}
+      </h1>
       {actions}
       <DemoRoleSwitcher role="patient" size="mini" hrefs={shell?.roleHrefs} className="sm:hidden" />
     </div>

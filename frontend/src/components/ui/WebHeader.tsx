@@ -69,7 +69,7 @@ export function WebHeader({
       className={cx("hidden border-b border-(--ml-border-default) bg-(--ml-bg-base) sm:block", className)}
     >
       {/* ≥1024: full web header */}
-      <div className="mx-auto hidden h-[72px] max-w-[1440px] items-center gap-(--ml-space-24) px-(--ml-space-24) lg:flex xl:gap-(--ml-space-40) xl:px-(--ml-space-64)">
+      <div className="mx-auto hidden h-[72px] max-w-[1440px] items-center gap-(--ml-space-16) px-(--ml-space-24) lg:flex xl:gap-(--ml-space-40) xl:px-(--ml-space-64)">
         <Link href={homeHref} aria-label={t("shell.home")} className="shrink-0">
           <Brand variant="lockup" height={36} label="" />
         </Link>
@@ -111,7 +111,8 @@ export function WebHeader({
           )}
         >
           <Icon name="donor" size={18} className="text-(--ml-icon-brand)" />
-          {t("nav.donorMode")}
+          {/* 1024–1279: icon only so the bar fits without horizontal scroll. */}
+          <span className="sr-only xl:not-sr-only">{t("nav.donorMode")}</span>
         </Link>
         <LanguageSwitch lang={lang} onChange={onLangChange} />
         <IconButton

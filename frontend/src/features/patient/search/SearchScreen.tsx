@@ -7,7 +7,6 @@ import { PatientPage, PatientPageHeader } from "@/components/shell/Page";
 import { useHideTabBar, usePatientShell } from "@/components/shell/PatientShell";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
-import { DemoTag } from "@/components/ui/DemoTag";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { LocationPicker } from "@/components/ui/LocationPicker";
 import { MedicineSuggestion } from "@/components/ui/MedicineSuggestion";
@@ -240,7 +239,7 @@ export function SearchScreen() {
 
   // ---------------------------------------------------------------- derived labels
   const nameOf = (v: MedicineVariant) => medicineName(v, locale);
-  const titleOf = (v: MedicineVariant) => `${nameOf(v)} · ${formLabel(v.form, locale)}`;
+  const titleOf = (v: MedicineVariant) => variantTitle(v, locale);
   const packText = (v: MedicineVariant) =>
     v.pack
       ? t("search.packOf", { pack: unitLabel(v.pack.label, 1, locale), n: v.pack.units })
@@ -358,7 +357,7 @@ export function SearchScreen() {
         <span className="lg:hidden">{t("search.howMany")}</span>
         <span className="hidden lg:inline">{t("search.quantity")}</span>
       </h2>
-      <div className="flex flex-wrap items-center gap-(--ml-space-12)">
+      <div className="flex flex-wrap items-center gap-x-(--ml-space-8) gap-y-(--ml-space-12)">
         <QuantityStepper
           key={`${selected.id}-${effectiveMode}`}
           value={stepperValue}
@@ -373,12 +372,13 @@ export function SearchScreen() {
           describedBy={qtyValid ? helperId : errorId}
         />
         {pack && (
-          <div className="flex min-w-[160px] flex-1 flex-col gap-(--ml-space-2)">
+          <div className="flex min-w-[147px] flex-1 flex-col gap-(--ml-space-2)">
             <span className="t-m-caption text-(--ml-text-secondary)" id={`${listId}-unit`}>
               {t("search.unit")}
             </span>
             <SegmentedControl<Mode>
               aria-label={t("search.unit")}
+              size="compact"
               className="w-full"
               value={effectiveMode}
               onChange={(m) => {
@@ -480,6 +480,7 @@ export function SearchScreen() {
                 onKeyDown={onKeyDown}
                 onSubmit={onSubmit}
                 onScan={scan}
+                className={cx(hasQuery && "border-2! border-(--ml-border-focus)! px-[15px]!")}
                 scanLabel={t("search.scan")}
                 label={t("shell.searchMedicines")}
                 placeholder={t("search.placeholder")}
@@ -526,7 +527,7 @@ export function SearchScreen() {
                             <span className="hidden lg:inline">
                               {t("search.youTypedWeb", { typed: firstWord(query) })}
                             </span>
-                            <DemoTag label={t("search.aiTag")} />
+                            <span className="sr-only">{t("search.aiTag")}</span>
                           </span>
                         }
                       />
@@ -582,7 +583,7 @@ export function SearchScreen() {
             )}
 
             {noMatch && (
-              <div className="flex flex-col gap-(--ml-space-16) pt-(--ml-space-8) lg:pt-0">
+              <div className="flex flex-col gap-(--ml-space-16) pt-(--ml-space-16) lg:pt-0">
                 <EmptyState
                   className="max-w-none"
                   title={t("search.noMatch", { q: query.trim() })}
@@ -706,7 +707,7 @@ export function SearchScreen() {
           </div>
 
           {/* ≥ 1024: side column */}
-          <aside className="hidden w-[440px] shrink-0 flex-col gap-(--ml-space-16) lg:flex">
+          <aside className="hidden w-[360px] shrink-0 flex-col gap-(--ml-space-16) lg:flex xl:w-[440px]">
             {showForm && selected && (
               <section
                 aria-labelledby={`${listId}-side-sel`}
@@ -755,6 +756,13 @@ export function SearchScreen() {
 }
 
 const activeRing = "outline-2 -outline-offset-2 outline-(--ml-border-focus)";
+
+/** "Paracetamol 500 mg · Tablet"; the form is dropped when the name already says it ("ORS sachet"). */
+function variantTitle(v: MedicineVariant, locale: Locale) {
+  const name = medicineName(v, locale);
+  const form = formLabel(v.form, locale);
+  return name.toLowerCase().includes(form.toLowerCase()) ? name : `${name} · ${form}`;
+}
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -831,7 +839,7 @@ function RecentPanel({
                 <Icon name="clock" size={18} className="text-(--ml-icon-secondary)" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="t-m-label truncate text-(--ml-text-primary)">
-                    {r.v ? `${medicineName(r.v, locale)} · ${formLabel(r.v.form, locale)}` : r.term}
+                    {r.v ? variantTitle(r.v, locale) : r.term}
                   </span>
                   {r.d && r.v && (
                     <span className="t-m-caption truncate text-(--ml-text-secondary)">

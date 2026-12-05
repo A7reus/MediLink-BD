@@ -123,28 +123,76 @@ export function HomeScreen() {
         {/* Hero: greeting, heading, search, recent */}
         <section
           aria-labelledby="home-title"
-          className="grid grid-cols-[minmax(0,1fr)_auto] items-end pt-(--ml-space-8) sm:grid-cols-1 sm:pt-(--ml-space-40) lg:grid-cols-[minmax(0,1fr)_440px] lg:items-center lg:gap-x-(--ml-space-48)"
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-end pt-(--ml-space-8) sm:grid-cols-1 sm:pt-(--ml-space-40) lg:grid-cols-1 lg:items-center lg:gap-x-(--ml-space-48) xl:grid-cols-[minmax(0,1fr)_440px]"
         >
-          <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-[6px] pb-(--ml-space-4) lg:gap-(--ml-space-20) lg:pb-0">
-            <p className="t-m-label lg:t-d-caption m-0 min-h-[18px] text-(--ml-text-secondary) sm:hidden lg:block">
+          {/* ≥ 1024 the text column is one flex stack (Figma "Stack", gap 20) beside the illustration. */}
+          <div className="contents lg:col-start-1 lg:row-start-1 lg:flex lg:min-w-0 lg:flex-col lg:gap-(--ml-space-20)">
+            <div className="col-start-1 row-start-1 flex min-w-0 flex-col gap-[6px] pb-(--ml-space-4) lg:gap-(--ml-space-20) lg:pb-0">
+              <p className="t-m-label lg:t-d-caption m-0 min-h-[18px] text-(--ml-text-secondary) sm:hidden lg:block">
+                {hydrated ? (
+                  <>
+                    <span className="lg:hidden">{greeting}</span>
+                    <span className="hidden lg:inline">
+                      {t("home.greetingArea", { greeting, area: areaLabel(profile.area, locale) })}
+                    </span>
+                  </>
+                ) : (
+                  <Skeleton className="w-[160px]" />
+                )}
+              </p>
+              <h1
+                id="home-title"
+                className="t-m-h1 sm:t-d-h1 lg:t-d-display m-0 text-(--ml-text-primary) lg:max-w-[720px]"
+              >
+                <span className="sm:hidden">{t("home.title")}</span>
+                <span className="hidden sm:inline">{t("home.titleWeb")}</span>
+              </h1>
+            </div>
+            <div className="col-span-2 col-start-1 row-start-2 pt-(--ml-space-12) sm:col-span-1 sm:pt-(--ml-space-20) lg:pt-0">
+              <SearchBar
+                className="lg:hidden"
+                label={t("shell.searchMedicines")}
+                placeholder={t("home.searchPlaceholder")}
+                onSubmit={(q) => go(q)}
+                onScan={scan}
+                scanLabel={t("search.scan")}
+              />
+              <WebSearchForm
+                t={t}
+                locale={locale}
+                area={areaShort}
+                onSubmit={go}
+                onNear={shell?.openLocation}
+              />
+            </div>
+            <div className="col-span-2 col-start-1 row-start-3 flex min-w-0 items-center gap-(--ml-space-8) pt-(--ml-space-12) sm:col-span-1 sm:hidden lg:flex lg:pt-0">
               {hydrated ? (
-                <>
-                  <span className="lg:hidden">{greeting}</span>
-                  <span className="hidden lg:inline">
-                    {t("home.greetingArea", { greeting, area: areaLabel(profile.area, locale) })}
-                  </span>
-                </>
+                recent.length > 0 && (
+                  <>
+                    <span className="t-m-caption-strong lg:t-d-caption shrink-0 text-(--ml-text-secondary)">
+                      {t("home.recent")}
+                    </span>
+                    <ul
+                      aria-label={t("home.recent")}
+                      className="m-0 flex min-w-0 list-none gap-(--ml-space-8) overflow-hidden p-0"
+                    >
+                      {recent.map((r, i) => (
+                        <li key={r.term} className={cx(i >= 2 && "hidden sm:block", i >= 3 && "sm:hidden")}>
+                          <Chip onClick={() => router.push(r.href)} aria-pressed={undefined}>
+                            <span className="lg:hidden">{r.label}</span>
+                            <span className="hidden lg:inline">
+                              {r.qty ? t("home.recentChip", { term: r.label, qty: r.qty }) : r.label}
+                            </span>
+                          </Chip>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )
               ) : (
-                <Skeleton className="w-[160px]" />
+                <Skeleton className="h-[36px] w-[240px]" />
               )}
-            </p>
-            <h1
-              id="home-title"
-              className="t-m-h1 sm:t-d-h1 lg:t-d-display m-0 text-(--ml-text-primary) lg:max-w-[720px]"
-            >
-              <span className="sm:hidden">{t("home.title")}</span>
-              <span className="hidden sm:inline">{t("home.titleWeb")}</span>
-            </h1>
+            </div>
           </div>
           <img
             src="/illustrations/home-health-access.svg"
@@ -155,7 +203,7 @@ export function HomeScreen() {
           />
           <div
             aria-hidden
-            className="col-start-2 row-span-3 row-start-1 hidden h-[330px] w-[440px] items-center justify-center overflow-hidden rounded-(--ml-radius-xl) lg:flex"
+            className="col-start-2 row-start-1 hidden h-[330px] w-[440px] items-center justify-center overflow-hidden rounded-(--ml-radius-xl) xl:flex"
           >
             <img
               src="/illustrations/home-health-access.svg"
@@ -164,53 +212,6 @@ export function HomeScreen() {
               height={317}
               className="h-[316.8px] w-[422.4px]"
             />
-          </div>
-
-          <div className="col-span-2 col-start-1 row-start-2 pt-(--ml-space-12) sm:col-span-1 sm:pt-(--ml-space-20) lg:pt-(--ml-space-20)">
-            <SearchBar
-              className="lg:hidden"
-              label={t("shell.searchMedicines")}
-              placeholder={t("home.searchPlaceholder")}
-              onSubmit={(q) => go(q)}
-              onScan={scan}
-              scanLabel={t("search.scan")}
-            />
-            <WebSearchForm
-              t={t}
-              locale={locale}
-              area={areaShort}
-              onSubmit={go}
-              onNear={shell?.openLocation}
-            />
-          </div>
-
-          <div className="col-span-2 col-start-1 row-start-3 flex min-w-0 items-center gap-(--ml-space-8) pt-(--ml-space-12) sm:col-span-1 lg:pt-(--ml-space-20)">
-            {hydrated ? (
-              recent.length > 0 && (
-                <>
-                  <span className="t-m-caption-strong lg:t-d-caption shrink-0 text-(--ml-text-secondary)">
-                    {t("home.recent")}
-                  </span>
-                  <ul
-                    aria-label={t("home.recent")}
-                    className="m-0 flex min-w-0 list-none gap-(--ml-space-8) overflow-hidden p-0"
-                  >
-                    {recent.map((r, i) => (
-                      <li key={r.term} className={cx(i >= 2 && "hidden sm:block", i >= 3 && "sm:hidden")}>
-                        <Chip onClick={() => router.push(r.href)} aria-pressed={undefined}>
-                          <span className="lg:hidden">{r.label}</span>
-                          <span className="hidden lg:inline">
-                            {r.qty ? t("home.recentChip", { term: r.label, qty: r.qty }) : r.label}
-                          </span>
-                        </Chip>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )
-            ) : (
-              <Skeleton className="h-[36px] w-[240px]" />
-            )}
           </div>
         </section>
 
@@ -239,7 +240,7 @@ export function HomeScreen() {
         </div>
 
         {/* Nearby pharmacies + shortcuts (+ web blood panel) */}
-        <div className="flex items-start gap-(--ml-space-32) lg:pt-(--ml-space-48)">
+        <div className="flex items-start gap-(--ml-space-32) lg:flex-col lg:items-stretch lg:pt-(--ml-space-48) xl:flex-row xl:items-start">
           <div className="flex min-w-0 flex-1 flex-col">
             <section
               aria-labelledby="home-nearby"
@@ -287,7 +288,7 @@ export function HomeScreen() {
 
             <section
               aria-labelledby="home-shortcuts"
-              className="flex flex-col gap-(--ml-space-12) pt-[28px] lg:pt-(--ml-space-32)"
+              className="flex flex-col gap-(--ml-space-12) pt-[28px] lg:gap-(--ml-space-16) lg:pt-(--ml-space-16)"
             >
               <h2 id="home-shortcuts" className="t-m-h2 lg:t-d-h3 m-0 text-(--ml-text-primary)">
                 <span className="lg:hidden">{t("home.inStockTitle", { area: areaShort })}</span>
@@ -309,7 +310,7 @@ export function HomeScreen() {
 
           <aside
             aria-labelledby="home-blood"
-            className="hidden w-[400px] shrink-0 flex-col gap-(--ml-space-16) rounded-(--ml-radius-lg) border border-(--ml-status-critical-border) bg-(--ml-bg-base) p-(--ml-space-24) lg:flex"
+            className="hidden w-full shrink-0 flex-col gap-(--ml-space-16) rounded-(--ml-radius-lg) border border-(--ml-status-critical-border) bg-(--ml-bg-base) p-(--ml-space-24) lg:flex xl:w-[400px]"
           >
             <div className="flex items-center gap-(--ml-space-12)">
               <span className="flex size-[44px] shrink-0 items-center justify-center rounded-(--ml-radius-md) bg-(--ml-status-critical-fg)">
@@ -361,7 +362,9 @@ export function HomeScreen() {
           <div className="sm:hidden">
             <DemoRoleSwitcher role="patient" size="mini" hrefs={shell?.roleHrefs} />
           </div>
-          <LanguageSwitch lang={locale} onChange={setLocale} className="hidden lg:inline-flex" />
+          <div className="hidden lg:block">
+            <LanguageSwitch lang={locale} onChange={setLocale} />
+          </div>
         </div>
       </div>
     </PatientPage>
