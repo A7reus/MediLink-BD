@@ -12,30 +12,30 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 
 ## U1 · UX audit and motion foundation — `feature/ux-audit-and-motion-foundation`
 
-- [ ] Baseline screenshots of the primary routes at 390×844 and 1440×1024 (kept outside the repo; paths recorded here)
-- [ ] Motion tokens: durations (press 120, select 180, card/toast 220, route 240, sheet/dialog 300, camera 500, data 300 ms) and easings (out, in, in-out, restrained spring) as CSS custom properties + TS constants
-- [ ] Motion primitives: press feedback for Button/IconButton/Chip; shared-indicator SegmentedControl/Tabs/TabBar; Sheet/Dialog/Drawer enter and exit (anchored, focus-safe); Toast enter/exit; route content transition (patient push/pop, staff content-only); list insert/remove helper; animated number for changing values
-- [ ] `prefers-reduced-motion` respected by every primitive (static feedback retained) plus a hook for JS motion
-- [ ] Acceptance: transform/opacity only, no layout thrash, no navigation blocking, existing e2e green, no new animation library unless justified (CSS-first)
+- [x] Baseline screenshots of the primary routes at 390×844 and 1440×1024 (34 images, kept outside the repo: `scratchpad/shots/baseline-<route>-{390,1440}.png`)
+- [x] Motion tokens: durations (press 120, select 180, card/toast 220, route 240, sheet/dialog 300, camera 500, data 300 ms) and easings (out, in, in-out, restrained spring) as CSS custom properties + TS constants
+- [x] Motion primitives: press feedback for Button/IconButton/Chip; shared-indicator SegmentedControl/Tabs/TabBar; Sheet/Dialog/Drawer enter and exit (anchored, focus-safe); Toast enter/exit; route content transition (patient push/pop, staff content-only); list insert/remove helper; animated number for changing values
+- [x] `prefers-reduced-motion` respected by every primitive (static feedback retained) plus a hook for JS motion
+- [x] Acceptance: transform/opacity only, no layout thrash, no navigation blocking, existing e2e green, no new animation library unless justified (CSS-first)
 
 ## U2 · Live OSM map engine — `feature/live-osm-map-engine`
 
-- [ ] One renderer: Leaflet (+ React integration compatible with React 19 / Next 16), lazy-loaded client-only, with reserved layout and no SSR
-- [ ] Configurable tile provider (default `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, maxZoom 19), linked `© OpenStreetMap contributors` attribution visible above sheets and overlays, no prefetching or bulk loads, SW excludes tiles
-- [ ] Reusable `GeoMap` API: markers layer (custom HTML pins from existing icons), clusters, circles/zones, selected marker, controlled camera (`flyTo`/`fitBounds` on intent only, user-interruptible), padding for overlays and sheets
-- [ ] Controls: zoom ±, fit-to-results, recenter, search-this-area trigger, explicit "use my location" (demo default near JU/Savar 23.88, 90.27; denial or failure keeps demo location with feedback)
-- [ ] States: loading, tile error + retry, offline → list-only; a map failure never blocks a flow; the static image is only an explicitly labelled fallback
-- [ ] Lifecycle: one instance per mount, Strict Mode safe, cleanup on unmount, resize/rotation `invalidateSize`, camera preserved across detail open/close
-- [ ] Tests: unit for camera/geo helpers; e2e with mocked tile route (no real OSM in CI); one manual real-tile smoke test in a normal browser
+- [x] One renderer: Leaflet (+ React integration compatible with React 19 / Next 16), lazy-loaded client-only, with reserved layout and no SSR
+- [x] Configurable tile provider (default `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, maxZoom 19), linked `© OpenStreetMap contributors` attribution visible above sheets and overlays, no prefetching or bulk loads, SW excludes tiles
+- [x] Reusable `GeoMap` API: markers layer (custom HTML pins from existing icons), clusters, circles/zones, selected marker, controlled camera (`flyTo`/`fitBounds` on intent only, user-interruptible), padding for overlays and sheets
+- [x] Controls: zoom ±, fit-to-results, recenter, search-this-area trigger, explicit "use my location" (demo default near JU/Savar 23.88, 90.27; denial or failure keeps demo location with feedback)
+- [x] States: loading, tile error + retry, offline → list-only; a map failure never blocks a flow; the static image is only an explicitly labelled fallback
+- [x] Lifecycle: one instance per mount, Strict Mode safe, cleanup on unmount, resize/rotation `invalidateSize`, camera preserved across detail open/close
+- [x] Tests: unit for camera/geo helpers; e2e with mocked tile route (no real OSM in CI); one manual real-tile smoke test in a normal browser
 
 ## U3 · Expanded geographic demo data — `feature/expanded-geographic-demo-data`
 
-- [ ] Real lat/lng for every pharmacy, facility and donor zone (Savar, JU, Dhamrai, Ashulia, Hemayetpur, Nabinagar…); fictional names; marked as demo data
-- [ ] 24–36 pharmacies (existing 6 ids kept), 5–8 facilities (existing `inst-savar` kept), 40–60 synthetic donors (existing ids and scenarios kept), 20–30 catalog medicines with varied stock, price, freshness, hours, delivery/pickup
-- [ ] Haversine distance from coordinates labelled "approx. aerial distance"; distances computed, not hard-coded; any ETA labelled simulated
-- [ ] Core searches still include full match, partial, out-of-stock, nearby and distant delivery
-- [ ] Donors exposed only as coarse zones/aggregates; no precise donor pins or paths
-- [ ] Same shared store, schema version bump + safe reseed, deterministic reset; unit tests for distances, radius filters and counts; existing scenario tests updated
+- [x] Real lat/lng for every pharmacy, facility and donor zone (Savar, JU, Dhamrai, Ashulia, Hemayetpur, Nabinagar…); fictional names; marked as demo data
+- [x] 24–36 pharmacies (existing 6 ids kept), 5–8 facilities (existing `inst-savar` kept), 40–60 synthetic donors (existing ids and scenarios kept), 20–30 catalog medicines with varied stock, price, freshness, hours, delivery/pickup
+- [x] Haversine distance from coordinates labelled "approx. aerial distance"; distances computed, not hard-coded; any ETA labelled simulated
+- [x] Core searches still include full match, partial, out-of-stock, nearby and distant delivery
+- [x] Donors exposed only as coarse zones/aggregates; no precise donor pins or paths
+- [x] Same shared store, schema version bump + safe reseed, deterministic reset; unit tests for distances, radius filters and counts; existing scenario tests updated
 
 ## U4 · Pharmacy map discovery UX — `feature/pharmacy-map-discovery-ux`
 
@@ -97,3 +97,5 @@ Source brief: `frontend/docs/MediLink_BD_UX_Motion_Map_Upgrade.md` (local) and `
 
 | Feature | Branch | Commits | PR | Validation | Merge | Cleanup |
 |---|---|---|---|---|---|---|
+| U3 · Expanded geographic demo data | `feature/expanded-geographic-demo-data` | 5 | #23 | lint · types · unit 183 · build · e2e 194 passed / 0 failed | 211e02c | branch + worktree deleted |
+| U2 · Live OSM map engine | `feature/live-osm-map-engine` | 5 (+1 merge of main) | #24 | lint · types · unit 198 · build · e2e 214 passed / 0 failed (after merging main) | 7b22359 | branch + worktree deleted |
