@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Brand } from "@/components/brand/Brand";
 import { Icon, type IconName } from "@/components/icons/Icon";
+import { formatNumber, useLocale, useT } from "@/i18n";
 import { cx } from "@/lib/cx";
 import { Badge, type BadgeTone } from "./Badge";
 import { Sheet } from "./Sheet";
@@ -15,14 +17,18 @@ import { Sheet } from "./Sheet";
 export type StaffNavItem = {
   key: string;
   label: string;
-  href: string;
+  /** Route; omit and pass `onSelect` for items that open a panel instead (Settings, Help). */
+  href?: string;
+  onSelect?: () => void;
   icon: IconName;
   /** Warning-tone count, e.g. pending orders. */
   count?: number;
 };
 
 export type StaffSidebarData = {
-  portalLabel: "Pharmacy" | "Institution";
+  portalLabel: string;
+  /** Accessible name of the sidebar landmark; defaults to "<portal> navigation". */
+  navLabel?: string;
   section: string;
   items: StaffNavItem[];
   footer: StaffNavItem[];
@@ -32,20 +38,20 @@ export type StaffSidebarData = {
 };
 
 const FOOTER = (base: string): StaffNavItem[] => [
-  { key: "settings", label: "Settings", href: `${base}/settings`, icon: "settings" },
-  { key: "help", label: "Help & demo info", href: `${base}/help`, icon: "help" },
+  { key: "settings", label: "Settings", href: `${base}/settings/`, icon: "settings" },
+  { key: "help", label: "Help & demo info", href: `${base}/help/`, icon: "help" },
 ];
 
 export const PHARMACY_SIDEBAR: StaffSidebarData = {
   portalLabel: "Pharmacy",
   section: "Operations",
   items: [
-    { key: "dashboard", label: "Dashboard", href: "/pharmacy", icon: "dashboard" },
-    { key: "pos", label: "POS terminal", href: "/pharmacy/pos", icon: "barcode" },
-    { key: "inventory", label: "Inventory", href: "/pharmacy/inventory", icon: "inventory" },
-    { key: "orders", label: "Online orders", href: "/pharmacy/orders", icon: "order", count: 3 },
-    { key: "procurement", label: "Procurement", href: "/pharmacy/procurement", icon: "supplier" },
-    { key: "analytics", label: "Analytics & plan", href: "/pharmacy/analytics", icon: "analytics" },
+    { key: "dashboard", label: "Dashboard", href: "/pharmacy/", icon: "dashboard" },
+    { key: "pos", label: "POS terminal", href: "/pharmacy/pos/", icon: "barcode" },
+    { key: "inventory", label: "Inventory", href: "/pharmacy/inventory/", icon: "inventory" },
+    { key: "orders", label: "Online orders", href: "/pharmacy/orders/", icon: "order", count: 3 },
+    { key: "procurement", label: "Procurement", href: "/pharmacy/procurement/", icon: "supplier" },
+    { key: "analytics", label: "Analytics & plan", href: "/pharmacy/analytics/", icon: "analytics" },
   ],
   footer: FOOTER("/pharmacy"),
   site: { name: "Riverside Pharmacy", detail: "Dhamrai · Branch 1", icon: "store" },
@@ -57,9 +63,9 @@ export const INSTITUTION_SIDEBAR: StaffSidebarData = {
   portalLabel: "Institution",
   section: "Blood network",
   items: [
-    { key: "dashboard", label: "Dashboard", href: "/institution", icon: "dashboard" },
-    { key: "inventory", label: "Blood inventory", href: "/institution/inventory", icon: "inventory" },
-    { key: "requests", label: "Requests", href: "/institution/requests", icon: "blood", count: 4 },
+    { key: "dashboard", label: "Dashboard", href: "/institution/", icon: "dashboard" },
+    { key: "inventory", label: "Blood inventory", href: "/institution/inventory/", icon: "inventory" },
+    { key: "requests", label: "Requests", href: "/institution/requests/", icon: "blood", count: 4 },
   ],
   footer: FOOTER("/institution"),
   site: { name: "Savar Health Centre", detail: "Blood bank · Verified (demo)", icon: "hospital" },
@@ -74,6 +80,8 @@ export type StaffSidebarProps = {
   onSiteClick?: () => void;
   /** Called after a nav link is followed (used to close the drawer). */
   onNavigate?: () => void;
+  /** Extra content above the footer (the drawer shows the demo role chip on small screens). */
+  extra?: ReactNode;
   className?: string;
 };
 
@@ -88,33 +96,57 @@ function NavLink({
   collapsed?: boolean;
   onNavigate?: () => void;
 }) {
-  const name = item.count ? `${item.label} (${item.count})` : item.label;
-  return (
-    <Link
-      href={item.href}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      aria-label={collapsed ? name : undefined}
-      title={collapsed ? item.label : undefined}
-      className={cx(
-        "flex h-[36px] w-full items-center rounded-(--ml-radius-sm) no-underline",
-        collapsed ? "justify-center" : "gap-[10px] px-[10px]",
-        active
-          ? "t-s-table-strong bg-(--ml-bg-brand-subtle) text-(--ml-text-brand-strong)"
-          : "t-s-table text-(--ml-text-primary) hover:bg-(--ml-bg-staff-subtle)",
-      )}
-    >
+  const locale = useLocale();
+  const count = item.count !== undefined ? formatNumber(item.count, locale) : undefined;
+  const name = count ? `${item.label} (${count})` : item.label;
+  const className = cx(
+    "flex h-[36px] w-full cursor-pointer items-center rounded-(--ml-radius-sm) text-left no-underline",
+    collapsed ? "justify-center" : "gap-[10px] px-[10px]",
+    active
+      ? "t-s-table-strong bg-(--ml-bg-brand-subtle) text-(--ml-text-brand-strong)"
+      : "t-s-table text-(--ml-text-primary) hover:bg-(--ml-bg-staff-subtle)",
+  );
+  const content = (
+    <>
       <Icon
         name={item.icon}
         size={20}
         className={active ? "text-(--ml-icon-brand)" : "text-(--ml-icon-secondary)"}
       />
       {!collapsed && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
-      {!collapsed && item.count !== undefined && (
-        <span className="t-s-label rounded-(--ml-radius-xs) bg-(--ml-status-warning-bg) px-[6px] text-(--ml-status-warning-fg)">
-          {item.count}
+      {!collapsed && count !== undefined && (
+        <span
+          aria-hidden
+          className="t-s-label rounded-(--ml-radius-xs) bg-(--ml-status-warning-bg) px-[6px] text-(--ml-status-warning-fg)"
+        >
+          {count}
         </span>
       )}
+    </>
+  );
+  const common = {
+    "aria-label": collapsed || count !== undefined ? name : undefined,
+    title: collapsed ? item.label : undefined,
+    className,
+    "data-nav-key": item.key,
+  };
+  if (!item.href) {
+    return (
+      <button
+        type="button"
+        {...common}
+        onClick={() => {
+          onNavigate?.();
+          item.onSelect?.();
+        }}
+      >
+        {content}
+      </button>
+    );
+  }
+  return (
+    <Link href={item.href} onClick={onNavigate} aria-current={active ? "page" : undefined} {...common}>
+      {content}
     </Link>
   );
 }
@@ -125,11 +157,13 @@ export function StaffSidebar({
   collapsed = false,
   onSiteClick,
   onNavigate,
+  extra,
   className,
 }: StaffSidebarProps) {
+  const t = useT();
   return (
     <aside
-      aria-label={`${data.portalLabel} navigation`}
+      aria-label={data.navLabel ?? `${data.portalLabel} navigation`}
       className={cx(
         "flex h-full shrink-0 flex-col border-r border-(--ml-border-staff) bg-(--ml-bg-base)",
         collapsed ? "w-[64px]" : "w-[232px]",
@@ -146,7 +180,7 @@ export function StaffSidebar({
           <button
             type="button"
             onClick={onSiteClick}
-            aria-label={`${data.site.name}, ${data.site.detail}. Switch site`}
+            aria-label={t("staff.switchSite", { name: data.site.name, detail: data.site.detail })}
             className="flex w-full cursor-pointer items-center gap-(--ml-space-8) rounded-(--ml-radius-sm) border border-(--ml-border-staff) px-[10px] py-(--ml-space-8) text-left hover:bg-(--ml-bg-staff)"
           >
             <Icon name={data.site.icon} size={18} className="text-(--ml-icon-secondary)" />
@@ -176,6 +210,7 @@ export function StaffSidebar({
         ))}
       </nav>
       <div className="min-h-0 flex-1" />
+      {extra && <div className="px-(--ml-space-12) pb-(--ml-space-12)">{extra}</div>}
       <div className="flex w-full flex-col gap-(--ml-space-8) border-t border-(--ml-border-staff) p-(--ml-space-12)">
         {data.footer.map((item) => (
           <NavLink
@@ -217,31 +252,28 @@ export function StaffNavigation({
   drawerOpen,
   onDrawerClose,
   onSiteClick,
+  drawerExtra,
 }: {
   data: StaffSidebarData;
   active: string;
   drawerOpen: boolean;
   onDrawerClose: () => void;
   onSiteClick?: () => void;
+  drawerExtra?: ReactNode;
 }) {
   return (
     <>
-      <StaffSidebar
-        data={data}
-        active={active}
-        collapsed
-        className="sticky top-0 hidden h-dvh lg:flex xl:hidden"
-      />
-      <StaffSidebar
-        data={data}
-        active={active}
-        onSiteClick={onSiteClick}
-        className="sticky top-0 hidden h-dvh xl:flex"
-      />
+      {/* Wrappers own visibility + stickiness so they don't fight the sidebar's own classes. */}
+      <div className="sticky top-0 hidden h-dvh shrink-0 lg:block xl:hidden">
+        <StaffSidebar data={data} active={active} collapsed />
+      </div>
+      <div className="sticky top-0 hidden h-dvh shrink-0 xl:block">
+        <StaffSidebar data={data} active={active} onSiteClick={onSiteClick} />
+      </div>
       <Sheet
         open={drawerOpen}
         onClose={onDrawerClose}
-        title={`${data.portalLabel} navigation`}
+        title={data.navLabel ?? `${data.portalLabel} navigation`}
         hideHeader
         side="left"
       >
@@ -250,6 +282,7 @@ export function StaffNavigation({
           active={active}
           onSiteClick={onSiteClick}
           onNavigate={onDrawerClose}
+          extra={drawerExtra}
           className="min-h-dvh"
         />
       </Sheet>

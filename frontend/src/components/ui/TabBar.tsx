@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { Icon } from "@/components/icons/Icon";
+import { useT } from "@/i18n";
 import { cx } from "@/lib/cx";
-import { PATIENT_NAV, type PatientNavItem, type PatientNavKey } from "./patient-nav";
+import { patientNavItems, type PatientNavItem, type PatientNavKey } from "./patient-nav";
 
 /**
  * Figma 15:486 "Tab Bar" — PWA bottom navigation (5 tabs, 56px targets + safe-area inset).
@@ -9,24 +12,26 @@ import { PATIENT_NAV, type PatientNavItem, type PatientNavKey } from "./patient-
  * 600–1023 uses the navigation drawer, ≥1024 the WebHeader.
  */
 export type TabBarProps = {
-  active: PatientNavKey;
+  active: PatientNavKey | null;
   items?: PatientNavItem[];
   /** Fixed to the viewport bottom (default). Set false to render in flow (showcase). */
   fixed?: boolean;
   className?: string;
 };
 
-export function TabBar({ active, items = PATIENT_NAV, fixed = true, className }: TabBarProps) {
+export function TabBar({ active, items, fixed = true, className }: TabBarProps) {
+  const t = useT();
+  const list = items ?? patientNavItems(t);
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t("shell.primaryNav")}
       className={cx(
         "flex items-start border-t border-(--ml-border-default) bg-(--ml-bg-base) px-(--ml-space-4) pt-[6px] pb-(--ml-safe-area-bottom)",
         fixed && "fixed inset-x-0 bottom-0 z-30 sm:hidden",
         className,
       )}
     >
-      {items.map((item) => {
+      {list.map((item) => {
         const on = item.key === active;
         return (
           <Link

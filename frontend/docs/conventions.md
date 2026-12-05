@@ -13,7 +13,7 @@ How design-context output from the Figma MCP is turned into this codebase. Appli
 - Staff portals set `data-density="compact"` on their shell; controls read `--ml-control-*`, `--ml-row-height`, `--ml-card-pad`.
 - Breakpoints (from the Figma handoff board 43:14034): `sm` 600, `lg` 1024, `xl` 1280, `2xl` 1440.
   - Patient: `< 600` mobile composition with the fixed tab bar; `600–1023` tablet = mobile composition widened, top bar with menu button opening the navigation drawer (QA frame 34:3672), no tab bar; `≥ 1024` web composition with the web header, content max-width 1312 px.
-  - Staff: `≥ 1280` full 264 px sidebar; `1024–1279` collapsed icon rail and secondary columns hidden (QA 33:2204, 33:2645); `< 1024` sidebar becomes an off-canvas drawer opened from the top bar.
+  - Staff: `≥ 1280` full 232 px sidebar (Figma component 15:1582); `1024–1279` collapsed icon rail and secondary columns hidden (QA 33:2204, 33:2645); `< 1024` sidebar becomes an off-canvas drawer opened from the top bar.
 - Do not add gradients, glass, extra shadows, radii or colours that are not in the Figma frame.
 
 ## Layout
@@ -37,5 +37,16 @@ How design-context output from the Figma MCP is turned into this codebase. Appli
 
 ## Text and i18n
 
-- All user-facing strings go through `t("key")` from `@/i18n` once F03 lands; copy must match Figma exactly in English. Bangla strings come from Figma frames 34:615 / 34:785 where available.
+- All user-facing strings go through `t("key")`: `const t = useT()` from `@/i18n` (client components). Copy must match Figma exactly in English. Bangla strings come from Figma frames 34:615 / 34:785 where available.
+- Add keys to `src/i18n/en.ts` (flat, dot-namespaced per feature: `home.*`, `search.*`, `orders.*`…) and the same keys to `src/i18n/bn.ts` — `bn` is typed `Messages`, so a missing key fails `npm run typecheck`, and `i18n.test.tsx` rejects empty values or mismatched `{placeholders}`.
+- Interpolation: `t("shell.demoChip", { role })`; numeric vars are rendered in the locale's digits. Use `formatNumber(n, locale)` / `localizeDigits(text, locale)` with `useLocale()` for numbers outside messages (Figma Bangla frames use Bangla digits). `useSetLocale()` changes and persists the locale. Outside React use `translate(locale, key)` from `@/i18n/core`.
+- Before the store hydrates the locale is always `en`, so static HTML and first paint match.
+
+## Shells and pages
+
+- Portal layouts (`src/app/<portal>/layout.tsx`) render `PatientShell` / `StaffShell` from `src/components/shell/`. The shell owns `<main id="main">`, navigation, the demo role switcher, focus management and the route announcer; screens render only their content.
+- Patient screens: wrap content in `PatientPage` (gutters 20/24 px, max 1312 px content) and start with `PatientPageHeader title={t("…")}` (the page `<h1>`; mobile app bar with optional `backHref` and the demo chip). Screens with a sticky bottom action bar call `useHideTabBar()`.
+- Staff screens: the top bar renders the page `<h1>` from the route (`staff-nav.ts`), so screens start at `<h2>` inside `StaffPage` (24 px padding).
+- Pages reading `?id=` must put the `useSearchParams` consumer inside `<Suspense>` (static export).
+- Store-derived chrome (badges, counts) renders only after `useHydrated()` to avoid hydration mismatches.
 - Money: BDT with `৳` prefix as in Figma (`৳80`, `৳1,240`). Quantities always carry their unit (`20 tablets`).

@@ -432,8 +432,59 @@ body {
   font-feature-settings: "cv11" 0;
 }
 /* Bangla UI: Noto Sans Bengali first, with its taller line heights. */
-:lang(bn) {
-  font-family: var(--ml-font-bangla);
+/* In the base layer so utilities that set their own family (t-s-numeric, t-bn-*) still win. */
+@layer base {
+  :lang(bn) {
+    font-family: var(--ml-font-bangla);
+  }
+  /* Latin-only fragments (codes, IDs, "EN") keep the Latin family inside Bangla UI. */
+  :lang(bn) :lang(en) {
+    font-family: var(--ml-font-sans);
+  }
+}
+/* Bangla script needs taller lines than the Latin ramp (Figma Bangla styles: 12/20, 13/21,
+   15/25, 16/26, 24/36). Applied to the shared text utilities when the UI locale is `bn`. */
+:lang(bn)
+  :is(
+    .t-m-caption,
+    .t-m-caption-strong,
+    .t-d-caption,
+    .t-d-caption-strong,
+    .t-s-caption,
+    .t-s-label,
+    .t-s-table-header
+  ) {
+  line-height: 20px;
+}
+:lang(bn)
+  :is(
+    .t-m-label,
+    .t-m-label-strong,
+    .t-d-label,
+    .t-d-label-strong,
+    .t-s-table,
+    .t-s-table-strong,
+    .t-s-button
+  ) {
+  line-height: 21px;
+}
+:lang(bn) :is(.t-m-body, .t-m-body-strong, .t-d-body, .t-d-body-strong, .t-s-section) {
+  line-height: 25px;
+}
+:lang(bn) :is(.t-m-button, .t-d-button) {
+  line-height: 24px;
+}
+:lang(bn) :is(.t-m-h3, .t-d-h3) {
+  line-height: 26px;
+}
+:lang(bn) :is(.t-m-h2, .t-d-h2, .t-s-page-title) {
+  line-height: 32px;
+}
+:lang(bn) :is(.t-m-h1, .t-d-h1) {
+  line-height: 40px;
+}
+:lang(bn) :is(.t-m-display, .t-d-display) {
+  line-height: 48px;
 }
 :where(button, [role="button"], a, input, select, textarea, summary):focus-visible {
   outline: none;

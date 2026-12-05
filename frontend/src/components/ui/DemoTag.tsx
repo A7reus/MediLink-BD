@@ -1,8 +1,12 @@
+"use client";
+
 import { Icon } from "@/components/icons/Icon";
+import { useT } from "@/i18n";
 import { cx } from "@/lib/cx";
 
 /** Figma 12:326 "Demo Tag" — marks simulated data/services. */
-export function DemoTag({ label = "DEMO DATA", className }: { label?: string; className?: string }) {
+export function DemoTag({ label, className }: { label?: string; className?: string }) {
+  const t = useT();
   return (
     <span
       className={cx(
@@ -11,7 +15,7 @@ export function DemoTag({ label = "DEMO DATA", className }: { label?: string; cl
       )}
     >
       <Icon name="info" size={12} className="text-(--ml-icon-secondary)" />
-      {label}
+      {label ?? t("shell.demoData")}
     </span>
   );
 }

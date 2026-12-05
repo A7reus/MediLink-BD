@@ -3,32 +3,53 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
+import { useT } from "@/i18n";
 import { cx } from "@/lib/cx";
 
 /**
  * Figma 15:550 "Demo Role Switcher" — judging/demo-only role switcher, kept visually separate
  * from production navigation: dark floating pill (`full`, desktop) or dashed chip (`mini`,
  * mobile / staff top bar) that opens a role menu. `responsive` = mini below 1024px, full above.
+ *
+ * Labels come from the active locale. `hrefs` overrides each role's target (the shells pass the
+ * last visited route of each portal so switching back restores context).
  */
 export type DemoRole = "patient" | "pharmacy" | "institution";
 
 export const DEMO_ROLES: Array<{ role: DemoRole; label: string; href: string }> = [
-  { role: "patient", label: "Patient", href: "/patient" },
-  { role: "pharmacy", label: "Pharmacy", href: "/pharmacy" },
-  { role: "institution", label: "Institution", href: "/institution" },
+  { role: "patient", label: "Patient", href: "/patient/" },
+  { role: "pharmacy", label: "Pharmacy", href: "/pharmacy/" },
+  { role: "institution", label: "Institution", href: "/institution/" },
 ];
+
+export type DemoRoleHrefs = Partial<Record<DemoRole, string>>;
 
 export type DemoRoleSwitcherProps = {
   role: DemoRole;
   size?: "full" | "mini" | "responsive";
-  roles?: typeof DEMO_ROLES;
+  hrefs?: DemoRoleHrefs;
+  /** Where the mini menu opens (use "top" when the chip sits at the bottom of the viewport). */
+  placement?: "bottom" | "top";
   className?: string;
 };
 
-function Full({ role, roles, className }: { role: DemoRole; roles: typeof DEMO_ROLES; className?: string }) {
+type Item = { role: DemoRole; label: string; href: string };
+
+function useItems(hrefs?: DemoRoleHrefs): Item[] {
+  const t = useT();
+  return DEMO_ROLES.map((r) => ({
+    role: r.role,
+    label: t(`role.${r.role}`),
+    href: hrefs?.[r.role] ?? r.href,
+  }));
+}
+
+function Full({ role, items, className }: { role: DemoRole; items: Item[]; className?: string }) {
+  const t = useT();
   return (
     <nav
-      aria-label="Demo role"
+      aria-label={t("shell.demoRole")}
+      data-testid="demo-role-switcher"
       className={cx(
         "shadow-ml-2 inline-flex items-center gap-(--ml-space-4) rounded-(--ml-radius-md) bg-(--ml-bg-inverse) p-(--ml-space-4)",
         className,
@@ -36,9 +57,9 @@ function Full({ role, roles, className }: { role: DemoRole; roles: typeof DEMO_R
     >
       <span className="t-m-caption flex items-center gap-[6px] px-(--ml-space-8) whitespace-nowrap text-(--ml-text-on-brand)">
         <Icon name="role" size={16} className="text-(--ml-icon-on-brand)" />
-        Demo role
+        {t("shell.demoRole")}
       </span>
-      {roles.map((r) => {
+      {items.map((r) => {
         const on = r.role === role;
         return (
           <Link
@@ -60,11 +81,22 @@ function Full({ role, roles, className }: { role: DemoRole; roles: typeof DEMO_R
   );
 }
 
-function Mini({ role, roles, className }: { role: DemoRole; roles: typeof DEMO_ROLES; className?: string }) {
+function Mini({
+  role,
+  items,
+  placement = "bottom",
+  className,
+}: {
+  role: DemoRole;
+  items: Item[];
+  placement?: "bottom" | "top";
+  className?: string;
+}) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const id = useId();
   const wrap = useRef<HTMLDivElement>(null);
-  const current = roles.find((r) => r.role === role);
+  const current = items.find((r) => r.role === role);
   useEffect(() => {
     if (!open) return;
     const onDoc = (e: MouseEvent) => {
@@ -81,32 +113,37 @@ function Mini({ role, roles, className }: { role: DemoRole; roles: typeof DEMO_R
     };
   }, [open]);
   return (
-    <div ref={wrap} className={cx("relative inline-flex", className)}>
+    <div ref={wrap} data-testid="demo-role-chip" className={cx("relative inline-flex", className)}>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        aria-label={`Demo role: ${current?.label ?? role}. Switch role`}
+        aria-label={t("shell.switchRole", { role: current?.label ?? role })}
         onClick={() => setOpen((o) => !o)}
-        className="t-m-caption-strong inline-flex cursor-pointer items-center gap-[6px] rounded-(--ml-radius-sm) border border-dashed border-(--ml-border-strong) bg-(--ml-bg-base) px-[10px] py-[6px] whitespace-nowrap text-(--ml-text-secondary) hover:bg-(--ml-bg-subtle)"
+        className="t-m-caption-strong inline-flex min-h-[32px] cursor-pointer items-center gap-[6px] rounded-(--ml-radius-sm) border border-dashed border-(--ml-border-strong) bg-(--ml-bg-base) px-[10px] py-[6px] whitespace-nowrap text-(--ml-text-secondary) hover:bg-(--ml-bg-subtle)"
       >
         <Icon name="role" size={16} className="text-(--ml-icon-secondary)" />
-        Demo · {current?.label}
+        {t("shell.demoChip", { role: current?.label ?? role })}
         <Icon name="chevron-down" size={14} className="text-(--ml-icon-secondary)" />
       </button>
       {open && (
         <ul
           id={id}
-          className="shadow-ml-2 absolute top-full right-0 z-40 m-0 mt-(--ml-space-4) flex min-w-[160px] list-none flex-col rounded-(--ml-radius-md) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-4)"
+          className={cx(
+            "shadow-ml-2 absolute z-40 m-0 flex min-w-[160px] list-none flex-col rounded-(--ml-radius-md) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-4)",
+            placement === "top"
+              ? "bottom-full left-0 mb-(--ml-space-4)"
+              : "top-full right-0 mt-(--ml-space-4)",
+          )}
         >
-          {roles.map((r) => (
+          {items.map((r) => (
             <li key={r.role}>
               <Link
                 href={r.href}
                 aria-current={r.role === role ? "page" : undefined}
                 onClick={() => setOpen(false)}
                 className={cx(
-                  "t-m-label flex h-[36px] items-center rounded-(--ml-radius-sm) px-[10px] no-underline",
+                  "t-m-label flex h-[44px] items-center rounded-(--ml-radius-sm) px-[10px] no-underline",
                   r.role === role
                     ? "bg-(--ml-bg-brand-subtle) text-(--ml-text-brand-strong)"
                     : "text-(--ml-text-primary) hover:bg-(--ml-bg-subtle)",
@@ -125,15 +162,19 @@ function Mini({ role, roles, className }: { role: DemoRole; roles: typeof DEMO_R
 export function DemoRoleSwitcher({
   role,
   size = "full",
-  roles = DEMO_ROLES,
+  hrefs,
+  placement,
   className,
 }: DemoRoleSwitcherProps) {
-  if (size === "full") return <Full role={role} roles={roles} className={className} />;
-  if (size === "mini") return <Mini role={role} roles={roles} className={className} />;
+  const items = useItems(hrefs);
+  if (size === "full") return <Full role={role} items={items} className={className} />;
+  if (size === "mini") return <Mini role={role} items={items} placement={placement} className={className} />;
   return (
     <>
-      <Mini role={role} roles={roles} className={cx("lg:hidden", className)} />
-      <Full role={role} roles={roles} className={cx("hidden lg:inline-flex", className)} />
+      <Mini role={role} items={items} placement={placement} className={cx("lg:hidden", className)} />
+      <div className="hidden lg:block">
+        <Full role={role} items={items} className={className} />
+      </div>
     </>
   );
 }

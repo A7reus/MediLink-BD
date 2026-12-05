@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { SkipLink } from "@/components/shell/SkipLink";
+import { LocaleSync } from "@/i18n/LocaleSync";
+import { DemoProvider } from "@/store/DemoProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,8 +19,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
+    // `lang` is updated on the client from the persisted locale (LocaleSync).
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <DemoProvider>
+          <LocaleSync />
+          <SkipLink />
+          {children}
+        </DemoProvider>
+      </body>
     </html>
   );
 }
