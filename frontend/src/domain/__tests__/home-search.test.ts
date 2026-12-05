@@ -19,8 +19,8 @@ describe("U01 home data", () => {
     const rows = nearbyPharmacies(s, NOW);
     expect(rows.map((r) => [r.pharmacy.name, r.syncMinutes, r.stale])).toEqual([
       ["Greenfield Pharmacy", 2, false],
-      ["Central Care Pharmacy", 26 * 60, true],
-      ["Riverside Pharmacy", 5, false],
+      ["Prantik Gate Pharmacy", 4, false],
+      ["Campus Corner Medicine", 35, false],
     ]);
     // Time passes → the label ages.
     expect(nearbyPharmacies(s, NOW + 10 * 60_000)[0].syncMinutes).toBe(12);
@@ -40,14 +40,14 @@ describe("U01 home data", () => {
     expect(nearbyPharmacies(s, NOW + 31 * 60_000)[0].syncMinutes).toBe(1);
   });
 
-  it("derives in-stock shortcuts from shared stock (6 / 4 / 3 / 5 pharmacies)", () => {
+  it("derives in-stock shortcuts from shared stock (20 / 16 / 24 / 19 pharmacies)", () => {
     const s = createSeed(NOW);
     const rows = stockShortcuts(s, ["ors-sachet", "cetirizine-10", "amlodipine-5", "omeprazole-20"], NOW);
     expect(rows.map((r) => [r.variant.id, r.pharmacies, r.fromPrice])).toEqual([
-      ["ors-sachet", 6, 600],
-      ["cetirizine-10", 4, 300],
-      ["amlodipine-5", 3, 800],
-      ["omeprazole-20", 5, 700],
+      ["ors-sachet", 20, 600],
+      ["cetirizine-10", 16, 300],
+      ["amlodipine-5", 24, 800],
+      ["omeprazole-20", 19, 700],
     ]);
   });
 
@@ -81,8 +81,8 @@ describe("U02 search", () => {
   it("previews availability like Figma 28:2808", () => {
     expect(stockPreview(s, { variantId: "paracetamol-500", qty: 20, radiusKm: 5 }, NOW)).toEqual({
       fullInRadius: 0,
-      fullWithinMax: 1,
-      partialInRadius: 1,
+      fullWithinMax: 2,
+      partialInRadius: 3,
       maxRadiusKm: 20,
     });
   });

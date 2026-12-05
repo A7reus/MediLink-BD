@@ -88,15 +88,16 @@ describe("blood request contract", () => {
     expect(later.responses.filter((x) => x.requestId === "REQ-2412")).toHaveLength(0);
   });
 
-  it("verification broadcasts to opted-in, available, same-group donors within radius (~6 in 4 zones)", () => {
+  it("verification broadcasts to opted-in, available, same-group donors within radius (~8 in 4 zones)", () => {
     const s = must(applyAction(submit(), { type: "blood/verify", requestId: "REQ-2412" }, ctx(4 * 60_000)));
-    expect(req(s).notified).toBe(6);
+    expect(req(s).notified).toBe(8);
+    // D09 unavailable, D17 donated 40 days ago, D18 opted out, D19+ outside 5 km of the facility.
     expect(
       eligibleDonors(s, req(s))
         .map((d) => d.id)
         .sort(),
-    ).toEqual(["D01", "D02", "D03", "D05", "D06", "D07"]);
-    expect(donorZones(s, req(s))).toEqual({ north: 2, east: 3, south: 1, west: 0 });
+    ).toEqual(["D01", "D02", "D03", "D05", "D06", "D07", "D15", "D16"]);
+    expect(donorZones(s, req(s))).toEqual({ north: 2, east: 3, south: 2, west: 1 });
     expect(matchStage(s, req(s), NOW + 5 * 60_000)).toBe("searching");
     expect(requestsForDonor(s, ME_DONOR_ID).map((r) => r.id)).toContain("REQ-2412");
   });
@@ -243,7 +244,8 @@ describe("blood request contract", () => {
     s = tick(s, ctx(46 * 60_000));
     expect(matchStage(s, req(s), NOW + 46 * 60_000)).toBe("no_match");
     s = must(applyAction(s, { type: "blood/expand", requestId: "REQ-2412", radiusKm: 10 }, ctx(46 * 60_000)));
-    expect(req(s).notified).toBe(7);
+    // 10 km adds D08 (Dhamrai), D19 (Nabinagar), D20 (Hemayetpur) and D21 (Zirabo).
+    expect(req(s).notified).toBe(12);
     expect(matchStage(s, req(s), NOW + 47 * 60_000)).toBe("searching");
   });
 
@@ -323,7 +325,7 @@ describe("institution views (I01–I03)", () => {
 
   it("verify → confirm both donations fulfils and moves units to pending screening once", () => {
     let s = must(applyAction(submit(), { type: "blood/verify", requestId: "REQ-2412" }, ctx()));
-    expect(req2412(s)).toMatchObject({ status: "searching", notified: 6 });
+    expect(req2412(s)).toMatchObject({ status: "searching", notified: 8 });
     for (const d of ["D01", ME_DONOR_ID]) {
       s = must(
         applyAction(s, { type: "blood/respond", requestId: "REQ-2412", donorId: d, answer: "accept" }, ctx()),

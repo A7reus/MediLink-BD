@@ -137,21 +137,28 @@ function renderResults(qs: string) {
 describe("ResultsScreen", () => {
   it("shows the expanded-radius banner and live levels (20:436)", () => {
     renderResults("variant=paracetamol-500&qty=20&radius=20");
-    expect(screen.getByTestId("results-count").textContent).toBe("3 pharmacies within 20 km");
+    expect(screen.getByTestId("results-count").textContent).toBe("10 pharmacies within 20 km");
     expect(screen.getByText("Radius expanded from 5 km to 20 km")).toBeTruthy();
     const list = screen.getByTestId("results-list");
     const cards = within(list).getAllByRole("link");
     expect(cards.map((c) => c.getAttribute("data-testid"))).toEqual([
       "card-ph-riverside",
+      "card-ph-kalampur",
       "card-ph-greenfield",
+      "card-ph-prantik",
+      "card-ph-nabinagar",
+      "card-ph-zirabo",
+      "card-ph-hemayetpur-square",
+      "card-ph-aminbazar",
+      "card-ph-genda",
       "card-ph-central",
     ]);
     expect(cards[0].textContent).toContain("40 tablets available");
     expect(cards[0].getAttribute("href")).toEqual(
       expect.stringMatching(/^\/patient\/pharmacy\/?\?id=ph-riverside&variant=paracetamol-500&qty=20$/),
     );
-    expect(cards[1].textContent).toContain("Only 8 of 20 tablets");
-    expect(cards[2].textContent).toContain("Out of stock · last synced 26 h ago");
+    expect(cards[2].textContent).toContain("Only 8 of 20 tablets");
+    expect(cards[9].textContent).toContain("Out of stock · last synced 26 h ago");
   });
 
   it("offers a wider radius when nothing within 5 km has the full quantity (20:607)", () => {
