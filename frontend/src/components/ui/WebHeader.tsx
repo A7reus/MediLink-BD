@@ -242,8 +242,8 @@ export function PatientNavDrawer({
                 className={cx(
                   "flex h-[46px] items-center gap-(--ml-space-12) rounded-(--ml-radius-md) px-(--ml-space-16) no-underline",
                   on
-                    ? "t-m-body-strong bg-(--ml-bg-brand-subtle) text-(--ml-text-primary)"
-                    : "t-m-body text-(--ml-text-primary) hover:bg-(--ml-bg-subtle)",
+                    ? "t-m-label-strong bg-(--ml-bg-brand-subtle) text-(--ml-text-primary)"
+                    : "t-m-label text-(--ml-text-primary) hover:bg-(--ml-bg-subtle)",
                 )}
               >
                 <Icon
@@ -264,14 +264,14 @@ export function PatientNavDrawer({
             aria-current={donorModeActive ? "page" : undefined}
             className={cx(
               "flex h-[46px] items-center gap-(--ml-space-12) rounded-(--ml-radius-md) px-(--ml-space-16) text-(--ml-text-primary) no-underline hover:bg-(--ml-bg-subtle)",
-              donorModeActive ? "t-m-body-strong bg-(--ml-bg-brand-subtle)" : "t-m-body",
+              donorModeActive ? "t-m-label-strong bg-(--ml-bg-brand-subtle)" : "t-m-label",
             )}
           >
             <Icon name="donor" size={22} className="text-(--ml-icon-secondary)" />
             {t("nav.donorMode")}
           </Link>
           {lang && (
-            <div className="flex h-[56px] items-center justify-between px-(--ml-space-16)">
+            <div className="flex h-[60px] items-center justify-between px-(--ml-space-16)">
               <span className="t-m-label text-(--ml-text-primary)">{t("shell.language")}</span>
               <LanguageSwitch lang={lang} onChange={onLangChange} />
             </div>
@@ -280,7 +280,7 @@ export function PatientNavDrawer({
             type="button"
             onClick={onLocationClick}
             aria-label={`${t("shell.changeLocation")}: ${area}`}
-            className="t-m-label flex h-[46px] cursor-pointer items-center gap-(--ml-space-8) rounded-(--ml-radius-md) px-(--ml-space-16) text-left text-(--ml-text-primary) hover:bg-(--ml-bg-subtle)"
+            className="t-m-label flex h-[44px] cursor-pointer items-center gap-(--ml-space-8) rounded-(--ml-radius-md) px-(--ml-space-16) text-left text-(--ml-text-primary) hover:bg-(--ml-bg-subtle)"
           >
             <Icon name="location" size={20} className="text-(--ml-icon-secondary)" />
             {area}

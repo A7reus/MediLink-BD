@@ -336,7 +336,7 @@ export function CheckoutScreen() {
           ) : (
             <PatientPageHeader title={title} backHref="history" className="pb-(--ml-space-12)!" />
           )}
-          <div className="flex w-full max-w-[640px] flex-col gap-(--ml-space-16)" data-testid="revalidation">
+          <div className="flex w-full max-w-[640px] flex-col gap-[14px]" data-testid="revalidation">
             {body}
             <ButtonLink href={findAnotherHref} variant="secondary" icon="search" fullWidth>
               {t("checkout.findAnother")}
@@ -496,14 +496,14 @@ export function CheckoutScreen() {
   const holdUntil = timeLabel(aboutTime(now + ph.pickupHoldHours * 3_600_000), locale);
   const pickupGroup = (
     <div
-      className="flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-(--ml-space-16)"
+      className="flex flex-col gap-[6px] rounded-(--ml-radius-lg) border border-(--ml-border-default) bg-(--ml-bg-base) p-[14px]"
       data-testid="pickup-details"
     >
       <p className="t-m-label-strong m-0 flex items-center gap-(--ml-space-8) text-(--ml-text-primary)">
         <Icon name="store" size={18} className="text-(--ml-icon-brand)" />
         {t("checkout.pickupPlace", { pharmacy: ph.name, address: ph.address.split(",")[0] })}
       </p>
-      <p className="t-m-caption m-0 flex items-start gap-(--ml-space-8) text-(--ml-status-warning-fg)">
+      <p className="t-m-caption m-0 flex items-center gap-(--ml-space-8) text-(--ml-status-warning-fg)">
         <Icon name="clock" size={18} />
         {t("checkout.pickupExpires", { h: ph.pickupHoldHours, time: holdUntil })}
       </p>
