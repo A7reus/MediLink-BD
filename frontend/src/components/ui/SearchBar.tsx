@@ -53,7 +53,7 @@ export function SearchBar({
         aria-label={label}
         placeholder={placeholder}
         autoComplete="off"
-        className="t-m-body min-w-0 flex-1 appearance-none bg-transparent text-(--ml-text-primary) outline-none placeholder:text-(--ml-text-tertiary) focus-visible:shadow-none [&::-webkit-search-cancel-button]:hidden"
+        className="t-m-body min-w-0 flex-1 appearance-none bg-transparent text-(--ml-text-primary) outline-none placeholder:text-(--ml-text-tertiary) focus-visible:[box-shadow:none] [&::-webkit-search-cancel-button]:hidden"
         {...input}
       />
       {canClear && (
