@@ -25,7 +25,7 @@ How design-context output from the Figma MCP is turned into this codebase. Appli
 ## Assets
 
 - Icons: `<Icon name="search" size={22} className="text-(--ml-icon-secondary)" />` from `@/components/icons/Icon`. The Figma `<img src={imgIconX}>` placeholders map to the icon whose `data-name` is `icon/x`. Colour comes from the surrounding token (`text-(--ml-icon-*)` or status fg). Never use another icon library.
-- Brand: `<Brand variant="lockup" height={28} />`. Illustrations: `/illustrations/<name>.svg` with the Figma width/height. Maps: `/maps/osm-savar-dhamrai-muted.png` with crops from the Figma frames and a visible `© OpenStreetMap contributors` link.
+- Brand: `<Brand variant="lockup" height={28} />`. Illustrations: `/illustrations/<name>.svg` at their reference width/height. Maps: live Leaflet/OpenStreetMap tiles in `GeoMap`; `/maps/osm-savar-dhamrai-muted.png` is the bundled fallback/snippet. Keep the visible `© OpenStreetMap contributors` credit.
 - Never ship temporary Figma asset URLs.
 
 ## Components

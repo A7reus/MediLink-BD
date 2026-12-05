@@ -4,7 +4,9 @@ This is a plan, not a record of existing code. No backend, database or AI code e
 
 ## Round 1 (submitted)
 
-- Deployed frontend prototype of the Patient, Pharmacy and Institution portals ([medilink.cseju.cloud](https://medilink.cseju.cloud/)); the Figma file is kept as a secondary design reference.
+Submission deadline: **December 6, 2026, 11:59 AM (BST, UTC+6)**.
+
+- Deployed frontend prototype of the Patient, Pharmacy and Institution portals ([medilink.cseju.cloud](https://medilink.cseju.cloud/)).
 - Pitch deck, video pitch and this documentation.
 
 ## Build phase: December 11–20, 2026
