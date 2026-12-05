@@ -83,6 +83,9 @@ export function GeoMap({
     () => true,
   );
   const [loadFailed, setLoadFailed] = useState(false);
+  // The labelled static image is shown only if it actually loads (offline it may not be cached).
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = !!staticFallback && !imageFailed;
   const reason: GeoUnavailableReason | null =
     forceUnavailable ?? (loadFailed ? "load-failed" : online ? null : "offline");
 
@@ -110,11 +113,12 @@ export function GeoMap({
       {!loadFailed && <LazyGeoMapClient {...rest} handleRef={ref} onLoadFailed={() => setLoadFailed(true)} />}
       {reason && (
         <div className="absolute inset-0 z-[1150] flex items-center justify-center bg-(--ml-bg-subtle) p-(--ml-space-16)">
-          {staticFallback && (
+          {showImage && (
             // eslint-disable-next-line @next/next/no-img-element -- static export, decorative fallback
             <img
               src="/maps/osm-savar-dhamrai-muted.png"
               alt=""
+              onError={() => setImageFailed(true)}
               className="absolute inset-0 size-full object-cover opacity-60 grayscale"
             />
           )}
@@ -132,7 +136,7 @@ export function GeoMap({
                   : t("geoMap.unavailableFailed")}
             </p>
           </div>
-          {staticFallback && (
+          {showImage && (
             <span className="t-m-caption-strong absolute top-(--ml-space-8) left-(--ml-space-8) rounded-(--ml-radius-xs) bg-(--ml-bg-inverse) px-(--ml-space-8) py-(--ml-space-4) text-(--ml-text-on-brand)">
               {t("geoMap.staticFallback")}
             </span>

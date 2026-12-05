@@ -72,7 +72,7 @@ const MARKERS: GeoMarker[] = [
 
 const CIRCLES: GeoCircle[] = [{ id: "radius", center: DEMO_LOCATION, radiusM: 2000, label: "2 km" }];
 const ZONES: GeoZone[] = [
-  { id: "zone-dhamrai", center: { lat: 23.9095, lng: 90.2235 }, radiusM: 900, label: "6 donors (approx.)" },
+  { id: "zone-ashulia", center: { lat: 23.8935, lng: 90.3105 }, radiusM: 900, label: "6 donors (approx.)" },
 ];
 
 export function LiveMapShowcase() {
