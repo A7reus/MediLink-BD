@@ -282,11 +282,11 @@ export function CheckoutScreen() {
         >
           <h2 className="t-m-body-strong m-0 text-(--ml-text-primary)">{variantTitle(v, locale)}</h2>
           <dl className="m-0 flex flex-col gap-(--ml-space-8)">
-            <Row label={t("checkout.youAsked")} value={qtyText} />
+            <Row label={t("checkout.youAsked")} value={qtyText} valueClass="t-m-label-strong" />
             <Row
               label={t("checkout.availableNow")}
               value={quantityLabel(shownAvailable, unit, locale)}
-              valueClass="text-(--ml-status-warning-fg)"
+              valueClass="t-m-label-strong text-(--ml-status-warning-fg)!"
             />
           </dl>
         </section>
@@ -378,7 +378,7 @@ export function CheckoutScreen() {
   );
 
   const courierDesc = courierOk
-    ? t("checkout.courierDesc", { eta: etaLabel(ph.courier!.eta, locale, true).replace(",", "") })
+    ? t("checkout.courierDesc", { eta: etaLabel(ph.courier!.eta, locale, true) })
     : v.coldChain && ph.courier?.available
       ? t("checkout.courierColdChain")
       : t("checkout.courierNone");

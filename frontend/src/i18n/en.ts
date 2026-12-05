@@ -650,15 +650,15 @@ export const en = {
   "orders.noCancelDispatched": "Dispatched orders can’t be cancelled in the app. Contact the pharmacy.",
   "orders.noCancelReady": "Ready orders can’t be cancelled in the app. Contact the pharmacy.",
   "orders.completedCourier":
-    "Delivered and paid {total} cash (mock). The {qty} reserved were deducted from {pharmacy}’s stock and the hold was cleared.",
+    "Delivered and paid {total} cash (mock). The {n} reserved {unit} were deducted from {pharmacy}’s stock and the hold was cleared.",
   "orders.completedPickup":
-    "Picked up and paid {total} at the counter (mock). The {qty} reserved were deducted from {pharmacy}’s stock and the hold was cleared.",
+    "Picked up and paid {total} at the counter (mock). The {n} reserved {unit} were deducted from {pharmacy}’s stock and the hold was cleared.",
   "orders.completedWallet":
-    "Paid {total} by mock wallet. The {qty} reserved were deducted from {pharmacy}’s stock and the hold was cleared.",
+    "Paid {total} by mock wallet. The {n} reserved {unit} were deducted from {pharmacy}’s stock and the hold was cleared.",
   "orders.infoCancelCourier":
-    "You can cancel until the pharmacy dispatches. Cancelling releases the {qty} reserved.",
+    "You can cancel until the pharmacy dispatches. Cancelling releases the {n} reserved {unit}.",
   "orders.infoCancelPickup":
-    "You can cancel until the order is ready for pickup. Cancelling releases the {qty} reserved.",
+    "You can cancel until the order is ready for pickup. Cancelling releases the {n} reserved {unit}.",
   "orders.infoCompleted": "Completed orders can’t be cancelled. Held stock was consumed once at completion.",
   "orders.infoCancelled": "Cancelled · the {qty} reserved were released once.",
   "orders.infoExpired": "The hold expired · the {qty} reserved were released once.",

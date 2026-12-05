@@ -469,7 +469,12 @@ function seededOrders(now: number): { orders: Order[]; reservations: Reservation
       payment: "cod",
       rx: { required: false, status: "not_required" },
       status: "completed",
-      timeline: [ev("reserved", 24 * DAY, "patient"), ev("completed", 24 * DAY - 3 * HOUR)],
+      timeline: [
+        ev("reserved", 24 * DAY, "patient"),
+        ev("accepted", 24 * DAY - 12 * MIN),
+        ev("ready", 24 * DAY - 40 * MIN),
+        ev("completed", 24 * DAY - 3 * HOUR),
+      ],
       placedAt: now - 24 * DAY,
     },
     {
@@ -482,9 +487,11 @@ function seededOrders(now: number): { orders: Order[]; reservations: Reservation
       serviceFee: 0,
       payment: "cod",
       rx: { required: false, status: "not_required" },
+      courierRef: "SF-DEMO-88045",
       status: "completed",
       timeline: [
         ev("reserved", 41 * DAY, "patient"),
+        ev("accepted", 41 * DAY - 15 * MIN),
         ev("dispatched", 41 * DAY - HOUR),
         ev("completed", 41 * DAY - 4 * HOUR),
       ],
