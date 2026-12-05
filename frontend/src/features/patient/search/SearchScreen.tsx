@@ -123,7 +123,7 @@ export function SearchScreen() {
     const href = searchHref({
       q: query.trim() || undefined,
       variant: selectedId ?? undefined,
-      qty: qtyValid ? units : undefined,
+      qty: selectedId && qtyValid ? units : undefined,
       radius: radius !== DEFAULT_RADIUS ? radius : undefined,
     });
     if (href !== `${window.location.pathname}${window.location.search}`)

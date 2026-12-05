@@ -6,14 +6,14 @@ Status columns are updated by each feature PR. `extracted` = design context + sc
 
 | Screen | Figma node | Viewport | Route | State | Extraction | Implementation | Evidence |
 |---|---|---|---|---|---|---|---|
-| U01 | `18:271` | 390 mobile | `/patient/` | default | extracted | TODO | — |
-| U01 | `19:312` | 1440 web | `/patient/` | default | extracted | TODO | — |
-| U01 | `34:3672` | 768 tablet | `/patient/` | navigation drawer open | extracted | TODO | — |
-| U02 | `28:1220` | 390 mobile | `/patient/medicines/` | variant selected | extracted | TODO | — |
-| U02 | `28:1386` | 390 mobile | `/patient/medicines/` | invalid quantity | extracted | TODO | — |
-| U02 | `28:2808` | 1440 web | `/patient/medicines/` | variant selected | extracted | TODO | — |
-| U02 | `34:615` | 390 mobile | `/patient/medicines/ (BN)` | Bangla | extracted | TODO | — |
-| U02 | `34:3445` | 390 mobile | `/patient/medicines/` | no match | extracted | TODO | — |
+| U01 | `18:271` | 390 mobile | `/patient/` | default | extracted | implemented | e2e `patient-home-search.spec.ts` + screenshot audit |
+| U01 | `19:312` | 1440 web | `/patient/` | default | extracted | implemented | e2e `patient-home-search.spec.ts` + screenshot audit |
+| U01 | `34:3672` | 768 tablet | `/patient/` | navigation drawer open | extracted | implemented | e2e `shells.spec.ts` (drawer) + screenshot audit |
+| U02 | `28:1220` | 390 mobile | `/patient/medicines/?q=paracitamol 500` | variant selected | extracted | implemented | e2e `patient-home-search.spec.ts` + screenshot audit |
+| U02 | `28:1386` | 390 mobile | `/patient/medicines/?q=paracitamol 500&qty=0` | invalid quantity | extracted | implemented | e2e `patient-home-search.spec.ts` + screenshot audit |
+| U02 | `28:2808` | 1440 web | `/patient/medicines/?q=paracitamol 500` | variant selected | extracted | implemented | e2e `patient-home-search.spec.ts` + screenshot audit |
+| U02 | `34:615` | 390 mobile | `/patient/medicines/?q=paracitamol 500` (BN) | Bangla | extracted | implemented | e2e `patient-home-search.spec.ts` + screenshot audit |
+| U02 | `34:3445` | 390 mobile | `/patient/medicines/?q=paraxyz` | no match | extracted | implemented | e2e `patient-home-search.spec.ts` + screenshot audit |
 | U03 | `20:436` | 390 mobile | `/patient/results/` | default 20 km | extracted | TODO | — |
 | U03 | `20:607` | 390 mobile | `/patient/results/?radius=5` | 5 km — no full match | extracted | TODO | — |
 | U03 | `20:609` | 390 mobile | `/patient/results/?view=map` | map — Riverside selected | extracted | TODO | — |

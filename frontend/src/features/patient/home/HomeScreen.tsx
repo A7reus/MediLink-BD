@@ -608,7 +608,9 @@ function NearbyCard({ n, t, locale }: { n: NearbyPharmacy; t: TFunction; locale:
         )}
       >
         <Icon name={n.stale ? "clock" : "refresh"} size={14} className="shrink-0" />
-        <span className="min-w-0 flex-1">{syncText(n, t, locale, true)}</span>
+        <span data-testid={`sync-web-${n.pharmacy.id}`} className="min-w-0 flex-1">
+          {syncText(n, t, locale, true)}
+        </span>
       </span>
     </Link>
   );

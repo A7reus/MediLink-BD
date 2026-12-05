@@ -28,8 +28,8 @@ Portals are top-level route segments (`/patient`, `/pharmacy`, `/institution`) e
 | ID | Screen | Route |
 |---|---|---|
 | U01 | Home | `/patient/` |
-| U02 | Medicine search | `/patient/medicines/` |
-| U03 | Results (list + map) | `/patient/results/?…search params` |
+| U02 | Medicine search | `/patient/medicines/?q=&variant=&qty=&radius=` (all optional) |
+| U03 | Results (list + map) | `/patient/results/?variant=<variantId>&qty=<n>&radius=<2\|5\|10\|20>` |
 | U04 | Pharmacy details | `/patient/pharmacy/?id=<pharmacyId>` |
 | U05 | Checkout | `/patient/checkout/` |
 | U06 | Orders | `/patient/orders/?id=<orderId>` |
@@ -39,6 +39,8 @@ Portals are top-level route segments (`/patient`, `/pharmacy`, `/institution`) e
 | U10 | Profile | `/patient/profile/` |
 | P01–P06 | Pharmacy | `/pharmacy/`, `/pharmacy/pos/`, `/pharmacy/inventory/`, `/pharmacy/orders/`, `/pharmacy/procurement/`, `/pharmacy/analytics/` |
 | I01–I03 | Institution | `/institution/`, `/institution/inventory/`, `/institution/requests/` |
+
+U02 → U03 always sends `qty` as a whole number ≥ 1 in the variant's sale unit (2 strips of 10 → `qty=20`); `?qty=0` on U02 opens its invalid-quantity state. Helpers: `src/features/patient/routes.ts` (`searchHref`, `resultsHref`).
 
 Entity IDs are passed as **query parameters, not dynamic segments**: a static export can only pre-render known `[id]` values, but orders and blood requests are created at runtime in the browser. Query routes are pre-rendered once and resolve any ID client-side, so direct loads and refreshes of newly created records work on any static host. Unknown IDs render a designed not-found state.
 
