@@ -71,24 +71,31 @@ describe("medicine search", () => {
 });
 
 describe("pharmacy results (PRD acceptance)", () => {
-  it("20 tablets within 20 km: Riverside full, Greenfield partial, Central stale/out", () => {
+  it("20 tablets within 20 km: full, partial, out-of-stock and stale listings, nearest full first", () => {
     const r = findStock(seed(), { variantId: PARA, qty: 20, radiusKm: 20 }, NOW);
     expect(r.map((x) => [x.pharmacy.id, x.level, x.available])).toEqual([
       ["ph-riverside", "full", 40],
+      ["ph-kalampur", "full", 60],
       ["ph-greenfield", "partial", 8],
+      ["ph-campus", "partial", 5],
+      ["ph-nabinagar", "partial", 6],
+      ["ph-zirabo", "partial", 15],
+      ["ph-hemayetpur-square", "partial", 12],
+      ["ph-aminbazar", "partial", 10],
+      ["ph-genda", "none", 0],
       ["ph-central", "stale", 0],
     ]);
   });
   it("5 km has no full match and suggests 20 km", () => {
     const q = { variantId: PARA, qty: 20, radiusKm: 5 };
     const r = findStock(seed(), q, NOW);
-    expect(r).toHaveLength(2);
+    expect(r).toHaveLength(5);
     expect(r.some((x) => x.level === "full")).toBe(false);
     expect(suggestRadius(seed(), q, NOW)).toBe(20);
   });
   it("full-quantity filter hides partial matches", () => {
     const r = findStock(seed(), { variantId: PARA, qty: 20, radiusKm: 20, filters: { fullOnly: true } }, NOW);
-    expect(r.map((x) => x.pharmacy.id)).toEqual(["ph-riverside"]);
+    expect(r.map((x) => x.pharmacy.id)).toEqual(["ph-riverside", "ph-kalampur"]);
   });
   it("excludes expired batches from availability", () => {
     const s = seed();

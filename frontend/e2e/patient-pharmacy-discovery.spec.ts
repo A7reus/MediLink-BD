@@ -33,7 +33,7 @@ test.describe("U03 results", () => {
     const errors = watchErrors(page);
     await page.goto(R20);
     const screen = page.getByTestId("screen-patient-results");
-    await expect(screen.getByTestId("results-count")).toHaveText("3 pharmacies within 20 km");
+    await expect(screen.getByTestId("results-count")).toHaveText("10 pharmacies within 20 km");
     await expect(screen.getByText("Radius expanded from 5 km to 20 km")).toBeVisible();
     await expect(card(page, "ph-riverside")).toContainText("40 tablets available");
     await expect(card(page, "ph-riverside")).toContainText("Courier ৳60");
@@ -67,13 +67,13 @@ test.describe("U03 results", () => {
   test("5 km: no full match offers the wider radius (20:607)", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(R5);
-    await expect(page.getByTestId("results-count")).toHaveText("2 pharmacies within 5 km");
+    await expect(page.getByTestId("results-count")).toHaveText("5 pharmacies within 5 km");
     const banner = page.getByTestId("no-full-match");
     await expect(banner).toContainText("No pharmacy within 5 km has all 20 tablets");
     await expect(banner).toContainText("Greenfield has 8. Expand the radius or change the quantity.");
     await banner.getByRole("button", { name: "Search 20 km" }).click();
     await expect(page).toHaveURL(/radius=20/);
-    await expect(page.getByTestId("results-count")).toHaveText("3 pharmacies within 20 km");
+    await expect(page.getByTestId("results-count")).toHaveText("10 pharmacies within 20 km");
     await expect(page.getByText("Radius expanded from 5 km to 20 km")).toBeVisible();
     await page.goto(R5);
     await page.getByTestId("no-full-match").getByRole("button", { name: "Change qty" }).click();
@@ -86,13 +86,13 @@ test.describe("U03 results", () => {
   test("filters, partial reservations and sort/radius sheet", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto(R20);
-    await expect(page.getByTestId("results-count")).toHaveText("3 pharmacies within 20 km");
+    await expect(page.getByTestId("results-count")).toHaveText("10 pharmacies within 20 km");
 
     await page.getByRole("button", { name: "Delivery" }).click();
     await expect(page).toHaveURL(/filter=delivery/);
-    await expect(page.getByTestId("results-count")).toHaveText("1 pharmacy within 20 km");
+    await expect(page.getByTestId("results-count")).toHaveText("6 pharmacies within 20 km");
     await page.getByRole("button", { name: "Delivery" }).click();
-    await expect(page.getByTestId("results-count")).toHaveText("3 pharmacies within 20 km");
+    await expect(page.getByTestId("results-count")).toHaveText("10 pharmacies within 20 km");
 
     // Full quantity off: partial matches can be reserved for what they have.
     await page.getByRole("button", { name: "Full quantity" }).click();
@@ -111,7 +111,18 @@ test.describe("U03 results", () => {
       .getByTestId("results-list")
       .locator("[data-testid^=card-]")
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
-    expect(ids).toEqual(["card-ph-greenfield", "card-ph-central", "card-ph-riverside"]);
+    expect(ids).toEqual([
+      "card-ph-greenfield",
+      "card-ph-campus",
+      "card-ph-genda",
+      "card-ph-central",
+      "card-ph-nabinagar",
+      "card-ph-zirabo",
+      "card-ph-hemayetpur-square",
+      "card-ph-aminbazar",
+      "card-ph-riverside",
+      "card-ph-kalampur",
+    ]);
 
     // Radius from the same sheet.
     await page.getByTestId("sort-chip").click();
@@ -120,7 +131,7 @@ test.describe("U03 results", () => {
     await slider.press("ArrowLeft");
     await expect(page).toHaveURL(/radius=10/);
     await page.keyboard.press("Escape");
-    await expect(page.getByTestId("results-count")).toHaveText("2 pharmacies within 10 km");
+    await expect(page.getByTestId("results-count")).toHaveText("7 pharmacies within 10 km");
     expect(errors).toEqual([]);
   });
 
@@ -202,7 +213,10 @@ test.describe("U03 results", () => {
 
     await expect(card(page, "ph-riverside")).toContainText("Only 15 of 20 tablets");
     await expect(card(page, "ph-riverside")).toContainText("Updated just now (demo)");
-    await expect(page.getByText("No pharmacy within 20 km has all 20 tablets")).toBeVisible();
+    // Riverside drops to partial; the distant Kalampur courier option is now the only full match.
+    await expect(page.getByTestId("results-count")).toHaveText("10 pharmacies within 20 km");
+    await expect(card(page, "ph-kalampur")).toContainText("60 tablets available");
+    await expect(page.getByText("No pharmacy within 20 km has all 20 tablets")).toHaveCount(0);
     await expect(page.getByTestId("results-live")).toContainText("Riverside Pharmacy 15 tablets");
     expect(errors).toEqual([]);
   });
@@ -232,7 +246,8 @@ test.describe("U03 map", () => {
     await expect(page.getByTestId("pin-ph-riverside")).toHaveText(/Riverside · 40/);
 
     const cluster = page.getByTestId("map-edge-cluster");
-    await expect(cluster).toHaveText(/2 near you · 8 · 0/);
+    // Every off-screen result around the patient is summarised (Kalampur 60, Greenfield 8, …).
+    await expect(cluster).toHaveText(/9 near you · 60 · 8 · /);
     await cluster.click();
     const green = page.getByTestId("pin-ph-greenfield");
     await expect(green).toBeInViewport();
@@ -255,7 +270,7 @@ test.describe("U03 map", () => {
 
     await page.getByRole("button", { name: "Clear selection" }).click();
     await expect(page).toHaveURL(/selected=none/);
-    await expect(page.getByTestId("map-sheet")).toContainText("3 pharmacies near Savar");
+    await expect(page.getByTestId("map-sheet")).toContainText("10 pharmacies near Savar");
     await expect(page.getByRole("link", { name: "© OpenStreetMap contributors" })).toBeVisible();
 
     await page.getByRole("button", { name: "Back" }).first().click();

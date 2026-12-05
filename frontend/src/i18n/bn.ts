@@ -89,6 +89,7 @@ export const bn: Messages = {
 
   // ---------------------------------------------------------------- shared formatting
   "fmt.km": "{n} কিমি",
+  "fmt.kmAerial": "≈ {n} কিমি (সরলরেখায়)",
   "fmt.minAgo": "{n} মিনিট আগে",
   "fmt.hAgo": "{n} ঘণ্টা আগে",
   "fmt.justNow": "এইমাত্র",

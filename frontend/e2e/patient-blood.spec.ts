@@ -32,10 +32,23 @@ async function facility(page: Page, id: string, kind: Facility) {
       const now = Date.now();
       const r = s.requests.find((x: { id: string }) => x.id === id);
       if (kind === "verify") {
-        // Same rule as the domain: opted-in, available, same group, within radius.
+        // Same rule as the domain: opted-in, available, same group, past the 120-day demo donation
+        // interval, within radius of the home facility.
+        const rested = (last?: string) =>
+          !last || s.seededAt - Date.parse(`${last}T00:00:00Z`) >= 120 * 24 * 3_600_000;
         const notified = s.donors.filter(
-          (d: { optedIn: boolean; available: boolean; group: string; distanceKm: number }) =>
-            d.optedIn && d.available && d.group === r.group && d.distanceKm <= r.radiusKm,
+          (d: {
+            optedIn: boolean;
+            available: boolean;
+            group: string;
+            distanceKm: number;
+            lastDonation?: string;
+          }) =>
+            d.optedIn &&
+            d.available &&
+            d.group === r.group &&
+            rested(d.lastDonation) &&
+            d.distanceKm <= r.radiusKm,
         ).length;
         Object.assign(r, { status: "searching", verifiedAt: now, verifiedBy: "N. Akter", notified });
         r.events.push({
@@ -156,7 +169,7 @@ test.describe("U08 request matching", () => {
 
     await facility(page, id, "verify");
     await expectStage(page, "searching");
-    await expect(page.getByTestId("tile-notified").filter({ visible: true })).toContainText("~6");
+    await expect(page.getByTestId("tile-notified").filter({ visible: true })).toContainText("~8");
     await expect(page.getByTestId("match-map").filter({ visible: true })).toContainText("~3 donors");
     await expect(page.getByTestId("match-map").filter({ visible: true })).toContainText(
       "© OpenStreetMap contributors",

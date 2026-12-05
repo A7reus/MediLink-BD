@@ -17,6 +17,7 @@ import { PatientPage, PatientPageHeader } from "@/components/shell/Page";
 import { useHideTabBar } from "@/components/shell/PatientShell";
 import {
   distanceBand,
+  donorDistanceKm,
   donorZones,
   matchStage,
   nextRadius,
@@ -324,7 +325,7 @@ function donorCards(
 ) {
   return responses.map((r) => {
     const d = state.donors.find((x) => x.id === r.donorId);
-    const band = distanceBand(d?.distanceKm ?? 0);
+    const band = distanceBand(d ? donorDistanceKm(state, d, req.institutionId) : 0);
     if (r.status === "donated")
       return (
         <MaskedDonorCard

@@ -164,13 +164,13 @@ test.describe("I03 request management", () => {
     // 27:1271 confirm verification dialog
     await verify.click();
     const dlg = page.getByRole("alertdialog", { name: "Verify REQ-2412 and broadcast?" });
-    await expect(dlg).toContainText("About 6 opted-in, available donors will be notified (simulated).");
+    await expect(dlg).toContainText("About 8 opted-in, available donors will be notified (simulated).");
     await dlg.getByRole("button", { name: "Verify & broadcast" }).click();
     await expect(dlg).toBeHidden();
-    await expect(page.getByText("REQ-2412 verified · broadcast to ~6 donors")).toBeVisible();
-    await expect(screen.getByTestId("queue-REQ-2412")).toContainText("Searching · ~6 notified");
+    await expect(page.getByText("REQ-2412 verified · broadcast to ~8 donors")).toBeVisible();
+    await expect(screen.getByTestId("queue-REQ-2412")).toContainText("Searching · ~8 notified");
     s = await store(page);
-    expect(s.requests.find((r) => r.id === "REQ-2412")).toMatchObject({ status: "searching", notified: 6 });
+    expect(s.requests.find((r) => r.id === "REQ-2412")).toMatchObject({ status: "searching", notified: 8 });
     // donor portal visibility (U09 rule) — the demo donor now sees the verified request
     expect(requestsForDonor(s, ME).map((r) => r.id)).toContain("REQ-2412");
 
@@ -201,7 +201,7 @@ test.describe("I03 request management", () => {
     s = await store(page);
     expect(s.donors.find((d) => d.id === "D01")!.recognition.points).toBe(60);
 
-    // widen the search so #D08 (8.5 km) is reached and accepts
+    // widen the search so #D08 (Dhamrai cell, ≈ 8.2 km) is reached and accepts
     await detail.getByRole("button", { name: "Expand to 10 km" }).click();
     const d08 = detail.getByTestId("volunteer-D08");
     await expect(d08).toContainText("Accepted", { timeout: 20_000 });
