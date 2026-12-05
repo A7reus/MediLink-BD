@@ -7,6 +7,7 @@ import { DemoRoleSwitcher } from "@/components/ui/DemoRoleSwitcher";
 import { Dialog } from "@/components/ui/Dialog";
 import { StaffNavigation, type StaffSidebarData } from "@/components/ui/StaffSidebar";
 import { StaffTopBar } from "@/components/ui/StaffTopBar";
+import { isOpen } from "@/domain/blood/blood";
 import { isActive } from "@/domain/medicine/orders";
 import type { DemoState } from "@/domain/types";
 import { useT, type TFunction } from "@/i18n";
@@ -26,9 +27,8 @@ export function staffNavCounts(state: DemoState, portal: StaffPortal): Record<st
     };
   }
   return {
-    requests: state.requests.filter(
-      (r) => r.institutionId === MY_INSTITUTION_ID && r.status === "pending_verification",
-    ).length,
+    // Requests needing action (Figma 27:2 badge 4): pending verification + coordinating.
+    requests: state.requests.filter((r) => r.institutionId === MY_INSTITUTION_ID && isOpen(r)).length,
   };
 }
 

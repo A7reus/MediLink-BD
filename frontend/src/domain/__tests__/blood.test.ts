@@ -5,11 +5,15 @@ import {
   donorDashboard,
   donorZones,
   eligibleDonors,
+  institutionQueue,
   matchStage,
   myRequests,
   nextRadius,
   progress,
+  requestBucket,
   requestsForDonor,
+  stockByGroup,
+  stockFlag,
 } from "../blood/blood";
 import type { Result } from "../core";
 import type { DemoState } from "../types";
@@ -284,6 +288,61 @@ describe("blood request contract", () => {
   });
 });
 
+describe("institution views (I01–I03)", () => {
+  it("a patient's new request appears in the facility queue as pending verification", () => {
+    const s = submit();
+    expect(req(s)).toMatchObject({ status: "pending_verification", mine: true, notified: 0 });
+    expect(institutionQueue(s, MY_INSTITUTION_ID)[0].id).toBe("REQ-2412");
+    expect(requestsForDonor(s, ME_DONOR_ID).map((x) => x.id)).not.toContain("REQ-2412");
+  });
+
+  it("orders the facility queue by urgency then required-by time, closed last", () => {
+    const seed = submit();
+    const ids = institutionQueue(seed, MY_INSTITUTION_ID).map((r) => r.id);
+    // REQ-2410 is the verified B+ request seeded for donor mode (U09).
+    expect(ids).toEqual(["REQ-2412", "REQ-2410", "REQ-2409", "REQ-2405", "REQ-2398", "REQ-2391", "REQ-2388"]);
+    const buckets = institutionQueue(seed, MY_INSTITUTION_ID).map(requestBucket);
+    expect(buckets.filter((b) => b === "verification")).toHaveLength(1);
+    expect(buckets.filter((b) => b === "coordinating")).toHaveLength(4);
+    expect(buckets.filter((b) => b === "closed")).toHaveLength(2);
+  });
+
+  it("flags stock lines as in I02 (unreserved ≤ 2 is low)", () => {
+    const seed = createSeed(NOW);
+    const flag = (id: string) =>
+      stockFlag(seed.bloodStock.find((s) => s.id === `BS-${MY_INSTITUTION_ID}-${id}`)!);
+    expect(flag("B+-red_cells")).toBe("low");
+    expect(flag("B+-platelets")).toBe("expiring");
+    expect(flag("O--red_cells")).toBe("low");
+    expect(flag("A--red_cells")).toBe("ok");
+    expect(flag("B--red_cells")).toBe("shortage");
+    expect(flag("AB--red_cells")).toBe("none");
+    const groups = stockByGroup(seed, MY_INSTITUTION_ID);
+    expect(groups.find((g) => g.group === "O+")).toMatchObject({ available: 18, reserved: 3 });
+  });
+
+  it("verify → confirm both donations fulfils and moves units to pending screening once", () => {
+    let s = must(applyAction(submit(), { type: "blood/verify", requestId: "REQ-2412" }, ctx()));
+    expect(req2412(s)).toMatchObject({ status: "searching", notified: 6 });
+    for (const d of ["D01", ME_DONOR_ID]) {
+      s = must(
+        applyAction(s, { type: "blood/respond", requestId: "REQ-2412", donorId: d, answer: "accept" }, ctx()),
+      );
+    }
+    const pend = (x: DemoState) =>
+      x.bloodStock.find((b) => b.id === `BS-${MY_INSTITUTION_ID}-B+-red_cells`)!.pendingScreening;
+    const before = pend(s);
+    for (const d of ["D01", ME_DONOR_ID]) {
+      s = must(applyAction(s, { type: "blood/confirm", responseId: `RSP-REQ-2412-${d}` }, ctx()));
+    }
+    expect(req2412(s).status).toBe("fulfilled");
+    expect(pend(s)).toBe(before + 2);
+    const again = applyAction(s, { type: "blood/confirm", responseId: `RSP-REQ-2412-D01` }, ctx());
+    expect(again.ok).toBe(false);
+  });
+});
+
+const req2412 = (s: DemoState) => s.requests.find((r) => r.id === "REQ-2412")!;
 describe("U07/U08 patient views", () => {
   it("lists only the patient's own requests, newest first", () => {
     expect(myRequests(createSeed(NOW))).toEqual([]);

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { StaffPlaceholder } from "@/components/shell/Page";
+import { BloodInventory } from "@/components/institution/Inventory";
 
 export const metadata: Metadata = { title: "Blood inventory" };
 
 export default function Page() {
-  return <StaffPlaceholder testId="screen-institution-inventory" />;
+  return <BloodInventory />;
 }

@@ -8,6 +8,7 @@ import { pharmacyInvEn } from "./messages/pharmacyInv";
  * (enforced by its type and by `i18n.test.ts`). Placeholders use `{name}` and are filled by
  * `t("key", { name })`. Copy must match the Figma frames exactly.
  */
+import { institutionEn } from "./messages/institution";
 import { donorEn } from "./messages/donor";
 import { bloodEn } from "./messages/blood";
 
@@ -722,6 +723,7 @@ export const en = {
   "screen.inProgressTitle": "Screen in progress",
   "screen.inProgressBody":
     "This screen is being prepared. Use the navigation to explore the rest of the demo.",
+  ...institutionEn,
   ...pharmacyOpsEn,
   ...donorEn,
   ...bloodEn,

@@ -93,7 +93,7 @@ describe("StaffShell", () => {
     expect(screen.getAllByRole("link", { name: "Online orders" }).length).toBeGreaterThan(0);
   });
 
-  it("badges institution requests pending verification", () => {
+  it("badges institution requests needing action", () => {
     nav.pathname = "/institution/requests/";
     render(<StaffShell portal="institution">content</StaffShell>);
     const pending = staffNavCounts(useDemoStore.getState().state, "institution").requests;
