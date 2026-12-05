@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+/* Design tokens are added in feature/design-foundations (F01). */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+}
