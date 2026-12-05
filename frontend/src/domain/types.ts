@@ -37,6 +37,8 @@ export interface Pharmacy {
   name: string;
   area: string;
   address: string;
+  /** Short locality shown in compact rows (Figma "Dhamrai Bazar"); falls back to `address`. */
+  shortAddress?: string;
   /** Demo straight-line distance from the patient's default area (Savar), km. */
   distanceKm: number;
   closesAt: string; // "11:00 pm"
@@ -328,6 +330,17 @@ export interface PatientProfile {
   donorId: Id;
   privacy: { volunteer: boolean; publicRecognition: boolean; shareArea: boolean };
   recentSearches: string[];
+  /**
+   * What was searched for each recent term (keyed by lower-case term): product, quantity in sale
+   * units and area, so a recent chip can reopen the same search. Optional for older payloads.
+   */
+  recentDetails?: Record<string, RecentSearchDetail>;
+}
+
+export interface RecentSearchDetail {
+  variantId: Id;
+  qty: number;
+  area: string;
 }
 
 // ---------------------------------------------------------------- world

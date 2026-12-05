@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { PatientPlaceholder } from "@/components/shell/Page";
+import { HomeScreen } from "@/features/patient/home/HomeScreen";
 
 export const metadata: Metadata = { title: "Home" };
 
 export default function Page() {
-  return <PatientPlaceholder titleKey="page.patient.home" testId="screen-patient-home" />;
+  return <HomeScreen />;
 }

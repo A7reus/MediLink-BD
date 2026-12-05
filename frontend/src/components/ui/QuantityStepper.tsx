@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons/Icon";
+import { localizeDigits } from "@/i18n/core";
+import type { Locale } from "@/domain/types";
 import { cx } from "@/lib/cx";
 
 /**
@@ -18,9 +20,24 @@ export type QuantityStepperProps = {
   max?: number;
   /** Accessible name, e.g. "Quantity of Napa 500". */
   label?: string;
+  decreaseLabel?: string;
+  increaseLabel?: string;
+  /** Digits shown in the field (Bangla frames use Bangla digits; both are accepted as input). */
+  locale?: Locale;
+  /**
+   * Reports whether the typed text is a valid quantity. When given, an invalid entry stays on
+   * screen after blur (Figma 28:1386) so the screen can show its error and block continue.
+   */
+  onValidityChange?: (valid: boolean) => void;
+  /** Initial text (e.g. "0" from a deep link) — shown as typed, validated like user input. */
+  defaultDraft?: string;
+  /** id of the element that describes the field (error / helper). */
+  describedBy?: string;
   disabled?: boolean;
   className?: string;
 };
+
+const toLatin = (s: string) => s.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6));
 
 export function clampQuantity(n: number, min = 1, max = Number.MAX_SAFE_INTEGER) {
   if (!Number.isFinite(n)) return min;
@@ -34,13 +51,27 @@ export function QuantityStepper({
   min = 1,
   max = 999,
   label = "Quantity",
+  decreaseLabel = "Decrease quantity",
+  increaseLabel = "Increase quantity",
+  locale = "en",
+  onValidityChange,
+  defaultDraft,
+  describedBy,
   disabled,
   className,
 }: QuantityStepperProps) {
   const lo = Math.max(1, min);
-  const [draft, setDraft] = useState<string | null>(null);
-  const shown = draft ?? String(value);
-  const invalid = draft !== null && !(/^\d+$/.test(draft) && Number(draft) >= lo && Number(draft) <= max);
+  const [draft, setDraft] = useState<string | null>(defaultDraft ?? null);
+  const shown = draft ?? localizeDigits(value, locale);
+  const latin = draft === null ? null : toLatin(draft);
+  const invalid = latin !== null && !(/^\d+$/.test(latin) && Number(latin) >= lo && Number(latin) <= max);
+  const report = useRef(onValidityChange);
+  useEffect(() => {
+    report.current = onValidityChange;
+  });
+  useEffect(() => {
+    report.current?.(!invalid);
+  }, [invalid]);
 
   const commit = (n: number) => {
     setDraft(null);
@@ -63,9 +94,9 @@ export function QuantityStepper({
     >
       <button
         type="button"
-        aria-label="Decrease quantity"
-        disabled={disabled || value <= lo}
-        onClick={() => commit(value - 1)}
+        aria-label={decreaseLabel}
+        disabled={disabled || (!invalid && value <= lo)}
+        onClick={() => commit(invalid ? lo : value - 1)}
         className={cx(stepBtn, "border-r")}
       >
         <Icon name="minus" size={20} />
@@ -81,21 +112,25 @@ export function QuantityStepper({
           aria-valuemin={lo}
           aria-valuemax={max}
           aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
           disabled={disabled}
           value={shown}
           onChange={(e) => {
             const raw = e.target.value.trim();
             setDraft(raw);
-            if (/^\d+$/.test(raw) && Number(raw) >= lo && Number(raw) <= max) onChange(Number(raw));
+            const n = toLatin(raw);
+            if (/^\d+$/.test(n) && Number(n) >= lo && Number(n) <= max) onChange(Number(n));
           }}
-          onBlur={() => setDraft(null)}
+          onBlur={() => {
+            if (!(invalid && onValidityChange)) setDraft(null);
+          }}
           onKeyDown={(e) => {
             if (e.key === "ArrowUp") {
               e.preventDefault();
-              commit(value + 1);
+              commit(invalid ? lo : value + 1);
             } else if (e.key === "ArrowDown") {
               e.preventDefault();
-              commit(value - 1);
+              commit(invalid ? lo : value - 1);
             }
           }}
           className={cx(
@@ -107,9 +142,9 @@ export function QuantityStepper({
       </label>
       <button
         type="button"
-        aria-label="Increase quantity"
-        disabled={disabled || value >= max}
-        onClick={() => commit(value + 1)}
+        aria-label={increaseLabel}
+        disabled={disabled || (!invalid && value >= max)}
+        onClick={() => commit(invalid ? lo : value + 1)}
         className={cx(stepBtn, "border-l")}
       >
         <Icon name="plus" size={20} />

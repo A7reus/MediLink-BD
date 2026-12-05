@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent, InputHTMLAttributes } from "react";
+import type { FormEvent, InputHTMLAttributes, Ref } from "react";
 import { Icon } from "@/components/icons/Icon";
 import { cx } from "@/lib/cx";
 
@@ -13,6 +13,8 @@ export type SearchBarProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onSubm
   onScan?: () => void;
   scanLabel?: string;
   className?: string;
+  /** Forwarded to the <input> (e.g. to focus it from "Change" / "Edit search"). */
+  ref?: Ref<HTMLInputElement>;
 };
 
 export function SearchBar({

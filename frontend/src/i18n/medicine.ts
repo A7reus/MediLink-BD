@@ -1,0 +1,158 @@
+/**
+ * Locale-aware labels for medicines, quantities, distances and areas (pure — no React).
+ * Data in the store is English (as in the Figma EN frames); Bangla labels follow 34:615
+ * ("প্যারাসিটামল ৫০০ মি.গ্রা. · ট্যাবলেট", "২০টি ট্যাবলেট", "৫ কিমি").
+ */
+import type { Locale, MedicineVariant } from "@/domain/types";
+import type { MessageKey } from "./en";
+import { localizeDigits, translate } from "./core";
+
+type PackLabel = NonNullable<MedicineVariant["pack"]>["label"];
+export type UnitName = MedicineVariant["unit"] | PackLabel;
+
+const BN_GENERIC: Record<string, string> = {
+  Paracetamol: "প্যারাসিটামল",
+  "Oral rehydration salts": "খাবার স্যালাইন",
+  Cetirizine: "সেটিরিজিন",
+  Amlodipine: "অ্যামলোডিপিন",
+  Omeprazole: "ওমিপ্রাজল",
+  Metformin: "মেটফরমিন",
+  Salbutamol: "সালবিউটামল",
+  "Insulin glargine": "ইনসুলিন গ্লারজিন",
+  Losartan: "লোসারটান",
+  Montelukast: "মন্টেলুকাস্ট",
+};
+
+/** Names that are not "<generic> <strength>". */
+const BN_NAME: Record<string, string> = { "ORS sachet": "ওআরএস স্যাশে" };
+
+const BN_FORM: Record<string, string> = {
+  Tablet: "ট্যাবলেট",
+  "Extended-release tablet": "এক্সটেন্ডেড-রিলিজ",
+  Syrup: "সিরাপ",
+  Sachet: "স্যাশে",
+  Capsule: "ক্যাপসুল",
+  Inhaler: "ইনহেলার",
+  Pen: "পেন",
+};
+
+const BN_DESCRIPTOR: Record<string, string> = {
+  "60 ml bottle": "৬০ মি.লি. বোতল",
+  "Oral rehydration salts · 20.5 g": "খাবার স্যালাইন · ২০.৫ গ্রাম",
+  "Tablet · antihistamine": "ট্যাবলেট · অ্যান্টিহিস্টামিন",
+  "Inhaler · 200 doses": "ইনহেলার · ২০০ ডোজ",
+  "Pen · cold-chain": "পেন · ঠান্ডায় সংরক্ষণ",
+};
+
+const BN_AREA: Record<string, string> = {
+  Savar: "সাভার",
+  Dhamrai: "ধামরাই",
+  Ashulia: "আশুলিয়া",
+  Hemayetpur: "হেমায়েতপুর",
+  Dhaka: "ঢাকা",
+};
+
+/** "500 mg" → "৫০০ মি.গ্রা." (units and digits). */
+function bnStrength(text: string): string {
+  return localizeDigits(
+    text
+      .replace(/\bmcg\b/g, "মাইক্রোগ্রাম")
+      .replace(/\bmg\b/g, "মি.গ্রা.")
+      .replace(/\bml\b/g, "মি.লি.")
+      .replace(/\bIU\b/g, "আইইউ")
+      .replace(/\bg\b/g, "গ্রাম"),
+    "bn",
+  );
+}
+
+/** Display name incl. strength, e.g. "Paracetamol 500 mg". */
+export function medicineName(v: Pick<MedicineVariant, "name" | "generic">, locale: Locale): string {
+  if (locale === "en") return v.name;
+  if (BN_NAME[v.name]) return BN_NAME[v.name];
+  const generic = BN_GENERIC[v.generic];
+  if (generic && v.name.startsWith(v.generic))
+    return `${generic}${bnStrength(v.name.slice(v.generic.length))}`;
+  return bnStrength(v.name);
+}
+
+/** Generic name in running text: "paracetamol" (EN lower-case as in 28:2808) / "প্যারাসিটামল". */
+export function genericName(generic: string, locale: Locale): string {
+  if (locale === "bn") return BN_GENERIC[generic] ?? generic;
+  return generic.toLowerCase();
+}
+
+export function formLabel(form: string, locale: Locale): string {
+  return locale === "bn" ? (BN_FORM[form] ?? form) : form;
+}
+
+export function descriptorLabel(descriptor: string, locale: Locale): string {
+  return locale === "bn" ? (BN_DESCRIPTOR[descriptor] ?? bnStrength(descriptor)) : descriptor;
+}
+
+/** "tablet" / "tablets" (EN), "ট্যাবলেট" (BN). */
+export function unitLabel(unit: UnitName, count: number, locale: Locale): string {
+  const key = `unit.${unit}.${count === 1 ? "one" : "other"}` as MessageKey;
+  return translate(locale, key);
+}
+
+/** "20 tablets" / "২০টি ট্যাবলেট". */
+export function quantityLabel(n: number, unit: UnitName, locale: Locale): string {
+  return translate(locale, "fmt.qty", { n, unit: unitLabel(unit, n, locale) });
+}
+
+/** "1.0 km" below 10 km, "12 km" from 10 km (as in 18:271); Bangla digits + "কিমি". */
+export function distanceLabel(km: number, locale: Locale): string {
+  const n = km < 10 ? km.toFixed(1) : String(Math.round(km));
+  return translate(locale, "fmt.km", { n: localizeDigits(n, locale) });
+}
+
+export function kmLabel(km: number, locale: Locale): string {
+  return translate(locale, "fmt.km", { n: km });
+}
+
+/** Age phrase for stock sync labels: "2 min ago", "26 h ago", "just now". */
+export function ageLabel(minutes: number, locale: Locale): string {
+  if (minutes < 1) return translate(locale, "fmt.justNow");
+  if (minutes < 60) return translate(locale, "fmt.minAgo", { n: minutes });
+  return translate(locale, "fmt.hAgo", { n: Math.floor(minutes / 60) });
+}
+
+/** "11:00 pm" → "11 pm" (EN) / "রাত ১১টা" (BN). */
+export function clockLabel(time: string, locale: Locale): string {
+  const m = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i.exec(time.trim());
+  if (!m) return localizeDigits(time, locale);
+  const [, h, min, ap] = m;
+  const minutes = min && min !== "00" ? `:${min}` : "";
+  if (locale === "en") return `${h}${minutes} ${ap.toLowerCase()}`;
+  const hour = Number(h);
+  const pm = ap.toLowerCase() === "pm";
+  const part = !pm
+    ? "সকাল"
+    : hour === 12 || hour < 4
+      ? "দুপুর"
+      : hour < 6
+        ? "বিকাল"
+        : hour < 8
+          ? "সন্ধ্যা"
+          : "রাত";
+  return `${part} ${localizeDigits(`${h}${minutes}`, "bn")}${minutes ? "" : "টা"}`;
+}
+
+/** "Savar, Dhaka" → "সাভার, ঢাকা" in Bangla. */
+export function areaLabel(area: string, locale: Locale): string {
+  if (locale === "en") return area;
+  return area
+    .split(",")
+    .map((part) => BN_AREA[part.trim()] ?? part.trim())
+    .join(", ");
+}
+
+/** Locality only: "Savar" / "সাভার". */
+export function areaShortLabel(area: string, locale: Locale): string {
+  return areaLabel(area.split(",")[0].trim(), locale);
+}
+
+/** Money already formatted (e.g. "৳6") with Bangla digits when needed. */
+export function localMoney(formatted: string, locale: Locale): string {
+  return localizeDigits(formatted, locale);
+}

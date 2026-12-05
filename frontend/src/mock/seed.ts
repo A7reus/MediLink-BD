@@ -233,8 +233,9 @@ export const PHARMACIES: Pharmacy[] = [
     name: "Riverside Pharmacy",
     area: "Dhamrai",
     address: "Dhamrai Bazar Road, Dhamrai",
+    shortAddress: "Dhamrai Bazar",
     distanceKm: 12,
-    closesAt: "11:00 pm",
+    closesAt: "10:00 pm",
     openNow: true,
     rating: 4.6,
     verified: true,
@@ -997,7 +998,14 @@ export function createSeed(now: number): DemoState {
       locale: "en",
       donorId: ME_DONOR_ID,
       privacy: { volunteer: true, publicRecognition: false, shareArea: true },
-      recentSearches: ["Paracetamol 500 mg", "ORS sachet"],
+      // U01 web chips (19:312) and the U02 web recent panel (28:2808).
+      recentSearches: ["Paracetamol 500 mg", "ORS sachet", "Cetirizine 10 mg", "Omeprazole 20 mg"],
+      recentDetails: {
+        "paracetamol 500 mg": { variantId: "paracetamol-500", qty: 20, area: "Savar, Dhaka" },
+        "ors sachet": { variantId: "ors-sachet", qty: 10, area: "Savar, Dhaka" },
+        "cetirizine 10 mg": { variantId: "cetirizine-10", qty: 10, area: "Ashulia, Dhaka" },
+        "omeprazole 20 mg": { variantId: "omeprazole-20", qty: 14, area: "Savar, Dhaka" },
+      },
     },
     applied: [],
   };

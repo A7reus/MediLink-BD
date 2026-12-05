@@ -19,7 +19,9 @@ export function RouteAnnouncer() {
     const id = window.requestAnimationFrame(() => {
       const main = document.getElementById("main");
       main?.focus({ preventScroll: true });
-      const h1 = main?.ownerDocument.querySelector("h1");
+      // Screens may render separate mobile / web headings; announce the visible one.
+      const all = Array.from(main?.ownerDocument.querySelectorAll("h1") ?? []);
+      const h1 = all.find((el) => el.getClientRects().length > 0) ?? all[0];
       setMessage(h1?.textContent?.trim() || document.title);
     });
     return () => window.cancelAnimationFrame(id);

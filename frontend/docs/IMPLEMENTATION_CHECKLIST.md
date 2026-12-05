@@ -73,12 +73,12 @@ Depends on: F01, F02. Figma: Tab Bar 15:486, Web Header, Staff Sidebar, Staff To
 
 Depends on: F03. Figma: U01 18:271 / 19:312 / 34:3672; U02 28:1220, 28:1386, 28:2808, 34:615 (BN), 34:3445 (no match).
 
-- [ ] U01 mobile 390 and web 1440 compositions
-- [ ] U01 location picker, language switch, notifications, search entry, recent chips, blood/donor entry cards, nearby pharmacies (live stock sync times), in-stock shortcuts
-- [ ] U02 mobile and web: brand/generic search, deterministic suggestions + typo/generic matching (labelled demo), variant (strength/form) selection, quantity + unit, area, radius
-- [ ] U02 validation: invalid quantity state (28:1386); no-match state (34:3445) with spelling suggestion / radius expansion, no substitution advice
-- [ ] U02 Bangla (34:615)
-- [ ] Unit + e2e tests; screenshot audit vs 5 frames
+- [x] U01 mobile 390 and web 1440 compositions
+- [x] U01 location picker, language switch, notifications, search entry, recent chips, blood/donor entry cards, nearby pharmacies (live stock sync times), in-stock shortcuts
+- [x] U02 mobile and web: brand/generic search, deterministic suggestions + typo/generic matching (labelled demo), variant (strength/form) selection, quantity + unit, area, radius
+- [x] U02 validation: invalid quantity state (28:1386); no-match state (34:3445) with spelling suggestion / radius expansion, no substitution advice
+- [x] U02 Bangla (34:615)
+- [x] Unit + e2e tests; screenshot audit vs 5 frames
 - [ ] PR merged; branch cleaned
 
 ## F05 · Patient pharmacy discovery — `feature/patient-pharmacy-discovery`
@@ -197,4 +197,5 @@ Depends on: F10. Figma: I01 32:5656; I02 33:1466, 33:1586; I03 27:2, 27:1271, 27
 | F00 | `chore/prototype-foundation` | 3 | #1 | fmt · lint · types · unit · build · e2e 8/8 | ddc38b8 | branch deleted (local + remote) |
 | F02 | `feature/shared-demo-domain` | 4 | #2 | fmt · lint · types · unit 42 | 8a2ad7a | branch + worktree deleted |
 | F01 | `feature/design-foundations` | 10 | #3 | fmt · lint · types · unit 69 · build · e2e 8/8 · showcase visual audit | 08f799a | branch deleted (local + remote) |
-| F03 | `feature/portal-shells` | 7 | #4 | fmt · lint · types · unit 87 · build (23 pages) · e2e 65 (+3 viewport-pinned skips) · shell visual audit | pending | pending |
+| F03 | `feature/portal-shells` | 7 | #4 | fmt · lint · types · unit 87 · build (23 pages) · e2e 65 (+3 viewport-pinned skips) · shell visual audit | 9aa2af3 | branch deleted (local + remote) |
+| F04 | `feature/patient-home-search` | 8 | #5 | fmt · lint · types · unit 108 · build · e2e 89 (+3 skips) · U01/U02 visual audit | pending | pending |

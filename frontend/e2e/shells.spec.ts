@@ -3,9 +3,14 @@ import { expect, test, type Page } from "@playwright/test";
 // F03 — portal shells, role switcher and EN/BN localisation. Runs on chromium-desktop
 // (1440×1024) and chromium-mobile (390×844); a few checks pin their own viewport.
 
-const PATIENT_ROUTES: Array<[path: string, screen: string, h1: string]> = [
-  ["/patient/", "home", "Home"],
-  ["/patient/medicines/", "medicines", "Find medicine"],
+/** h1 per route; a pair is [mobile < 600, web 1440] where Figma's headings differ (F04). */
+const PATIENT_ROUTES: Array<[path: string, screen: string, h1: string | [mobile: string, web: string]]> = [
+  [
+    "/patient/",
+    "home",
+    ["Find medicine in stock near you", "Find the exact medicine and quantity in stock near you."],
+  ],
+  ["/patient/medicines/", "medicines", ["Find a medicine", "Find a medicine near you"]],
   ["/patient/results/", "results", "Pharmacies near you"],
   ["/patient/pharmacy/?id=ph-riverside", "pharmacy", "Pharmacy details"],
   ["/patient/checkout/", "checkout", "Checkout"],
@@ -57,7 +62,9 @@ test.describe("direct load of every route", () => {
     test(`patient ${path}`, async ({ page }) => {
       const errors = watchErrors(page);
       await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(h1);
+      const expected = typeof h1 === "string" ? h1 : h1[isMobile(page) ? 0 : 1];
+      // innerText: responsive headings keep the other breakpoint's copy in a display:none span.
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(expected, { useInnerText: true });
       await expect(page.getByTestId(`screen-patient-${screen}`)).toBeVisible();
       await expect(page.getByTestId("portal-patient")).toBeVisible();
       if (isMobile(page)) {
@@ -181,7 +188,9 @@ test.describe("language", () => {
       await page.getByRole("button", { name: "Language: English. Switch to Bangla" }).click();
     }
     await expect(page.locator("html")).toHaveAttribute("lang", "bn");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("ওষুধ খুঁজুন");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      isMobile(page) ? "ওষুধ খুঁজুন" : "কাছে ওষুধ খুঁজুন",
+    );
     const nav = page.getByRole("navigation", { name: "প্রধান" }).first();
     await expect(nav.getByRole("link", { name: "ওষুধ" })).toHaveAttribute("aria-current", "page");
 
