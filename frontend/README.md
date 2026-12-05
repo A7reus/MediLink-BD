@@ -62,9 +62,23 @@ Language: switch **EN / বাং** in the header (Bangla uses Bangla digits). T
 - `src/mock/` — Figma-consistent seed data and an async mock API (simulated latency) — the seam for a real backend.
 - `src/store/` — versioned `localStorage` persistence with validation and safe reseed, cross-tab sync, 1 s ticker for hold/request expiry and simulated volunteers.
 - `src/components/` — Figma primitives (74 Figma icons, no third-party icon sets), portal shells; `src/features/` — screens; `src/i18n/` — typed EN/BN dictionaries.
-- Maps use a bundled OpenStreetMap-derived image of Savar–Dhamrai with **© OpenStreetMap contributors** attribution; donor locations are only ever shown as approximate zones.
+- `src/components/map/` — live map engine (Leaflet + supercluster), lazy-loaded only on map screens; see **Maps** below.
 
 More: [`docs/architecture.md`](docs/architecture.md), [`docs/conventions.md`](docs/conventions.md), [`docs/figma-inventory.md`](docs/figma-inventory.md), [`docs/IMPLEMENTATION_CHECKLIST.md`](docs/IMPLEMENTATION_CHECKLIST.md).
+
+## Maps
+
+- **Provider:** OpenStreetMap standard tiles by default (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`) with a visible **© OpenStreetMap contributors** credit. Override with `NEXT_PUBLIC_MAP_TILE_URL` (an http(s) template containing `{z}`, `{x}`, `{y}`) and `NEXT_PUBLIC_MAP_TILE_ATTRIBUTION` (extra credit text, shown next to the OSM credit). Invalid templates fall back to OSM.
+- **Tile policy:** tiles are requested only for the visible view (small keep-buffer), are **never cached** by the service worker, and nothing bulk-downloads or prefetches them. Public OSM tiles have **no SLA** and a [usage policy](https://operations.osmfoundation.org/policies/tiles/); use your own or a commercial tile provider for real traffic. Automated tests mock every tile request.
+- **Fallbacks:** offline or tile failure → a labelled message with Retry, and every map screen keeps its list equivalent (results list, donor-area list). Geolocation is optional: the default is a fixed **demo location near JU, Savar**; a denied or unavailable device location keeps the demo location and says so.
+- **Data:** pharmacies, facilities and donor areas are **fictional demo records placed on real coordinates** around Savar–Dhamrai–Dhaka (30 pharmacies, 7 facilities, 16 donor-area cells, 50 donors). Distances are **aerial (straight-line) approximations**, labelled "≈ x km aerial", not routes; "Directions" opens OpenStreetMap externally. Donors never have their own coordinates: the blood map shows only coarse donor areas with counts, after facility verification.
+- **Blood "Demo controls":** the request-matching screen has a collapsible, clearly labelled *Demo controls* panel that steps the facility and simulated volunteers (verify, next volunteer responds, simulate a withdrawal, confirm a donation) through the same mock-API actions as the institution portal and donor app — or follow the link inside it to verify from the institution portal.
+
+## Keyboard and motion
+
+- **POS shortcuts:** `F2` or `/` focus search · `↑`/`↓` + `Enter` pick a result · `+`/`−` (or `↑`/`↓`) change the focused cart line · `F9` or `Ctrl/⌘ + Enter` complete the sale · `Esc` clear the cart (asks first).
+- **Maps:** pins and clusters are buttons (`Tab`, `Enter`/`Space` selects; a cluster zooms to its members); zoom, fit, recenter and locate are keyboard-reachable controls; arrow keys pan the focused map.
+- **Reduced motion:** with the OS "reduce motion" setting every transition, count-up and camera move becomes instant (duration tokens drop to 0 ms); nothing depends on animation to be understood.
 
 ## Quality
 
@@ -76,9 +90,13 @@ npm test             # Vitest unit/component tests
 npm run build && npm run test:e2e   # Playwright (Chromium desktop 1440 + mobile 390) against the static build
 ```
 
+The e2e suite includes `e2e/a11y.spec.ts` (axe-core, WCAG 2 A/AA, every primary route). Audit results, performance measurements and before/after screenshots: [`docs/UX_UPGRADE_CHECKLIST.md`](docs/UX_UPGRADE_CHECKLIST.md#final-audit).
+
 ## Known limitations
 
 - Demo only: no accounts, payments, real prescriptions or real locations. Prescription uploads use bundled sample files.
-- Distances and map pins are synthetic positions on a static map image; there is no live map tiles or geolocation.
+- Map positions are real coordinates but the places are fictional; distances are aerial, not travel routes, and there is no routing or ETA.
+- Live tiles need a network connection and depend on the public OSM tile service (no SLA); offline, maps show a labelled fallback and the list views keep working.
+- The pharmacy directions sheet shows the pharmacy on the map and links out to OpenStreetMap; it does not draw a You → pharmacy line.
 - Charts and forecasts in the pharmacy analytics are simulated and labelled as such.
 - Times use the real clock, so they differ from the fixed times shown in Figma frames.
