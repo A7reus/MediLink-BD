@@ -117,6 +117,27 @@ export function requestsForDonor(state: DemoState, donorId: Id) {
   });
 }
 
+/**
+ * U09 donor dashboard view: verified requests still awaiting my answer, and my active
+ * commitment (accepted or scheduled on an open request), if any.
+ */
+export function donorDashboard(state: DemoState, donorId: Id) {
+  const visible = requestsForDonor(state, donorId);
+  const incoming = visible.filter(
+    (r) => !state.responses.some((x) => x.requestId === r.id && x.donorId === donorId),
+  );
+  let commitment: { request: BloodRequest; response: DonorResponse } | null = null;
+  for (const response of state.responses) {
+    if (response.donorId !== donorId || !COMMITTED.includes(response.status)) continue;
+    const request = state.requests.find((r) => r.id === response.requestId);
+    if (request && isOpen(request)) {
+      commitment = { request, response };
+      break;
+    }
+  }
+  return { incoming: commitment ? [] : incoming, commitment };
+}
+
 // ---------------------------------------------------------------- patient actions
 
 export interface CreateRequestInput {
