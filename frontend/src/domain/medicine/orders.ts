@@ -4,6 +4,7 @@ import type {
   Fulfilment,
   Id,
   Order,
+  OrderAddress,
   OrderStatus,
   PaymentMethod,
   Reservation,
@@ -18,7 +19,7 @@ export interface CreateOrderInput {
   qty: number;
   fulfilment: Fulfilment;
   payment: PaymentMethod;
-  address?: { recipient: string; phone: string; line: string };
+  address?: OrderAddress;
   /** File name of the *sample* prescription chosen in the demo (never real content). */
   prescription?: string;
   /** Unit price the patient saw; a different current price fails revalidation. */
@@ -71,7 +72,14 @@ export function quote(
  * Repeating the same clientToken is a no-op (duplicate submit guard).
  */
 export function createOrder(state: DemoState, input: CreateOrderInput, ctx: Ctx): Result {
-  if (state.applied.includes(input.clientToken)) return fail("duplicate", "This order was already placed.");
+  if (state.applied.includes(input.clientToken)) {
+    const existing = state.orders.find((o) => o.clientToken === input.clientToken);
+    return fail(
+      "duplicate",
+      "This order was already placed.",
+      existing ? { orderId: existing.id } : undefined,
+    );
+  }
   if (!isPositiveInt(input.qty)) return fail("invalid_quantity", "Enter a whole number of at least 1.");
   const q = quote(state, input.pharmacyId, input.variantId, input.qty, input.fulfilment, ctx.now);
   if (!q) return fail("not_found", "Pharmacy or medicine not found.");
@@ -84,7 +92,10 @@ export function createOrder(state: DemoState, input: CreateOrderInput, ctx: Ctx)
     return fail("validation", "The price changed. Review the new total.", { unitPrice: q.unitPrice });
   if (input.fulfilment === "courier" && !q.courierEligible)
     return fail("validation", "This item is pickup-only.");
-  if (input.fulfilment === "courier" && !input.address?.line.trim())
+  if (
+    input.fulfilment === "courier" &&
+    (!input.address?.line.trim() || !input.address.recipient.trim() || !input.address.phone.trim())
+  )
     return fail("validation", "Add a delivery address.");
   if (q.rxRequired && !input.prescription)
     return fail("rx_required", "Add a prescription (sample) for review.");
@@ -121,6 +132,7 @@ export function createOrder(state: DemoState, input: CreateOrderInput, ctx: Ctx)
     ],
     placedAt: ctx.now,
     holdExpiresAt: input.fulfilment === "pickup" ? ctx.now + pharmacy.pickupHoldHours * 3_600_000 : undefined,
+    clientToken: input.clientToken,
   };
   const next: DemoState = {
     ...state,
@@ -142,7 +154,12 @@ export type OrderAction =
   | { type: "dispatch" }
   | { type: "complete" }
   | { type: "cancel" }
-  | { type: "expire" };
+  | { type: "expire" }
+  /** Patient "Undo" right after cancelling: re-reserves the same items if stock still allows. */
+  | { type: "reinstate" };
+
+/** How long after a patient cancellation "Undo" (reinstate) is offered. */
+export const UNDO_WINDOW_MS = 2 * 60_000;
 
 /** Allowed transitions. Anything not listed is rejected. */
 const TRANSITIONS: Record<
@@ -158,7 +175,19 @@ const TRANSITIONS: Record<
   complete: { from: ["ready", "dispatched"], to: "completed", by: "pharmacy" },
   cancel: { from: ["reserved", "rx_review", "accepted"], to: "cancelled", by: "patient" },
   expire: { from: ["reserved", "accepted", "ready"], to: "expired", by: "system" },
+  // `to` is the status the order had before the cancellation (see `reinstateTarget`).
+  reinstate: { from: ["cancelled"], to: "reserved", by: "patient" },
 };
+
+/** Status to restore on Undo: the one just before the patient's cancellation, if still undoable. */
+export function reinstateTarget(order: Order, now: number): OrderStatus | null {
+  if (order.status !== "cancelled") return null;
+  const last = order.timeline[order.timeline.length - 1];
+  if (!last || last.status !== "cancelled" || last.by !== "patient") return null;
+  if (now - last.at > UNDO_WINDOW_MS) return null;
+  const before = order.timeline[order.timeline.length - 2]?.status;
+  return before && ["reserved", "rx_review", "accepted"].includes(before) ? before : null;
+}
 
 export const canTransition = (order: Order, action: OrderAction["type"]) => {
   const t = TRANSITIONS[action];
@@ -177,7 +206,9 @@ export function transitionOrder(state: DemoState, orderId: Id, action: OrderActi
       `Can't ${action.type.replace("_", " ")} an order that is ${order.status.replace("_", " ")}.`,
     );
   const t = TRANSITIONS[action.type];
-  const hold = state.reservations.find((r) => r.orderId === orderId);
+  const hold =
+    state.reservations.find((r) => r.orderId === orderId && r.status === "active") ??
+    state.reservations.find((r) => r.orderId === orderId);
 
   let reservations = state.reservations;
   let batches = state.batches;
@@ -189,6 +220,45 @@ export function transitionOrder(state: DemoState, orderId: Id, action: OrderActi
   };
 
   if (["reject_rx", "reject", "cancel", "expire"].includes(action.type)) settle("released");
+
+  if (action.type === "reinstate") {
+    const target = reinstateTarget(order, ctx.now);
+    if (!target) return fail("invalid_transition", "This cancellation can no longer be undone.");
+    const item = order.items[0];
+    const level = stockLevel(state, order.pharmacyId, item.variantId, ctx.now);
+    if (level.available < item.qty)
+      return fail("insufficient_stock", "The stock was taken in the meantime.", {
+        available: level.available,
+        requested: item.qty,
+      });
+    const pharmacy = state.pharmacies.find((p) => p.id === order.pharmacyId);
+    const n = state.reservations.filter((r) => r.orderId === orderId).length;
+    const restored: Order = {
+      ...order,
+      status: target,
+      holdExpiresAt:
+        order.fulfilment === "pickup" && pharmacy
+          ? ctx.now + pharmacy.pickupHoldHours * 3_600_000
+          : order.holdExpiresAt,
+      timeline: [...order.timeline, { status: target, at: ctx.now, by: "patient", note: "reinstated" }],
+    };
+    return ok({
+      ...state,
+      orders: state.orders.map((o) => (o.id === orderId ? restored : o)),
+      reservations: [
+        ...state.reservations,
+        {
+          id: `RSV-${orderId}-R${n}`,
+          orderId,
+          pharmacyId: order.pharmacyId,
+          variantId: item.variantId,
+          qty: item.qty,
+          status: "active",
+          createdAt: ctx.now,
+        },
+      ],
+    });
+  }
 
   if (action.type === "complete") {
     if (!hold || hold.status !== "active")
@@ -242,6 +312,15 @@ export function transitionOrder(state: DemoState, orderId: Id, action: OrderActi
 
 export const ACTIVE_STATUSES: OrderStatus[] = ["rx_review", "reserved", "accepted", "ready", "dispatched"];
 export const isActive = (o: Order) => ACTIVE_STATUSES.includes(o.status);
+
+/** U06 tab an order belongs to: Active / Completed / Cancelled (rejected and expired count as cancelled). */
+export type OrderBucket = "active" | "completed" | "cancelled";
+export const orderBucket = (o: Order): OrderBucket =>
+  isActive(o) ? "active" : o.status === "completed" ? "completed" : "cancelled";
+
+/** The demo patient's orders, newest first. */
+export const myOrders = (state: DemoState): Order[] =>
+  state.orders.filter((o) => o.customer === "me").sort((a, b) => b.placedAt - a.placedAt);
 export const orderTotal = (o: Order) =>
   o.items.reduce((s, i) => s + i.qty * i.unitPrice, 0) + o.courierFee + o.serviceFee;
 
