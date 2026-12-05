@@ -5,6 +5,7 @@ import { donorBn } from "./messages/donor";
 import { bloodBn } from "./messages/blood";
 import { pharmacyInvBn } from "./messages/pharmacyInv";
 import { geoMapBn } from "./messages/geoMap";
+import { pharmacyMapBn } from "./messages/pharmacyMap";
 
 /**
  * Bangla UI strings. Typed as `Messages`, so a missing or unknown key is a compile error.
@@ -717,4 +718,5 @@ export const bn: Messages = {
   ...bloodBn,
   ...pharmacyInvBn,
   ...geoMapBn,
+  ...pharmacyMapBn,
 };
