@@ -24,7 +24,7 @@ import { clock } from "@/store/clock";
 import { useDemoState, useHydrated } from "@/store/demo-store";
 import { useApi } from "@/store/use-api";
 import { EmergencyNote, GroupTile, SummaryRows } from "./BloodParts";
-import { componentKey, dayLabel, requestWhat, timeLabel, whenLabel } from "./format";
+import { componentKey, dayLabel, requestWhat, timeLabel, whenLabel, placeName } from "./format";
 
 const COMPONENTS: BloodComponent[] = ["red_cells", "whole_blood", "platelets", "plasma", "unknown"];
 const URGENCIES: Urgency[] = ["urgent", "within_24h", "planned"];
@@ -124,7 +124,8 @@ export function RequestScreen() {
           restored = null;
         }
       }
-      const base = restored ?? EMPTY;
+      // `?demo=invalid` (35:1453): consent given, group / facility / units missing → "Fix 3 fields".
+      const base = restored ?? (demoInvalid ? { ...EMPTY, consent: true } : EMPTY);
       setDraft({ ...base, neededBy: base.neededBy > n ? base.neededBy : DEFAULT_NEEDED_BY(n) });
     }
   }
@@ -133,7 +134,7 @@ export function RequestScreen() {
 
   const institutions = useMemo(() => state.institutions.filter((i) => i.verified), [state.institutions]);
   const inst = institutions.find((i) => i.id === draft.institutionId);
-  const facilityName = inst?.shortName ?? t("blood.req.consentFacility");
+  const facilityName = (inst && placeName(inst.shortName, locale)) || t("blood.req.consentFacility");
 
   const errors: RequestFieldError[] = useMemo(() => {
     if (!now) return [];
@@ -243,7 +244,14 @@ export function RequestScreen() {
       <SummaryRows
         labelWidth={web ? "w-[110px]" : "w-[120px]"}
         rows={[
-          { label: t("blood.review.facility"), value: web ? (inst?.shortName ?? "—") : (inst?.name ?? "—") },
+          {
+            label: t("blood.review.facility"),
+            value: web
+              ? (inst && placeName(inst.shortName, locale)) || "—"
+              : inst
+                ? placeName(inst.name, locale)
+                : "—",
+          },
           {
             label: t(web ? "blood.review.radiusWeb" : "blood.review.radius"),
             value: kmLabel(draft.radiusKm),
@@ -343,9 +351,9 @@ export function RequestScreen() {
         <PatientPageHeader
           title={t("page.patient.bloodRequest")}
           backHref="/patient/"
-          className="lg:pt-(--ml-space-16) lg:pb-(--ml-space-4)"
+          className="lg:pt-[10px]! lg:pb-0! lg:[&>button]:hidden"
         />
-        <p className="t-d-body m-0 hidden pb-(--ml-space-16) text-(--ml-text-secondary) lg:block">
+        <p className="t-d-body m-0 hidden pb-[14px] text-(--ml-text-secondary) lg:block">
           {t("blood.req.intro")}
         </p>
 
@@ -498,7 +506,7 @@ export function RequestScreen() {
               >
                 {institutions.map((i) => (
                   <option key={i.id} value={i.id}>
-                    {t("blood.req.facilityOption", { name: i.name })}
+                    {t("blood.req.facilityOption", { name: placeName(i.name, locale) })}
                   </option>
                 ))}
               </SelectField>
@@ -543,26 +551,30 @@ export function RequestScreen() {
                 <p className="t-m-label-strong m-0 text-(--ml-text-primary) lg:hidden">
                   {t("blood.req.contactPref")}
                 </p>
-                <SegmentedControl
-                  aria-label={t("blood.req.contactPref")}
-                  value={draft.contact}
-                  onChange={(v) => set("contact", v)}
-                  className="flex w-full lg:hidden"
-                  options={[
-                    { value: "facility", label: t("blood.contact.facility"), icon: "hospital" },
-                    { value: "app", label: t("blood.contact.app"), icon: "notification" },
-                  ]}
-                />
-                <SegmentedControl
-                  aria-label={t("blood.req.contactPref")}
-                  value={draft.contact}
-                  onChange={(v) => set("contact", v)}
-                  className="hidden w-full lg:flex"
-                  options={[
-                    { value: "facility", label: t("blood.contactWeb.facility"), icon: "hospital" },
-                    { value: "app", label: t("blood.contactWeb.app"), icon: "notification" },
-                  ]}
-                />
+                <div className="lg:hidden">
+                  <SegmentedControl
+                    aria-label={t("blood.req.contactPref")}
+                    value={draft.contact}
+                    onChange={(v) => set("contact", v)}
+                    className="flex w-full"
+                    options={[
+                      { value: "facility", label: t("blood.contact.facility"), icon: "hospital" },
+                      { value: "app", label: t("blood.contact.app"), icon: "notification" },
+                    ]}
+                  />
+                </div>
+                <div className="hidden lg:block">
+                  <SegmentedControl
+                    aria-label={t("blood.req.contactPref")}
+                    value={draft.contact}
+                    onChange={(v) => set("contact", v)}
+                    className="flex w-full"
+                    options={[
+                      { value: "facility", label: t("blood.contactWeb.facility"), icon: "hospital" },
+                      { value: "app", label: t("blood.contactWeb.app"), icon: "notification" },
+                    ]}
+                  />
+                </div>
               </div>
               <Field
                 label={t("blood.req.notes")}
@@ -641,7 +653,10 @@ export function RequestScreen() {
             <section className="flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-lg) bg-(--ml-bg-subtle) p-(--ml-space-20)">
               <h2 className="t-m-label-strong m-0 flex items-center gap-(--ml-space-8) text-(--ml-text-primary)">
                 <Icon name="hospital" size={18} className="text-(--ml-icon-brand)" />
-                {inst?.name ?? state.institutions.find((i) => i.id === MY_INSTITUTION_ID)?.name}
+                {placeName(
+                  (inst ?? state.institutions.find((i) => i.id === MY_INSTITUTION_ID))?.name ?? "",
+                  locale,
+                )}
               </h2>
               <p className="t-m-caption m-0 text-(--ml-text-secondary)">{t("blood.req.facilityCardMeta")}</p>
               <p className="t-m-caption-strong m-0 flex items-center gap-(--ml-space-8) text-(--ml-text-brand)">

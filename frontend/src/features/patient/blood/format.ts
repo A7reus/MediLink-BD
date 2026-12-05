@@ -61,3 +61,12 @@ export function requestWhat(r: Pick<BloodRequest, "component" | "units">, locale
 
 /** Bangla-digit aware blood group (digits only; "+"/"-" use the typographic minus as in Figma). */
 export const groupLabel = (g: string) => g.replace("-", "−");
+
+const BN_PLACES: Record<string, string> = {
+  "Savar Health Centre (demo)": "সাভার হেলথ সেন্টার (ডেমো)",
+  "Savar Health Centre": "সাভার হেলথ সেন্টার",
+};
+
+/** Facility names as in the Bangla frame 34:785 ("সাভার হেলথ সেন্টার (ডেমো)"). */
+export const placeName = (name: string, locale: Locale) =>
+  locale === "bn" ? (BN_PLACES[name] ?? name) : name;

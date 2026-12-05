@@ -39,7 +39,7 @@ import {
   StatTile,
   UnitsBar,
 } from "./BloodParts";
-import { groupLabel, requestWhat, timeLabel, whenLabel } from "./format";
+import { groupLabel, requestWhat, timeLabel, whenLabel, placeName } from "./format";
 import { MatchMap } from "./MatchMap";
 
 const MAP_STAGES: MatchStage[] = ["pending", "searching", "no_match", "accepted", "partial", "fulfilled"];
@@ -194,7 +194,7 @@ function ClosedView({ req, inst }: { req: BloodRequest; inst: Institution }) {
       time: timeLabel(req.verifiedAt, locale),
     });
   const closedText = rejected
-    ? t("blood.tl.rejectedBy", { facility: inst.shortName })
+    ? t("blood.tl.rejectedBy", { facility: placeName(inst.shortName, locale) })
     : req.status === "expired"
       ? t("blood.tl.expired")
       : req.events.some((e) => e.kind === "cancelled" && e.text.startsWith("Closed by facility"))
@@ -437,7 +437,7 @@ function MapView({
       )}
     >
       <Icon name="phone" size={18} />
-      {t("blood.match.contactFacility", { facility: inst.shortName })}
+      {t("blood.match.contactFacility", { facility: placeName(inst.shortName, locale) })}
     </button>
   );
 
@@ -509,7 +509,7 @@ function MapView({
       case "pending":
         return t("blood.match.pendingBody", {
           id: req.id,
-          facility: inst.shortName,
+          facility: placeName(inst.shortName, locale),
           time: timeLabel(req.createdAt, locale),
         });
       case "searching":
@@ -527,8 +527,12 @@ function MapView({
       case "partial": {
         const n = req.units - p.confirmed;
         return p.confirmed > 1
-          ? t("blood.match.partialBodyMany", { facility: inst.shortName, done: p.confirmed, n })
-          : t("blood.match.partialBody", { facility: inst.shortName, n });
+          ? t("blood.match.partialBodyMany", {
+              facility: placeName(inst.shortName, locale),
+              done: p.confirmed,
+              n,
+            })
+          : t("blood.match.partialBody", { facility: placeName(inst.shortName, locale), n });
       }
       default:
         return t(req.units === 2 ? "blood.match.fulfilledBodyTwo" : "blood.match.fulfilledBody", {
@@ -627,7 +631,10 @@ function MapView({
         </AlertBanner>
       )}
       {fulfilled && (
-        <AlertBanner tone="success" title={t("blood.match.closedBy", { facility: inst.shortName })}>
+        <AlertBanner
+          tone="success"
+          title={t("blood.match.closedBy", { facility: placeName(inst.shortName, locale) })}
+        >
           {t("blood.match.closedByBody")}
         </AlertBanner>
       )}
@@ -658,7 +665,7 @@ function MapView({
     tl.push(
       {
         status: "current",
-        title: t("blood.tl.pendingBy", { facility: inst.shortName }),
+        title: t("blood.tl.pendingBy", { facility: placeName(inst.shortName, locale) }),
         time: t("blood.tl.waiting"),
       },
       { status: "upcoming", title: t("blood.tl.broadcast"), time: t("blood.tl.afterVerification") },
@@ -667,7 +674,11 @@ function MapView({
     );
   } else {
     const vt = verifiedAt ? timeLabel(verifiedAt, locale) : undefined;
-    tl.push({ status: "done", title: t("blood.tl.verifiedBy", { facility: inst.shortName }), time: vt });
+    tl.push({
+      status: "done",
+      title: t("blood.tl.verifiedBy", { facility: placeName(inst.shortName, locale) }),
+      time: vt,
+    });
     if (stage === "searching" || stage === "no_match") {
       tl.push(
         {
@@ -725,8 +736,8 @@ function MapView({
     pulse: stage === "searching",
     zones: showZones ? zones : null,
     zoneLabel: (n: number) => t(n === 1 ? "blood.match.zoneOne" : "blood.match.zone", { n }),
-    label: t("blood.match.mapLabel", { facility: inst.shortName }),
-    pinLabel: inst.name,
+    label: t("blood.match.mapLabel", { facility: placeName(inst.shortName, locale) }),
+    pinLabel: placeName(inst.name, locale),
     controlLabels: {
       group: t("blood.match.mapControls"),
       zoomIn: t("blood.match.zoomIn"),
@@ -764,7 +775,9 @@ function MapView({
                   <h1 className="t-m-label-strong m-0 truncate text-(--ml-text-primary)">
                     {t("blood.match.cardTitle", { id: req.id, what })}
                   </h1>
-                  <p className="t-m-caption m-0 truncate text-(--ml-text-secondary)">{inst.name}</p>
+                  <p className="t-m-caption m-0 truncate text-(--ml-text-secondary)">
+                    {placeName(inst.name, locale)}
+                  </p>
                 </div>
               </div>
             </div>
@@ -839,7 +852,7 @@ function MapView({
               <h1 className="t-d-h2 m-0 text-(--ml-text-primary)">{what}</h1>
               <p className="t-m-caption m-0 text-(--ml-text-secondary)">
                 {t("blood.match.subtitle", {
-                  facility: inst.name,
+                  facility: placeName(inst.name, locale),
                   time: timeLabel(req.neededBy, locale),
                   km: req.radiusKm,
                 })}
@@ -859,12 +872,12 @@ function MapView({
           {contactLink("-mt-(--ml-space-12)")}
           {!fulfilled && <EmergencyNote />}
         </aside>
-        <div className="relative min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
           <MatchMap
             {...mapProps}
             scale={0.9}
             focusY={600 / 952}
-            className="absolute inset-0"
+            className="min-h-0 flex-1"
             controlsClassName="right-(--ml-space-16) top-1/2 -translate-y-[45%]"
             attributionClassName="bottom-[8px] left-[14px]"
           >
