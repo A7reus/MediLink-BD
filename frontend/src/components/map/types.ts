@@ -29,6 +29,8 @@ export type GeoCircle = {
   radiusM: number;
   /** Label on the ring's top edge, e.g. "5 km". */
   label?: string;
+  /** Calm expanding pulse inside the ring (active search). Static under reduced motion. */
+  pulse?: boolean;
 };
 
 /**

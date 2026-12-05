@@ -325,6 +325,14 @@ export function GeoMapClient(props: GeoMapClientProps) {
         interactive: false,
         radius: ring.radiusM,
       }).addTo(group);
+      // Calm "active search" cue: one ring that grows from the centre to the edge and fades.
+      // Static (hidden) under reduced motion via geo-map.css.
+      if (ring.pulse)
+        L.circle(toLatLng(ring.center), {
+          className: "ml-geo-pulse",
+          interactive: false,
+          radius: ring.radiusM,
+        }).addTo(group);
     }
     return () => {
       group.remove();
