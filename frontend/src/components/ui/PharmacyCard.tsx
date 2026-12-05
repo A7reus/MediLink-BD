@@ -55,7 +55,7 @@ export function PharmacyCard({
 }: PharmacyCardProps) {
   const s = STOCK[availability];
   const none = availability === "none";
-  const meta = none ? "text-(--ml-text-disabled)" : "text-(--ml-text-secondary)";
+  const meta = none ? "text-(--ml-text-tertiary)" : "text-(--ml-text-secondary)";
   const metaIcon = none ? "text-(--ml-icon-disabled)" : "text-(--ml-icon-secondary)";
   const body = (
     <>

@@ -107,7 +107,7 @@ export function HomeScreen() {
           <LocationPicker
             area={areaLabel(profile.area, locale)}
             caption={t("shell.locationLabel")}
-            aria-label={`${t("shell.changeLocation")}: ${areaLabel(profile.area, locale)}`}
+            aria-label={`${t("shell.locationLabel")} ${areaLabel(profile.area, locale)}. ${t("shell.changeLocation")}`}
             onClick={shell?.openLocation}
           />
           <span className="min-w-0 flex-1" />
@@ -428,10 +428,10 @@ function WebSearchForm({
       <button
         type="button"
         onClick={onNear}
-        aria-label={`${t("home.near")}: ${t("home.nearValue", { area, km: DEFAULT_RADIUS })}. ${t("shell.changeLocation")}`}
+        aria-label={`${t("home.near")} ${t("home.nearValue", { area, km: DEFAULT_RADIUS })}. ${t("shell.changeLocation")}`}
         className="flex h-full w-[190px] shrink-0 cursor-pointer flex-col items-start justify-center gap-(--ml-space-4) border-r border-(--ml-border-default) px-(--ml-space-16) py-[10px] text-left hover:bg-(--ml-bg-subtle)"
       >
-        <span className="t-d-caption text-(--ml-text-secondary)">{t("home.near")}</span>
+        <span className="t-d-caption text-(--ml-text-secondary)">{t("home.near")}</span>{" "}
         <span className="t-d-body flex items-center gap-(--ml-space-8) whitespace-nowrap text-(--ml-text-primary)">
           <Icon name="location" size={18} className="text-(--ml-icon-brand)" />
           {t("home.nearValue", { area, km: DEFAULT_RADIUS })}

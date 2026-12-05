@@ -58,7 +58,7 @@ async function switchRole(page: Page, from: string, to: string) {
     return;
   }
   if (staff && width < 600) await page.getByRole("button", { name: "Open navigation" }).click();
-  await page.getByRole("button", { name: `Demo role: ${from}. Switch role` }).click();
+  await page.getByRole("button", { name: `Demo · ${from}. Switch role` }).click();
   await page.getByRole("link", { name: to, exact: true }).click();
 }
 
@@ -248,7 +248,7 @@ test.describe("breakpoints", () => {
     const drawer = page.getByRole("dialog", { name: "Navigation" });
     await expect(drawer).toBeVisible();
     await expect(drawer.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    await expect(drawer.getByRole("button", { name: "Demo role: Patient. Switch role" })).toBeVisible();
+    await expect(drawer.getByRole("button", { name: "Demo · Patient. Switch role" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await expect(menu).toBeFocused();

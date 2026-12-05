@@ -122,10 +122,13 @@ function NavLink({
           {count}
         </span>
       )}
+      {/* Expanded: the name comes from the visible label (+ the count for AT), so it always
+          contains the visible text (WCAG 2.5.3). Collapsed: icon only, so aria-label names it. */}
+      {!collapsed && count !== undefined && <span className="sr-only"> ({count})</span>}
     </>
   );
   const common = {
-    "aria-label": collapsed || count !== undefined ? name : undefined,
+    "aria-label": collapsed ? name : undefined,
     title: collapsed ? item.label : undefined,
     className,
     "data-nav-key": item.key,
@@ -180,13 +183,14 @@ export function StaffSidebar({
           <button
             type="button"
             onClick={onSiteClick}
-            aria-label={t("staff.switchSite", { name: data.site.name, detail: data.site.detail })}
             className="flex w-full cursor-pointer items-center gap-(--ml-space-8) rounded-(--ml-radius-sm) border border-(--ml-border-staff) px-[10px] py-(--ml-space-8) text-left hover:bg-(--ml-bg-staff)"
           >
             <Icon name={data.site.icon} size={18} className="text-(--ml-icon-secondary)" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="t-s-table-strong truncate text-(--ml-text-primary)">{data.site.name}</span>
+              <span className="sr-only">, </span>
               <span className="t-s-caption truncate text-(--ml-text-secondary)">{data.site.detail}</span>
+              <span className="sr-only">. {t("staff.switchSiteHint")}</span>
             </span>
             <Icon name="chevron-down" size={14} className="text-(--ml-icon-secondary)" />
           </button>

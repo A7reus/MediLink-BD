@@ -297,7 +297,13 @@ export function AnalyticsScreen() {
       <div className="grid grid-cols-1 items-start gap-(--ml-space-16) xl:grid-cols-[minmax(0,1fr)_360px]">
         <Panel aria-labelledby="an-top">
           <PanelTitle id="an-top" title={t("ph.an.topTitle")} sub={t("ph.an.topSub", { days: period })} />
-          <div className="relative mt-(--ml-space-12) overflow-x-auto rounded-(--ml-radius-sm) border border-(--ml-border-staff)">
+          {/* Scrolls sideways on phones: focusable so keyboard users can scroll it (axe). */}
+          <div
+            role="region"
+            aria-labelledby="an-top"
+            tabIndex={0}
+            className="relative mt-(--ml-space-12) overflow-x-auto rounded-(--ml-radius-sm) border border-(--ml-border-staff)"
+          >
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">{t("ph.an.topTitle")}</caption>
               <thead>

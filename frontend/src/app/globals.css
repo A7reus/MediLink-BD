@@ -525,7 +525,7 @@ body {
 :lang(bn) :is(.t-m-display, .t-d-display) {
   line-height: 48px;
 }
-:where(button, [role="button"], a, input, select, textarea, summary):focus-visible {
+:where(button, [role="button"], a, input, select, textarea, summary, [tabindex="0"]):focus-visible {
   outline: none;
   box-shadow: var(--ml-focus-ring);
 }

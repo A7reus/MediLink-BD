@@ -434,16 +434,12 @@ export function PosScreen() {
                             <span
                               className={cx(
                                 "t-s-table whitespace-nowrap",
-                                dim ? "text-(--ml-text-disabled)" : "text-(--ml-text-primary)",
+                                dim ? "text-(--ml-text-tertiary)" : "text-(--ml-text-primary)",
                               )}
                             >
                               {name}
                             </span>
-                            {r.variant.rx && (
-                              <Pill tone="warning" className={dim ? "opacity-50" : undefined}>
-                                {t("ph.rx")}
-                              </Pill>
-                            )}
+                            {r.variant.rx && <Pill tone="warning">{t("ph.rx")}</Pill>}
                             {r.variant.coldChain && <Pill tone="info">{t("ph.coldChain")}</Pill>}
                           </span>
                           <span className="t-s-caption block text-(--ml-text-secondary)">
@@ -455,7 +451,7 @@ export function PosScreen() {
                         <td
                           className={cx(
                             "t-s-table px-(--ml-space-12) max-xl:hidden",
-                            dim ? "text-(--ml-text-disabled)" : "text-(--ml-text-secondary)",
+                            dim ? "text-(--ml-text-tertiary)" : "text-(--ml-text-secondary)",
                           )}
                         >
                           {unitWord(r, 1)}
@@ -463,7 +459,7 @@ export function PosScreen() {
                         <td
                           className={cx(
                             "t-s-table px-(--ml-space-12) whitespace-nowrap max-xl:hidden",
-                            dim ? "text-(--ml-text-disabled)" : "text-(--ml-text-primary)",
+                            dim ? "text-(--ml-text-tertiary)" : "text-(--ml-text-primary)",
                           )}
                         >
                           {r.batch && r.level.sellableOnHand > 0
@@ -484,7 +480,7 @@ export function PosScreen() {
                             className={cx(
                               "t-s-numeric block",
                               r.out
-                                ? "text-(--ml-text-disabled)"
+                                ? "text-(--ml-text-tertiary)"
                                 : r.low
                                   ? "text-(--ml-status-warning-fg)"
                                   : "text-(--ml-text-primary)",
@@ -498,7 +494,7 @@ export function PosScreen() {
                             </span>
                           )}
                           {r.out ? (
-                            <span className="t-s-caption block text-(--ml-text-disabled)">
+                            <span className="t-s-caption block text-(--ml-text-tertiary)">
                               {t("ph.pos.outOfStock")}
                             </span>
                           ) : (
@@ -512,7 +508,7 @@ export function PosScreen() {
                         <td
                           className={cx(
                             "t-s-numeric px-(--ml-space-12) text-right",
-                            dim ? "text-(--ml-text-disabled)" : "text-(--ml-text-primary)",
+                            dim ? "text-(--ml-text-tertiary)" : "text-(--ml-text-primary)",
                           )}
                         >
                           {money(r.level.price ?? 0)}
