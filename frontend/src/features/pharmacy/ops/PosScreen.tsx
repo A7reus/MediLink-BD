@@ -127,14 +127,14 @@ export function PosScreen() {
   };
 
   /** Barcode simulation: a seeded batch number adds its medicine, or explains why it can't be sold. */
-  const scan = (raw: string): boolean => {
+  const scan = (raw: string): "added" | "blocked" | null => {
     const code = raw.trim().toLowerCase();
-    if (!code || code === "—") return false;
+    if (!code || code === "—") return null;
     const batch = state.batches.find(
       (b) => b.pharmacyId === MY_PHARMACY_ID && b.batchNo.toLowerCase() === code,
     );
     const row = batch && byId.get(batch.variantId);
-    if (!batch || !row) return false;
+    if (!batch || !row) return null;
     const name = medicineName(row.variant, locale);
     let problem: string | null = null;
     if (!isSellable(batch, now))
@@ -147,16 +147,19 @@ export function PosScreen() {
     if (problem) {
       setScanError(problem);
       setNotice(problem);
-    } else add(batch.variantId, "ph.pos.scanned");
-    return true;
+      return "blocked";
+    }
+    add(batch.variantId, "ph.pos.scanned");
+    return "added";
   };
 
   const submitSearch = () => {
     if (!q) return;
-    if (scan(query)) {
-      setQuery("");
-      return;
-    }
+    const scanned = scan(query);
+    // A blocked scan keeps the code selected next to its inline error; the next scan replaces it.
+    if (scanned === "blocked") searchRef.current?.select();
+    if (scanned === "added") setQuery("");
+    if (scanned) return;
     if (picked) {
       add(picked.variant.id);
       setQuery("");
@@ -165,10 +168,9 @@ export function PosScreen() {
   };
 
   const demoScan = () => {
-    if (q && scan(query)) {
-      setQuery("");
-      return;
-    }
+    const typed = q ? scan(query) : null;
+    if (typed === "added") setQuery("");
+    if (typed) return;
     const code = byId.get("paracetamol-500")?.batch?.batchNo;
     if (!code || !scan(code)) add("paracetamol-500", "ph.pos.scanned");
     searchRef.current?.focus();
