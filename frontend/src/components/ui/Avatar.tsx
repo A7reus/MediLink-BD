@@ -4,7 +4,7 @@ import { cx } from "@/lib/cx";
 export type AvatarProps = {
   type?: "initials" | "masked";
   initials: string;
-  /** Accessible name; defaults to the initials. */
+  /** Accessible name; defaults to the initials. Pass "" when a parent already names it. */
   label?: string;
   className?: string;
 };
@@ -14,8 +14,9 @@ export function Avatar({ type = "initials", initials, label, className }: Avatar
   const text = masked ? `${initials.slice(0, 1)}•` : initials;
   return (
     <span
-      role="img"
-      aria-label={label ?? (masked ? "Masked donor" : initials)}
+      role={label === "" ? undefined : "img"}
+      aria-hidden={label === "" ? true : undefined}
+      aria-label={label === "" ? undefined : (label ?? (masked ? "Masked donor" : initials))}
       className={cx(
         "t-m-label-strong inline-flex size-[36px] shrink-0 items-center justify-center rounded-(--ml-radius-full)",
         masked

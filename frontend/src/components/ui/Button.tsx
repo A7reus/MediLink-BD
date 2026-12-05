@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ComponentProps, ReactNode, Ref } from "react";
 import { Icon, type IconName } from "@/components/icons/Icon";
 import { cx } from "@/lib/cx";
 
@@ -133,6 +133,7 @@ export type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "childre
   /** Figma state "Loading": shows the refresh spinner, sets aria-busy and blocks clicks. */
   loading?: boolean;
   fullWidth?: boolean;
+  ref?: Ref<HTMLButtonElement>;
   children?: ReactNode;
 };
 
