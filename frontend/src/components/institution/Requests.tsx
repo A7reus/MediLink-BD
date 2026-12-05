@@ -140,15 +140,15 @@ export function RequestManagement() {
       <section
         aria-labelledby="req-queue-title"
         className={cx(
-          "flex min-w-0 flex-col gap-(--ml-space-16) p-(--ml-space-16) sm:p-(--ml-space-24)",
+          "flex min-w-0 flex-col gap-(--ml-space-16) p-(--ml-space-16) sm:p-(--ml-space-24) sm:px-[20px] sm:pt-(--ml-space-16)",
           selected && "max-lg:hidden",
         )}
       >
         <h2 id="req-queue-title" className="sr-only">
           {t("inst.req.caption")}
         </h2>
-        <div className="flex flex-wrap items-center gap-(--ml-space-8)">
-          <label className="t-s-table relative flex h-[36px] min-w-[170px] flex-1 items-center gap-(--ml-space-8) rounded-(--ml-radius-sm) border border-(--ml-border-strong) bg-(--ml-bg-base) px-(--ml-space-12) focus-within:outline-2 focus-within:outline-(--ml-border-focus) xl:w-[170px] xl:flex-none">
+        <div className="flex flex-wrap items-center gap-(--ml-space-8) xl:flex-nowrap xl:gap-[6px]">
+          <label className="t-s-table relative flex h-[36px] min-w-[170px] flex-1 items-center gap-(--ml-space-8) rounded-(--ml-radius-sm) border border-(--ml-border-strong) bg-(--ml-bg-base) px-(--ml-space-12) focus-within:outline-2 focus-within:outline-(--ml-border-focus) xl:min-w-[120px] xl:gap-[6px] xl:pr-[8px] xl:pl-[10px]">
             <Icon name="search" size={16} className="text-(--ml-icon-secondary)" />
             <span className="sr-only">{t("inst.req.search")}</span>
             <input
@@ -248,7 +248,7 @@ export function RequestManagement() {
       <aside
         aria-label={shown ? shown.id : t("inst.req.selectPrompt")}
         className={cx(
-          "min-w-0 border-(--ml-border-staff) bg-(--ml-bg-base) p-(--ml-space-16) sm:p-(--ml-space-24) lg:border-l",
+          "min-w-0 border-(--ml-border-staff) bg-(--ml-bg-base) p-(--ml-space-16) sm:p-(--ml-space-24) sm:pt-[20px] lg:border-l",
           !selected && "max-lg:hidden",
         )}
       >
@@ -330,13 +330,13 @@ function QueueRow({
               {r.urgency === "urgent" && open && (
                 <Icon
                   name="alert"
-                  size={16}
+                  size={14}
                   label={t("inst.urgent")}
                   className="text-(--ml-status-critical-fg)"
                 />
               )}
             </button>
-            <span className="t-s-table text-(--ml-text-secondary)">
+            <span className="t-s-caption text-(--ml-text-secondary)">
               {componentLabel(r.component, t)} · {unitsLabel(r.units, t)}
             </span>
           </span>
@@ -347,7 +347,7 @@ function QueueRow({
           <span>{dayTime(r.neededBy, now, locale, t)}</span>
           <span
             className={cx(
-              "t-s-table",
+              "t-s-caption",
               urgentToday ? "text-(--ml-status-critical-fg)" : "text-(--ml-text-secondary)",
             )}
           >
@@ -356,7 +356,10 @@ function QueueRow({
         </span>
       </TableCell>
       <TableCell>
-        <StatusBadge tone={s.tone}>{s.label}</StatusBadge>
+        {/* At the 1024 compact breakpoint long statuses wrap instead of being clipped. */}
+        <StatusBadge tone={s.tone} className="max-xl:whitespace-normal">
+          {s.label}
+        </StatusBadge>
       </TableCell>
       <TableCell kind="numeric" className="pl-0 max-xl:hidden">
         {showDash ? "–" : `${formatNumber(p.confirmed, locale)} / ${formatNumber(r.units, locale)}`}
@@ -366,6 +369,10 @@ function QueueRow({
 }
 
 // ---------------------------------------------------------------- detail
+
+/** Figma 27:1271 / 27:1486: 440px staff dialogs with 14/20 body copy. */
+const DIALOG =
+  "w-[440px] [&_h2]:text-[20px] [&_h2]:leading-[28px] [&_.t-d-body]:text-[14px] [&_.t-d-body]:leading-[20px]";
 
 type DialogKind =
   "verify" | "reject" | "cancel" | { confirm: DonorResponse } | { screening: DonorResponse } | null;
@@ -386,7 +393,7 @@ function Section({ title, children, className }: { title: string; children: Reac
 
 function Defs({ items }: { items: [string, ReactNode][] }) {
   return (
-    <dl className="m-0 grid grid-cols-2 gap-x-(--ml-space-16) gap-y-(--ml-space-12)">
+    <dl className="m-0 grid grid-cols-2 gap-x-(--ml-space-16) gap-y-(--ml-space-8)">
       {items.map(([k, v]) => (
         <div key={k} className="flex flex-col gap-[2px]">
           <dt className="t-s-table text-(--ml-text-secondary)">{k}</dt>
@@ -539,13 +546,17 @@ function RequestDetail({
 
   const activity = (
     <Section title={t("inst.req.activity")}>
-      <ul className="m-0 flex list-none flex-col gap-(--ml-space-12) p-0">
-        {[...r.events].reverse().map((e, i) => (
-          <li key={i} className="flex gap-(--ml-space-12)">
-            <span className="t-s-numeric w-[64px] shrink-0 text-(--ml-text-secondary)">{time(e.at)}</span>
-            <span className="t-s-table text-(--ml-text-primary)">{e.text}</span>
-          </li>
-        ))}
+      {/* Figma 27:455 / 27:886 list the three most recent events. */}
+      <ul className="m-0 flex list-none flex-col gap-[10px] p-0">
+        {[...r.events]
+          .reverse()
+          .slice(0, 3)
+          .map((e, i) => (
+            <li key={i} className="flex gap-[10px]">
+              <span className="t-s-numeric w-[56px] shrink-0 text-(--ml-text-secondary)">{time(e.at)}</span>
+              <span className="t-s-table text-(--ml-text-primary)">{e.text}</span>
+            </li>
+          ))}
       </ul>
     </Section>
   );
@@ -553,6 +564,7 @@ function RequestDetail({
   const dialogs = (
     <>
       <ConfirmDialog
+        className={DIALOG}
         open={dialog === "verify"}
         onClose={() => setDialog(null)}
         tone={null}
@@ -583,6 +595,7 @@ function RequestDetail({
         </p>
       </ConfirmDialog>
       <Dialog
+        className={DIALOG}
         open={dialog === "reject"}
         onClose={() => setDialog(null)}
         tone={null}
@@ -634,6 +647,7 @@ function RequestDetail({
         </SelectField>
       </Dialog>
       <ConfirmDialog
+        className={DIALOG}
         open={dialog === "cancel"}
         onClose={() => setDialog(null)}
         tone="critical"
@@ -655,6 +669,7 @@ function RequestDetail({
       </ConfirmDialog>
       {dialog && typeof dialog === "object" && "confirm" in dialog && (
         <ConfirmDialog
+          className={DIALOG}
           open
           onClose={() => setDialog(null)}
           tone={null}
@@ -675,6 +690,7 @@ function RequestDetail({
       )}
       {dialog && typeof dialog === "object" && "screening" in dialog && (
         <Dialog
+          className={DIALOG}
           open
           onClose={() => setDialog(null)}
           tone={null}
@@ -744,7 +760,7 @@ function RequestDetail({
           />
         </Section>
         <Section title={t("inst.req.checklist")}>
-          <fieldset className="m-0 flex flex-col gap-(--ml-space-4) border-0 p-0">
+          <fieldset className="m-0 flex flex-col gap-[10px] border-0 p-0">
             <legend className="sr-only">{t("inst.req.checklist")}</legend>
             {(["inst.req.check1", "inst.req.check2", "inst.req.check3"] as const).map((k, i) => (
               <Checkbox
@@ -843,11 +859,11 @@ function RequestDetail({
         {stats.map(([label, n, meta]) => (
           <div
             key={label}
-            className="flex min-w-0 flex-col rounded-(--ml-radius-sm) border border-(--ml-border-staff) px-[10px] py-(--ml-space-8)"
+            className="flex min-w-0 flex-col rounded-(--ml-radius-sm) border border-(--ml-border-staff) py-(--ml-space-8) pr-[4px] pl-[10px]"
           >
-            <span className="t-s-table whitespace-nowrap text-(--ml-text-secondary)">{label}</span>
+            <span className="t-s-caption truncate text-(--ml-text-secondary)">{label}</span>
             <span className="t-s-numeric-large text-(--ml-text-primary)">{formatNumber(n, locale)}</span>
-            <span className="t-s-caption whitespace-nowrap text-(--ml-text-secondary)">{meta}</span>
+            <span className="t-s-caption truncate text-(--ml-text-secondary)">{meta}</span>
           </div>
         ))}
       </div>

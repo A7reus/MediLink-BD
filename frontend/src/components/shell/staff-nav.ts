@@ -9,6 +9,8 @@ export type StaffNavDef = {
   labelKey: MessageKey;
   href: string;
   icon: IconName;
+  /** Top-bar title when it differs from the nav label (Figma 27:2 "Request management"). */
+  titleKey?: MessageKey;
 };
 
 /** Staff IA (Figma 15:1582). Hrefs carry the static-export trailing slash. */
@@ -29,7 +31,13 @@ export const STAFF_NAV: Record<StaffPortal, StaffNavDef[]> = {
       href: "/institution/inventory/",
       icon: "inventory",
     },
-    { key: "requests", labelKey: "staff.requests", href: "/institution/requests/", icon: "blood" },
+    {
+      key: "requests",
+      labelKey: "staff.requests",
+      titleKey: "inst.req.pageTitle",
+      href: "/institution/requests/",
+      icon: "blood",
+    },
   ],
 };
 
@@ -43,5 +51,6 @@ export function activeStaffNav(portal: StaffPortal, pathname: string | null | un
 /** Top-bar page title (the staff page `<h1>`) derived from the route. */
 export function staffTitleKey(portal: StaffPortal, pathname: string | null | undefined): MessageKey {
   const key = activeStaffNav(portal, pathname);
-  return STAFF_NAV[portal].find((d) => d.key === key)!.labelKey;
+  const def = STAFF_NAV[portal].find((d) => d.key === key)!;
+  return def.titleKey ?? def.labelKey;
 }

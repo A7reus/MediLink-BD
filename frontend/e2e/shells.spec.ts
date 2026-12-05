@@ -33,7 +33,7 @@ const STAFF_ROUTES: Array<[path: string, portal: "pharmacy" | "institution", scr
   ["/pharmacy/analytics/", "pharmacy", "analytics", "Analytics & plan"],
   ["/institution/", "institution", "dashboard", "Dashboard"],
   ["/institution/inventory/", "institution", "inventory", "Blood inventory"],
-  ["/institution/requests/", "institution", "requests", "Requests"],
+  ["/institution/requests/", "institution", "requests", "Request management"],
 ];
 
 /** Collects uncaught errors and console errors (incl. hydration mismatches) for the test. */

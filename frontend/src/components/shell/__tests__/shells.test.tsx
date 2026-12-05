@@ -43,7 +43,7 @@ describe("route → nav mapping", () => {
     expect(activeStaffNav("pharmacy", "/pharmacy/")).toBe("dashboard");
     expect(activeStaffNav("pharmacy", "/pharmacy/orders/")).toBe("orders");
     expect(staffTitleKey("pharmacy", "/pharmacy/analytics/")).toBe("staff.analytics");
-    expect(staffTitleKey("institution", "/institution/requests/")).toBe("staff.requests");
+    expect(staffTitleKey("institution", "/institution/requests/")).toBe("inst.req.pageTitle");
   });
 });
 
@@ -99,7 +99,7 @@ describe("StaffShell", () => {
     const pending = staffNavCounts(useDemoStore.getState().state, "institution").requests;
     const name = pending ? `Requests (${pending})` : "Requests";
     expect(current(name).length).toBeGreaterThan(0);
-    expect(screen.getByRole("heading", { level: 1, name: "Requests" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Request management" })).toBeTruthy();
   });
 });
 
