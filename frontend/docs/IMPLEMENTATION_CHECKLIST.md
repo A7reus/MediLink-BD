@@ -179,14 +179,14 @@ Depends on: F10. Figma: I01 32:5656; I02 33:1466, 33:1586; I03 27:2, 27:1271, 27
 ## F15 · Fidelity polish — `fix/figma-fidelity-final-polish`
 
 - [x] Screenshot comparison of every frame at its Figma viewport (per feature PR; dedicated second pass for U01–U06, PR #11)
-- [ ] Fix deviations; accessibility + responsive sweep
-- [ ] PR merged; branch cleaned
+- [x] Fix deviations; accessibility + responsive sweep (second pass on U07–U10, P01–P06, I01–I03: PRs #17–#21)
+- [x] PR merged; branch cleaned
 
 ## F16 · Delivery docs — `docs/prototype-delivery`
 
 - [x] README run/build/deploy instructions, entry routes, demo scenario guide, reset, browser requirements
 - [x] Coverage report (frame → route → interaction → evidence: `figma-inventory.md`), known limitations (README)
-- [ ] PR merged; branch cleaned
+- [x] PR merged; branch cleaned
 
 ---
 
@@ -208,4 +208,10 @@ Depends on: F10. Figma: I01 32:5656; I02 33:1466, 33:1586; I03 27:2, 27:1271, 27
 | F11 | `feature/donor-profile` | 6 | #12 | lint · types · unit 154 · build · e2e · U09/U10 visual audit (9 frames) | af63e36 | branch + worktree deleted |
 | F07 + F09 | `feature/pharmacy-dashboard-pos-procurement` | 7 | #13 | fmt · lint · types · unit 159 · build · e2e 186 · P01/P02/P05/P06 visual audit | b365087 | branch + worktree deleted |
 | F12 | `feature/institution-portal` | 6 | #14 | fmt · lint · types · unit 163 · build · e2e 193 · I01–I03 visual audit (9 frames) | a549de8 | branch + worktree deleted |
-| F16 | `docs/delivery` | 1 | #15 | docs only; final full validation on main | — | — |
+| F16 | `docs/delivery` | 1 | #15 | docs only; final full validation on main | de4b189 | branch deleted (local + remote) |
+| F16 (README) | `docs/readme-repository-status` | 1 | #16 | docs only | b0691d7 | branch deleted (local + remote) |
+| F15 (donor/profile) | `fix/donor-profile-fidelity-polish` | 3 | #17 | lint · types · unit 163 · build · e2e · U09/U10 polish audit (9 frames) | e55fb95 | branch + worktree deleted |
+| F15 (blood) | `fix/blood-request-fidelity-polish` | 3 | #18 | lint · types · unit 163 · build · e2e · U07/U08 polish audit (17 frames) | 6ae75e8 | branch + worktree deleted |
+| F15 (pharmacy A) | `fix/pharmacy-sales-stock-fidelity-polish` | 5 | #19 | lint · types · unit 163 · build · e2e · P01–P03 polish audit (9 frames) | 982269e | branch + worktree deleted |
+| F15 (institution) | `fix/institution-fidelity-polish` | 4 | #20 | lint · types · unit 163 · build · e2e · I01–I03 polish audit (9 frames) | 4b149f1 | branch + worktree deleted |
+| F15 (pharmacy B) | `fix/pharmacy-ops-fidelity-polish` | 3 | #21 | lint · types · unit 163 · build · e2e · P04–P06 polish audit (11 frames); full suite on main | 61494c6 | branch + worktree deleted |
