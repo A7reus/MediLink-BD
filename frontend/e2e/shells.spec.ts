@@ -24,7 +24,9 @@ const PATIENT_ROUTES: Array<[path: string, screen: string, h1: string | [mobile:
   ["/patient/profile/", "profile", "Profile"],
 ];
 
-const STAFF_ROUTES: Array<[path: string, portal: "pharmacy" | "institution", screen: string, h1: string]> = [
+const STAFF_ROUTES: Array<
+  [path: string, portal: "pharmacy" | "institution", screen: string, h1: string, nav?: string]
+> = [
   ["/pharmacy/", "pharmacy", "dashboard", "Dashboard"],
   ["/pharmacy/pos/", "pharmacy", "pos", "POS terminal"],
   ["/pharmacy/inventory/", "pharmacy", "inventory", "Inventory"],
@@ -33,7 +35,7 @@ const STAFF_ROUTES: Array<[path: string, portal: "pharmacy" | "institution", scr
   ["/pharmacy/analytics/", "pharmacy", "analytics", "Analytics & plan"],
   ["/institution/", "institution", "dashboard", "Dashboard"],
   ["/institution/inventory/", "institution", "inventory", "Blood inventory"],
-  ["/institution/requests/", "institution", "requests", "Requests"],
+  ["/institution/requests/", "institution", "requests", "Request management", "Requests"],
 ];
 
 /** Collects uncaught errors and console errors (incl. hydration mismatches) for the test. */
@@ -85,7 +87,7 @@ test.describe("direct load of every route", () => {
     });
   }
 
-  for (const [path, portal, screen, h1] of STAFF_ROUTES) {
+  for (const [path, portal, screen, h1, nav] of STAFF_ROUTES) {
     test(`${portal} ${path}`, async ({ page }) => {
       const errors = watchErrors(page);
       await page.goto(path);
@@ -100,7 +102,7 @@ test.describe("direct load of every route", () => {
         await expect(sidebar).toBeVisible();
         // P02 POS (24:83) keeps the 64px icon rail at every desktop width.
         expect((await sidebar.boundingBox())?.width).toBe(path === "/pharmacy/pos/" ? 64 : 232);
-        await expect(sidebar.getByRole("link", { name: new RegExp(`^${h1}`) })).toHaveAttribute(
+        await expect(sidebar.getByRole("link", { name: new RegExp(`^${nav ?? h1}`) })).toHaveAttribute(
           "aria-current",
           "page",
         );

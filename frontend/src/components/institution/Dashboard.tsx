@@ -122,10 +122,10 @@ export function InstitutionDashboard() {
   const firstPending = view.pending[0];
 
   return (
-    <StaffPage>
+    <StaffPage className="sm:pt-[20px]">
       <div data-testid="screen-institution-dashboard" className="flex flex-col gap-(--ml-space-16)">
         <div className="flex flex-wrap items-start justify-between gap-(--ml-space-12)">
-          <div className="flex flex-col gap-(--ml-space-4)">
+          <div className="flex flex-col">
             <h2 className="t-s-page-title m-0 text-(--ml-text-primary)">
               {t("inst.dash.title", { name: inst?.shortName ?? "" })}
             </h2>
@@ -133,7 +133,7 @@ export function InstitutionDashboard() {
               {t("inst.dash.subtitle", { date: longDate(now, locale) })}
             </p>
           </div>
-          <DemoTag label={t("inst.dash.seeded")} />
+          <DemoTag label={t("inst.dash.seeded")} className="sm:mt-[10px]" />
         </div>
 
         <div className="grid grid-cols-2 gap-(--ml-space-12) sm:gap-(--ml-space-16) lg:grid-cols-3 xl:grid-cols-5">
@@ -213,13 +213,13 @@ export function InstitutionDashboard() {
                               {r.urgency === "urgent" && (
                                 <Icon
                                   name="alert"
-                                  size={16}
+                                  size={14}
                                   label={t("inst.urgent")}
                                   className="text-(--ml-status-critical-fg)"
                                 />
                               )}
                             </span>
-                            <span className="t-s-table text-(--ml-text-secondary)">
+                            <span className="t-s-caption text-(--ml-text-secondary)">
                               {componentLabel(r.component, t)} · {unitsLabel(r.units, t)}
                             </span>
                           </span>
@@ -348,7 +348,7 @@ export function InstitutionDashboard() {
                     ["inst.dash.serviceMedian", t("inst.dash.serviceMedianValue", { n: 6 }), true],
                   ] as const
                 ).map(([k, v, mono]) => (
-                  <div key={k} className="flex items-center justify-between py-[8px]">
+                  <div key={k} className="flex items-center justify-between py-[6px]">
                     <dt className="t-s-table text-(--ml-text-secondary)">{t(k)}</dt>
                     <dd
                       className={cx(

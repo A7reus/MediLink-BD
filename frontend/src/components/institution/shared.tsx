@@ -87,9 +87,17 @@ export function requestStatus(
   }
 }
 
-export function StatusBadge({ tone, children }: { tone: BadgeTone; children: ReactNode }) {
+export function StatusBadge({
+  tone,
+  children,
+  className,
+}: {
+  tone: BadgeTone;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <Badge tone={tone} showIcon={false} className="t-s-table">
+    <Badge tone={tone} showIcon={false} className={cx("t-s-caption", className)}>
       {children}
     </Badge>
   );
@@ -104,7 +112,8 @@ const FLAG_TONE: Record<StockFlag, BadgeTone | null> = {
 };
 
 export function FlagBadge({ flag, t, short }: { flag: StockFlag; t: TFunction; short?: boolean }) {
-  const tone = FLAG_TONE[flag];
+  // Dashboard summary pills (short) are all amber in Figma 32:5656, incl. "None".
+  const tone = short && FLAG_TONE[flag] ? "warning" : FLAG_TONE[flag];
   const key: MessageKey =
     flag === "none" && short
       ? "inst.flag.noneShort"
@@ -126,15 +135,15 @@ export function FilterSelect({
   return (
     <label
       className={cx(
-        "t-s-table relative inline-flex h-[36px] shrink-0 cursor-pointer items-center gap-[6px] rounded-(--ml-radius-sm) border border-(--ml-border-strong) bg-(--ml-bg-base) pl-(--ml-space-12) text-(--ml-text-primary) focus-within:outline-2 focus-within:outline-(--ml-border-focus) hover:bg-(--ml-bg-subtle)",
+        "t-s-table relative inline-flex h-[44px] shrink-0 cursor-pointer items-center gap-[4px] rounded-(--ml-radius-sm) border border-(--ml-border-strong) bg-(--ml-bg-base) pl-[10px] text-(--ml-text-primary) focus-within:outline-2 focus-within:outline-(--ml-border-focus) hover:bg-(--ml-bg-subtle) sm:h-[36px]",
         className,
       )}
     >
-      <Icon name={icon} size={16} className="text-(--ml-icon-secondary)" />
+      <Icon name={icon} size={16} className="mr-[2px] text-(--ml-icon-secondary)" />
       <span>{label}:</span>
       <select
         {...select}
-        className="t-s-table [field-sizing:content] h-full cursor-pointer appearance-none bg-transparent pr-(--ml-space-12) text-(--ml-text-primary) outline-none"
+        className="t-s-table [field-sizing:content] h-full cursor-pointer appearance-none bg-transparent py-0 pr-[10px] pl-0 text-(--ml-text-primary) outline-none"
       >
         {children}
       </select>

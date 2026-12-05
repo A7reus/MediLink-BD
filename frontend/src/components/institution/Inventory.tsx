@@ -97,7 +97,11 @@ function stockBanner(state: DemoState, rows: BloodStock[], now: number, t: TFunc
             : t("inst.inv.byDate", { date: shortDate(need.neededBy, "en") }),
     });
   }
-  return { title, body };
+  // Figma 33:1466 highlights the stock line the banner's request needs.
+  const needLine = need
+    ? rows.find((s) => s.group === need.group && s.component === need.component)?.id
+    : undefined;
+  return { title, body, needLine };
 }
 
 export function BloodInventory() {
@@ -149,18 +153,18 @@ export function BloodInventory() {
   }
 
   const chip = (n: number, key: MessageKey) => (
-    <span className="t-s-table inline-flex h-[34px] items-center gap-[6px] rounded-(--ml-radius-sm) border border-(--ml-border-staff) bg-(--ml-bg-base) px-(--ml-space-12) text-(--ml-text-secondary)">
+    <span className="t-s-caption inline-flex h-[34px] items-center gap-[6px] rounded-(--ml-radius-sm) border border-(--ml-border-staff) bg-(--ml-bg-base) px-(--ml-space-12) text-(--ml-text-secondary)">
       <span className="t-s-numeric text-(--ml-text-primary)">{formatNumber(n, locale)}</span>
       {t(key)}
     </span>
   );
 
   return (
-    <StaffPage>
+    <StaffPage className="sm:px-[20px] sm:pt-(--ml-space-16)">
       <div data-testid="screen-institution-inventory" className="flex flex-col gap-(--ml-space-12)">
         <h2 className="sr-only">{t("inst.inv.caption")}</h2>
         {banner && (
-          <AlertBanner tone="warning" title={banner.title} className="mb-(--ml-space-4) py-(--ml-space-16)">
+          <AlertBanner tone="warning" title={banner.title} className="mb-(--ml-space-4) py-(--ml-space-12)">
             {banner.body}
           </AlertBanner>
         )}
@@ -207,14 +211,14 @@ export function BloodInventory() {
             variant="secondary"
             size="compact"
             icon="arrow-right"
-            className="h-[36px]"
+            className="h-[44px] sm:h-[36px]"
           >
             {t("inst.inv.openRequests")}
           </ButtonLink>
           <Button
             size="compact"
             icon="plus"
-            className="h-[36px]"
+            className="h-[44px] sm:h-[36px]"
             onClick={() => setDrawer({ stockId: (rows[0] ?? all[0]).id, pickLine: true, kind: "add" })}
           >
             {t("inst.inv.addUnits")}
@@ -233,15 +237,23 @@ export function BloodInventory() {
           <Table caption={t("inst.inv.caption")} className="relative">
             <thead>
               <tr>
-                <TableHeaderCell className="w-[70px]">{t("inst.inv.colGroup")}</TableHeaderCell>
+                <TableHeaderCell className="w-[80px] pl-[10px]">{t("inst.inv.colGroup")}</TableHeaderCell>
                 <TableHeaderCell>{t("inst.inv.colComponent")}</TableHeaderCell>
-                <TableHeaderCell align="right">{t("inst.inv.colAvailable")}</TableHeaderCell>
-                <TableHeaderCell align="right">{t("inst.inv.colReserved")}</TableHeaderCell>
-                <TableHeaderCell align="right">{t("inst.inv.colPending")}</TableHeaderCell>
-                <TableHeaderCell align="right">{t("inst.inv.colExpiring")}</TableHeaderCell>
-                <TableHeaderCell className="pl-(--ml-space-24)">{t("inst.inv.colStatus")}</TableHeaderCell>
-                <TableHeaderCell>{t("inst.inv.colUpdated")}</TableHeaderCell>
-                <TableHeaderCell>
+                <TableHeaderCell align="right" className="w-[100px]">
+                  {t("inst.inv.colAvailable")}
+                </TableHeaderCell>
+                <TableHeaderCell align="right" className="w-[90px]">
+                  {t("inst.inv.colReserved")}
+                </TableHeaderCell>
+                <TableHeaderCell align="right" className="w-[140px]">
+                  {t("inst.inv.colPending")}
+                </TableHeaderCell>
+                <TableHeaderCell align="right" className="w-[110px]">
+                  {t("inst.inv.colExpiring")}
+                </TableHeaderCell>
+                <TableHeaderCell className="w-[130px] pl-[20px]">{t("inst.inv.colStatus")}</TableHeaderCell>
+                <TableHeaderCell className="w-[120px]">{t("inst.inv.colUpdated")}</TableHeaderCell>
+                <TableHeaderCell className="w-[96px]">
                   <span className="sr-only">{t("inst.inv.colActions")}</span>
                 </TableHeaderCell>
               </tr>
@@ -257,9 +269,11 @@ export function BloodInventory() {
                   <tr
                     key={s.id}
                     data-testid={`stock-${s.group}-${s.component}`}
-                    className="hover:bg-(--ml-bg-subtle)"
+                    className={cx(
+                      s.id === banner?.needLine ? "bg-(--ml-bg-brand-faint)" : "hover:bg-(--ml-bg-subtle)",
+                    )}
                   >
-                    <TableCell className="h-[45px]">
+                    <TableCell className="h-[45px] pl-[10px]">
                       <GroupTile group={s.group} />
                     </TableCell>
                     <TableCell rowHeader kind="text">
@@ -279,7 +293,7 @@ export function BloodInventory() {
                     >
                       {formatNumber(s.expiringSoon, locale)}
                     </TableCell>
-                    <TableCell className="pl-(--ml-space-24)">
+                    <TableCell className="pl-[20px]">
                       <FlagBadge flag={flag} t={t} />
                     </TableCell>
                     <TableCell kind="muted">{updatedLabel(s.updatedAt, now, locale, t)}</TableCell>
@@ -288,7 +302,7 @@ export function BloodInventory() {
                         type="button"
                         aria-label={t("inst.inv.adjustLabel", name)}
                         onClick={() => setDrawer({ stockId: s.id })}
-                        className="t-s-button cursor-pointer rounded-(--ml-radius-sm) px-(--ml-space-8) py-[6px] text-(--ml-text-brand) hover:bg-(--ml-bg-brand-faint)"
+                        className="t-s-button min-h-[44px] cursor-pointer rounded-(--ml-radius-sm) px-(--ml-space-8) py-[6px] text-(--ml-text-brand) hover:bg-(--ml-bg-brand-faint) sm:min-h-0"
                       >
                         {t("inst.inv.adjust")}
                       </button>
@@ -463,11 +477,11 @@ function AdjustDrawer({
           e.preventDefault();
           void submit();
         }}
-        className="flex min-h-full flex-col gap-(--ml-space-16) p-(--ml-space-24)"
+        className="flex min-h-full flex-col gap-(--ml-space-16) p-(--ml-space-24) sm:pt-[20px] sm:[--ml-control-height:36px] sm:[--ml-control-pad-x:12px] sm:[--ml-control-radius:6px]"
         data-testid="adjust-drawer"
       >
         <div className="flex items-start gap-(--ml-space-12)">
-          <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+          <div className="flex min-w-0 flex-1 flex-col">
             <h3
               ref={titleRef}
               tabIndex={-1}
@@ -505,9 +519,9 @@ function AdjustDrawer({
           ).map(([k, v]) => (
             <div
               key={k}
-              className="flex flex-col gap-[2px] rounded-(--ml-radius-sm) bg-(--ml-bg-subtle) px-(--ml-space-12) py-(--ml-space-12)"
+              className="flex min-w-0 flex-col rounded-(--ml-radius-sm) bg-(--ml-bg-subtle) py-(--ml-space-8) pr-[4px] pl-[10px]"
             >
-              <span className="t-s-caption text-(--ml-text-secondary)">{t(k)}</span>
+              <span className="t-s-caption truncate text-(--ml-text-secondary)">{t(k)}</span>
               <span className="t-s-numeric-large text-(--ml-text-primary)">{formatNumber(v, locale)}</span>
             </div>
           ))}
