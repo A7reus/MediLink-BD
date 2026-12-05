@@ -35,8 +35,11 @@ export function useSlidingIndicator(
       const c = container.getBoundingClientRect();
       const b = box.getBoundingClientRect();
       if (b.width === 0 && b.height === 0) return; // hidden (e.g. display:none breakpoint)
-      const x = b.left - c.left - container.clientLeft + container.scrollLeft;
-      const y = b.top - c.top - container.clientTop + container.scrollTop;
+      // Snap to device pixels so the indicator's edges stay as crisp as the static fill.
+      const dpr = window.devicePixelRatio || 1;
+      const snap = (v: number) => Math.round(v * dpr) / dpr;
+      const x = snap(b.left - c.left - container.clientLeft + container.scrollLeft);
+      const y = snap(b.top - c.top - container.clientTop + container.scrollTop);
       indicator.style.width = `${b.width}px`;
       indicator.style.height = `${b.height}px`;
       indicator.style.transform = `translate3d(${x}px, ${y}px, 0)`;
