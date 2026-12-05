@@ -13,6 +13,7 @@ import { useDemoState } from "@/store/demo-store";
 import { useRoleMemory } from "./role-memory";
 import { LocationSheet, NotificationsSheet } from "./PatientSheets";
 import { RouteAnnouncer } from "./RouteAnnouncer";
+import { RouteTransition } from "./RouteTransition";
 
 type PatientShellApi = {
   /** Role switcher targets (last visited route per portal). */
@@ -99,7 +100,7 @@ export function PatientShell({ children }: { children: ReactNode }) {
             tabBarHidden ? "pb-(--ml-safe-area-bottom)" : "pb-[calc(79px+var(--ml-safe-area-bottom))]",
           )}
         >
-          {children}
+          <RouteTransition variant="patient">{children}</RouteTransition>
         </main>
         {!tabBarHidden && <TabBar active={active} items={items} />}
         <div className="fixed bottom-(--ml-space-24) left-(--ml-space-24) z-30 hidden lg:block">
