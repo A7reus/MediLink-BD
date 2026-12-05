@@ -7,15 +7,21 @@ import { activePatientNav, normalizePath, patientNavItems } from "@/components/u
 import { TabBar } from "@/components/ui/TabBar";
 import { WebHeader } from "@/components/ui/WebHeader";
 import { useLocale, useSetLocale, useT } from "@/i18n";
+import { areaLabel } from "@/i18n/medicine";
 import { cx } from "@/lib/cx";
 import { useDemoState } from "@/store/demo-store";
 import { useRoleMemory } from "./role-memory";
+import { LocationSheet, NotificationsSheet } from "./PatientSheets";
 import { RouteAnnouncer } from "./RouteAnnouncer";
 
 type PatientShellApi = {
   /** Role switcher targets (last visited route per portal). */
   roleHrefs: ReturnType<typeof useRoleMemory>;
   setTabBarHidden: (hidden: boolean) => void;
+  /** Opens the area chooser (location picker on home, search and the header). */
+  openLocation: () => void;
+  /** Opens the notifications sheet (bell on home and the header). */
+  openNotifications: () => void;
 };
 
 const PatientShellContext = createContext<PatientShellApi | null>(null);
@@ -51,11 +57,22 @@ export function PatientShell({ children }: { children: ReactNode }) {
   const setLocale = useSetLocale();
   const { profile } = useDemoState();
   const [tabBarHidden, setTabBarHidden] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
   const roleHrefs = useRoleMemory("patient", pathname);
   const active = activePatientNav(pathname);
   const items = patientNavItems(t);
   const donorActive = normalizePath(pathname) === "/patient/donor";
-  const api = useMemo<PatientShellApi>(() => ({ roleHrefs, setTabBarHidden }), [roleHrefs]);
+  const api = useMemo<PatientShellApi>(
+    () => ({
+      roleHrefs,
+      setTabBarHidden,
+      openLocation: () => setLocationOpen(true),
+      openNotifications: () => setNotificationsOpen(true),
+    }),
+    [roleHrefs],
+  );
 
   return (
     <PatientShellContext.Provider value={api}>
@@ -63,7 +80,9 @@ export function PatientShell({ children }: { children: ReactNode }) {
         <WebHeader
           active={donorActive ? null : active}
           items={items}
-          area={profile.area}
+          area={areaLabel(profile.area, locale)}
+          onLocationClick={api.openLocation}
+          onNotifications={api.openNotifications}
           donorModeActive={donorActive}
           lang={locale}
           onLangChange={setLocale}
@@ -87,6 +106,15 @@ export function PatientShell({ children }: { children: ReactNode }) {
           <DemoRoleSwitcher role="patient" size="full" hrefs={roleHrefs} />
         </div>
         <RouteAnnouncer />
+        <LocationSheet
+          open={locationOpen}
+          onClose={() => setLocationOpen(false)}
+          onChanged={(area) => setAnnouncement(t("location.changed", { area: areaLabel(area, locale) }))}
+        />
+        <NotificationsSheet open={notificationsOpen} onClose={() => setNotificationsOpen(false)} />
+        <div role="status" aria-live="polite" className="sr-only" data-testid="patient-announcer">
+          {announcement}
+        </div>
       </div>
     </PatientShellContext.Provider>
   );

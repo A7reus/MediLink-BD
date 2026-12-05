@@ -158,6 +158,43 @@ describe("QuantityStepper", () => {
       true,
     );
   });
+
+  it("can keep an invalid entry after blur and report validity (U02 28:1386)", async () => {
+    const validity = vi.fn();
+    function Controlled() {
+      const [q, setQ] = useState(20);
+      return <QuantityStepper value={q} onChange={setQ} unit="tablets" onValidityChange={validity} />;
+    }
+    render(<Controlled />);
+    const input = screen.getByRole("spinbutton", { name: "Quantity (tablets)" });
+    await userEvent.clear(input);
+    await userEvent.type(input, "0");
+    await userEvent.tab();
+    expect((input as HTMLInputElement).value).toBe("0");
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(validity).toHaveBeenLastCalledWith(false);
+    await userEvent.click(screen.getByRole("button", { name: "Increase quantity" }));
+    expect((input as HTMLInputElement).value).toBe("1");
+    expect(validity).toHaveBeenLastCalledWith(true);
+  });
+
+  it("shows and accepts Bangla digits", async () => {
+    function Bn() {
+      const [q, setQ] = useState(20);
+      return (
+        <>
+          <QuantityStepper value={q} onChange={setQ} unit="ট্যাবলেট" locale="bn" />
+          <output data-testid="bn-value">{q}</output>
+        </>
+      );
+    }
+    render(<Bn />);
+    const input = screen.getByRole("spinbutton") as HTMLInputElement;
+    expect(input.value).toBe("২০");
+    await userEvent.clear(input);
+    await userEvent.type(input, "১৫");
+    expect(screen.getByTestId("bn-value").textContent).toBe("15");
+  });
 });
 
 describe("Field", () => {

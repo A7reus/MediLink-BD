@@ -14,10 +14,21 @@ export type RadiusSliderProps = {
   value: RadiusKm;
   onChange: (km: RadiusKm) => void;
   label?: string;
+  /** Value label, e.g. "5 km" / "৫ কিমি". */
+  formatKm?: (km: number) => string;
+  /** Bare stop number, e.g. "5" / "৫". */
+  formatNumber?: (n: number) => string;
   className?: string;
 };
 
-export function RadiusSlider({ value, onChange, label = "Search radius", className }: RadiusSliderProps) {
+export function RadiusSlider({
+  value,
+  onChange,
+  label = "Search radius",
+  formatKm = (km) => `${km} km`,
+  formatNumber = String,
+  className,
+}: RadiusSliderProps) {
   const id = useId();
   const index = Math.max(0, RADIUS_STOPS.indexOf(value));
   const pct = (index / (RADIUS_STOPS.length - 1)) * 100;
@@ -28,7 +39,7 @@ export function RadiusSlider({ value, onChange, label = "Search radius", classNa
           {label}
         </label>
         <span className="t-m-label-strong text-(--ml-text-brand)" aria-hidden>
-          {value} km
+          {formatKm(value)}
         </span>
       </div>
       <div className="relative h-[24px] w-full">
@@ -39,7 +50,7 @@ export function RadiusSlider({ value, onChange, label = "Search radius", classNa
           max={RADIUS_STOPS.length - 1}
           step={1}
           value={index}
-          aria-valuetext={`${value} km`}
+          aria-valuetext={formatKm(value)}
           onChange={(e) => onChange(RADIUS_STOPS[Number(e.target.value)] ?? value)}
           className="peer absolute inset-0 z-10 m-0 size-full cursor-pointer appearance-none opacity-0"
         />
@@ -63,7 +74,7 @@ export function RadiusSlider({ value, onChange, label = "Search radius", classNa
         aria-hidden
       >
         {RADIUS_STOPS.map((km, i) => (
-          <span key={km}>{i === RADIUS_STOPS.length - 1 ? `${km} km` : km}</span>
+          <span key={km}>{i === RADIUS_STOPS.length - 1 ? formatKm(km) : formatNumber(km)}</span>
         ))}
       </div>
     </div>
