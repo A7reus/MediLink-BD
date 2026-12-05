@@ -40,7 +40,7 @@ import {
   UnitsBar,
 } from "./BloodParts";
 import { groupLabel, requestWhat, timeLabel, whenLabel, placeName } from "./format";
-import { MatchMap } from "./MatchMap";
+import { MatchMap, ZONE_OFFSET_WEB } from "./MatchMap";
 
 const MAP_STAGES: MatchStage[] = ["pending", "searching", "no_match", "accepted", "partial", "fulfilled"];
 const SHOWN_RESPONSES: DonorResponse["status"][] = ["accepted", "scheduled", "donated"];
@@ -213,7 +213,8 @@ function ClosedView({ req, inst }: { req: BloodRequest; inst: Institution }) {
         className="flex flex-col gap-(--ml-space-16) lg:max-w-[560px]"
       >
         <PatientPageHeader title={req.id} backHref={BLOOD_HOME} className="pb-0" />
-        <div>
+        {/* 35:1524 / 35:1589: the status tag sits 12 px under the app bar, 14 px above the card. */}
+        <div className="-mt-[6px] -mb-[2px]">
           <Badge tone={badge.tone} showIcon={false}>
             {t(badge.key)}
           </Badge>
@@ -290,7 +291,7 @@ function Stepper({ stage, scheduled }: { stage: MatchStage; scheduled: number })
         <li
           key={k}
           aria-current={i === current ? "step" : undefined}
-          className="flex min-w-0 flex-col gap-(--ml-space-8)"
+          className="flex min-w-0 flex-col gap-[6px]"
         >
           <span
             aria-hidden
@@ -301,7 +302,7 @@ function Stepper({ stage, scheduled }: { stage: MatchStage; scheduled: number })
           />
           <span
             className={cx(
-              "t-m-caption truncate text-center",
+              "t-m-caption truncate",
               i === current ? "t-m-caption-strong text-(--ml-text-primary)" : "text-(--ml-text-secondary)",
             )}
           >
@@ -386,7 +387,10 @@ function MapView({
   const router = useRouter();
   const actions = useActions(req);
   const p = progress(state, req.id);
-  const responses = responsesFor(state, req.id).filter((r) => SHOWN_RESPONSES.includes(r.status));
+  // Chronological, as in Figma (22:1185 / 23:1444: #D01 before #D02).
+  const responses = responsesFor(state, req.id)
+    .filter((r) => SHOWN_RESPONSES.includes(r.status))
+    .sort((a, b) => a.respondedAt - b.respondedAt);
   const zones = donorZones(state, req);
   const wider = nextRadius(req.radiusKm);
   const what = requestWhat(req, locale);
@@ -436,7 +440,7 @@ function MapView({
         className,
       )}
     >
-      <Icon name="phone" size={18} />
+      <Icon name="phone" size={16} />
       {t("blood.match.contactFacility", { facility: placeName(inst.shortName, locale) })}
     </button>
   );
@@ -458,7 +462,7 @@ function MapView({
 
   const tiles =
     stage === "searching" ? (
-      <div className="flex gap-(--ml-space-8)">
+      <div className="flex items-start gap-(--ml-space-8)">
         <StatTile
           testId="tile-notified"
           value={`~${formatNumber(req.notified, locale)}`}
@@ -476,7 +480,7 @@ function MapView({
         />
       </div>
     ) : stage === "accepted" ? (
-      <div className="flex gap-(--ml-space-8)">
+      <div className="flex items-start gap-(--ml-space-8)">
         <StatTile
           testId="tile-notified"
           value={`~${formatNumber(req.notified, locale)}`}
@@ -494,7 +498,7 @@ function MapView({
         />
       </div>
     ) : fulfilled ? (
-      <div className="hidden gap-(--ml-space-8) lg:flex">
+      <div className="hidden items-start gap-(--ml-space-8) lg:flex">
         <StatTile value={formatNumber(acceptedCount, locale)} label={t("blood.match.acceptedLabel")} />
         <StatTile
           value={`${formatNumber(p.confirmed, locale)} / ${formatNumber(req.units, locale)}`}
@@ -558,7 +562,7 @@ function MapView({
     switch (stage) {
       case "pending":
         return (
-          <div className="flex items-center gap-(--ml-space-8) lg:gap-(--ml-space-16)">
+          <div className="flex flex-wrap items-center gap-(--ml-space-8) lg:gap-(--ml-space-16)">
             <Button variant="secondary" className="flex-1 lg:flex-none" onClick={actions.askCancel}>
               {t("blood.match.cancel")}
             </Button>
@@ -575,7 +579,7 @@ function MapView({
       case "searching":
       case "accepted":
         return (
-          <div className="flex items-center gap-(--ml-space-8) lg:gap-(--ml-space-16)">
+          <div className="flex flex-wrap items-center gap-(--ml-space-8) lg:gap-(--ml-space-16)">
             {expandBtn("secondary", "flex-1 lg:flex-none")}
             <Button variant="quiet" className="flex-1 lg:flex-none" onClick={actions.askCancel}>
               {t("blood.match.cancel")}
@@ -591,7 +595,7 @@ function MapView({
       case "no_match":
         return (
           <div className="flex flex-col gap-(--ml-space-8)">
-            <div className="flex items-center gap-(--ml-space-8)">
+            <div className="flex flex-wrap items-center gap-(--ml-space-8)">
               {expandBtn("primary", "flex-1")}
               <Button
                 variant="secondary"
@@ -761,7 +765,7 @@ function MapView({
             controlsClassName="top-[189px] right-[17px]"
             attributionClassName="bottom-[98px]"
           >
-            <div className="absolute inset-x-(--ml-space-12) top-[calc(var(--ml-safe-area-top)+24px)] flex items-center gap-(--ml-space-8)">
+            <div className="absolute inset-x-(--ml-space-12) top-(--ml-safe-area-top) flex items-center gap-(--ml-space-8)">
               <IconButton
                 icon="back"
                 label={t("shell.back")}
@@ -793,7 +797,7 @@ function MapView({
             <h2 id="match-stage-title" data-testid="match-stage-title" className={cx("t-m-h2", titleCls)}>
               {title}
             </h2>
-            <p className="t-m-label m-0 text-(--ml-text-secondary)">{body}</p>
+            <p className="t-m-caption m-0 text-(--ml-text-secondary)">{body}</p>
           </div>
           {banners}
           {tiles}
@@ -838,7 +842,7 @@ function MapView({
 
       {/* ---------------------------------------------------- web (23:749 / 23:981 / 23:1227 / 23:1444) */}
       <div className="hidden lg:fixed lg:inset-x-0 lg:top-[72px] lg:bottom-0 lg:flex">
-        <aside className="flex w-[480px] shrink-0 flex-col gap-(--ml-space-24) overflow-y-auto border-r border-(--ml-border-default) bg-(--ml-bg-base) px-(--ml-space-32) pt-(--ml-space-24) pb-[96px]">
+        <aside className="flex w-[480px] shrink-0 flex-col gap-(--ml-space-20) overflow-y-auto border-r border-(--ml-border-default) bg-(--ml-bg-base) px-(--ml-space-32) pt-(--ml-space-24) pb-[96px]">
           <Breadcrumbs
             items={[
               { label: t("blood.match.crumbBlood"), href: BLOOD_HOME },
@@ -846,7 +850,7 @@ function MapView({
               { label: req.id },
             ]}
           />
-          <div className="flex items-start gap-(--ml-space-12)">
+          <div className="flex items-center gap-[14px]">
             <GroupTile group={req.group} size={56} />
             <div className="min-w-0 flex-1">
               <h1 className="t-d-h2 m-0 text-(--ml-text-primary)">{what}</h1>
@@ -858,7 +862,7 @@ function MapView({
                 })}
               </p>
             </div>
-            <Badge tone={badge.tone} icon={badge.icon} showIcon={Boolean(badge.icon)} className="mt-[16px]">
+            <Badge tone={badge.tone} icon={badge.icon} showIcon={Boolean(badge.icon)} className="shrink-0">
               {badge.text}
             </Badge>
           </div>
@@ -868,13 +872,15 @@ function MapView({
           {cards}
           {stage === "pending" && demoVerify}
           {actionRow(true)}
-          {contactLink("-mt-(--ml-space-12)")}
+          {contactLink("-my-(--ml-space-12)")}
           {!fulfilled && <EmergencyNote />}
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <MatchMap
             {...mapProps}
             scale={0.9}
+            zoneOffsets={ZONE_OFFSET_WEB}
+            dimmed={fulfilled}
             focusY={600 / 952}
             className="min-h-0 flex-1"
             controlsClassName="right-(--ml-space-16) top-1/2 -translate-y-[45%]"

@@ -53,7 +53,8 @@ export function BloodGroupCell({
         className,
       )}
     >
-      {group}
+      {/* Figma sets negatives with a typographic minus ("A−"); the value stays "A-". */}
+      {group.replace(/-$/, "\u2212")}
     </button>
   );
 }

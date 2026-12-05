@@ -9,13 +9,20 @@ import { cx } from "@/lib/cx";
 import { centerOn, MAP_SRC, PX_PER_KM, toScreen, type Point, type Size } from "../discovery/map-geo";
 
 /**
- * Approximate zone centres around the facility, in source-image px (from the Figma crops of
- * 22:841 / 23:749). Zones are aggregate areas — never individual donor positions.
+ * Approximate zone centres around the facility, in source-image px, measured from the Figma
+ * crops (mobile 22:841 at 0.75, web 23:749 at 0.9 — the two layouts place the zones slightly
+ * differently). Zones are aggregate areas — never individual donor positions.
  */
-const ZONE_OFFSET: Record<Donor["zone"], Point> = {
-  north: { x: -115, y: -110 },
-  east: { x: 148, y: -55 },
-  south: { x: 46, y: 162 },
+export const ZONE_OFFSET_MOBILE: Record<Donor["zone"], Point> = {
+  north: { x: -113, y: -107 },
+  east: { x: 137, y: -49 },
+  south: { x: 48, y: 144 },
+  west: { x: -165, y: 45 },
+};
+export const ZONE_OFFSET_WEB: Record<Donor["zone"], Point> = {
+  north: { x: -122, y: -134 },
+  east: { x: 156, y: -68 },
+  south: { x: 44, y: 177 },
   west: { x: -165, y: 45 },
 };
 const zoneSize = (n: number) => Math.min(150, 93 + (n - 1) * 18);
@@ -31,6 +38,8 @@ export function MatchMap({
   pulse,
   zones,
   zoneLabel,
+  zoneOffsets = ZONE_OFFSET_MOBILE,
+  dimmed = false,
   label,
   pinLabel,
   controlLabels,
@@ -49,6 +58,10 @@ export function MatchMap({
   pulse: boolean;
   zones: Record<Donor["zone"], number> | null;
   zoneLabel: (n: number) => string;
+  /** Zone centres relative to the facility (source px). */
+  zoneOffsets?: Record<Donor["zone"], Point>;
+  /** Washes the map out once the request is closed (web 23:1444). */
+  dimmed?: boolean;
   label: string;
   pinLabel: string;
   controlLabels: { group: string; zoomIn: string; zoomOut: string; recenter: string };
@@ -104,6 +117,9 @@ export function MatchMap({
               transform: `translate(${view.x}px, ${view.y}px)`,
             }}
           />
+          {dimmed && (
+            <span aria-hidden className="pointer-events-none absolute inset-0 bg-(--ml-bg-base)/45" />
+          )}
           {ringKm !== null && (
             <div className="pointer-events-none absolute" style={place(center)} data-testid="match-ring">
               <RadiusRing label={ringLabel ?? `${ringKm} km`} size={2 * ringKm * PX_PER_KM * view.scale} />
@@ -119,13 +135,13 @@ export function MatchMap({
               />
             ))}
           {zones &&
-            (Object.keys(ZONE_OFFSET) as Donor["zone"][]).map((z) =>
+            (Object.keys(zoneOffsets) as Donor["zone"][]).map((z) =>
               zones[z] > 0 ? (
                 <div
                   key={z}
                   data-testid={`zone-${z}`}
                   className="absolute"
-                  style={place({ x: center.x + ZONE_OFFSET[z].x, y: center.y + ZONE_OFFSET[z].y })}
+                  style={place({ x: center.x + zoneOffsets[z].x, y: center.y + zoneOffsets[z].y })}
                 >
                   <DonorZone label={zoneLabel(zones[z])} size={zoneSize(zones[z]) * view.scale} />
                 </div>

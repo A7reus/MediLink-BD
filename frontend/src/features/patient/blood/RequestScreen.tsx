@@ -224,10 +224,10 @@ export function RequestScreen() {
     : "";
   const kmLabel = (km: number) => `${formatNumber(km, locale)} ${locale === "bn" ? "কিমি" : "km"}`;
   const what = requestWhat(draft, locale);
-  const urgencyLine = t("blood.review.urgencyLine", {
+  const urgencyVars = {
     urgency: t(`blood.urgencyShort.${draft.urgency}` as MessageKey),
     when: draft.neededBy ? whenLabel(draft.neededBy, now || draft.neededBy, locale) : "",
-  });
+  };
 
   const summaryCard = (web: boolean) => (
     <section
@@ -238,7 +238,10 @@ export function RequestScreen() {
         {draft.group ? <GroupTile group={draft.group} /> : null}
         <div className="flex min-w-0 flex-col">
           <h2 className="t-m-h3 m-0 text-(--ml-text-primary)">{what}</h2>
-          <p className="t-m-caption m-0 text-(--ml-status-critical-fg)">{urgencyLine}</p>
+          <p className="t-m-caption m-0 text-(--ml-status-critical-fg)">
+            {/* 28:6007 web aside: "Urgent · today 9:00 pm"; 28:5740 review: "… · needed by …". */}
+            {t(web ? "blood.review.urgencyLineWeb" : "blood.review.urgencyLine", urgencyVars)}
+          </p>
         </div>
       </div>
       <SummaryRows
@@ -290,22 +293,27 @@ export function RequestScreen() {
   if (reviewing) {
     return (
       <PatientPage className="pb-[112px] lg:pb-0">
-        <div data-testid="screen-patient-blood-request" className="flex flex-col gap-(--ml-space-20)">
-          <PatientPageHeader title={t("blood.review.title")} backHref="history" className="pb-0" />
+        <div data-testid="screen-patient-blood-request" className="flex flex-col gap-(--ml-space-16)">
+          <PatientPageHeader
+            title={t("blood.review.title")}
+            backHref="history"
+            roleSwitcher={false}
+            className="pb-0"
+          />
           {summaryCard(false)}
-          <section className="flex flex-col gap-(--ml-space-8) rounded-(--ml-radius-lg) bg-(--ml-bg-subtle) p-(--ml-space-16)">
+          <section className="flex flex-col gap-[10px] rounded-(--ml-radius-lg) bg-(--ml-bg-subtle) p-(--ml-space-16)">
             <h2 className="t-m-label-strong m-0 text-(--ml-text-primary)">{t("blood.review.nextTitle")}</h2>
-            <ol className="m-0 flex list-none flex-col gap-(--ml-space-8) p-0">
+            <ol className="m-0 flex list-none flex-col gap-[10px] p-0">
               {[
                 t("blood.review.next1", { facility: facilityName }),
                 t("blood.review.next2"),
                 t("blood.review.next3"),
               ].map((s, i) => (
-                <li key={i} className="flex items-start gap-(--ml-space-8)">
-                  <span className="t-m-caption flex size-[22px] shrink-0 items-center justify-center rounded-(--ml-radius-full) border border-(--ml-border-strong) text-(--ml-text-secondary)">
+                <li key={i} className="flex items-start gap-[10px]">
+                  <span className="t-m-caption-strong flex size-[22px] shrink-0 items-center justify-center rounded-(--ml-radius-full) border border-(--ml-border-strong) text-(--ml-text-secondary)">
                     {formatNumber(i + 1, locale)}
                   </span>
-                  <span className="t-m-label text-(--ml-text-primary)">{s}</span>
+                  <span className="t-m-caption min-w-0 flex-1 text-(--ml-text-primary)">{s}</span>
                 </li>
               ))}
             </ol>
@@ -426,7 +434,7 @@ export function RequestScreen() {
                   value={draft.group}
                   onChange={(g) => set("group", g)}
                   aria-label={t("blood.req.group")}
-                  className="lg:flex lg:flex-wrap [&>button]:lg:w-[72px]"
+                  className="flex! flex-wrap [&>button]:w-[72px]"
                 />
                 {has("group") && (
                   <p className="t-m-caption m-0 text-(--ml-status-critical-fg)" id="blood-group-error">
@@ -451,8 +459,9 @@ export function RequestScreen() {
                     ))}
                   </div>
                 </div>
-                <div className="flex items-start justify-between gap-(--ml-space-12) lg:flex-col lg:gap-(--ml-space-8)">
-                  <div className="flex flex-col">
+                <div className="flex flex-wrap items-start justify-between gap-(--ml-space-12) gap-y-(--ml-space-8) lg:flex-col lg:gap-(--ml-space-8)">
+                  {/* Wraps the stepper under its label below ~330 px of content width (320 px phones). */}
+                  <div className="flex min-w-0 flex-1 basis-[100px] flex-col lg:flex-none lg:basis-auto">
                     <p className="t-m-label-strong m-0 text-(--ml-text-primary)">
                       <span className="lg:hidden">{t("blood.req.unitsNeeded")}</span>
                       <span className="hidden lg:inline">{t("blood.req.unitsWeb")}</span>
@@ -626,7 +635,7 @@ export function RequestScreen() {
             )}
 
             {/* Web actions (28:6007) */}
-            <div className="hidden items-center gap-(--ml-space-32) lg:flex">
+            <div className="hidden items-center gap-(--ml-space-12) lg:flex">
               <Button type="submit" variant="danger" icon="check" loading={submitting} disabled={blocked}>
                 {t("blood.req.submit")}
               </Button>
